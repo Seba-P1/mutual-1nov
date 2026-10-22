@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "ciudad-magica-bahia-blanca",
+    "comercio": "Ciudad Mágica Bahía Blanca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica-1024x1012.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica.jpg",
+    "destino": "logos-comercios/ciudad-magica-bahia-blanca/principal.webp"
+  },
+  {
+    "slug": "castor-s-a",
+    "comercio": "Castor S.A.",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Castor.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Castor.jpg",
+    "destino": "logos-comercios/castor-s-a/principal.webp"
+  },
+  {
+    "slug": "roymi-articulos-de-limpieza",
+    "comercio": "Roymi Artículos de Limpieza",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Roymi.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Roymi.jpg",
+    "destino": "logos-comercios/roymi-articulos-de-limpieza/principal.webp"
+  },
+  {
+    "slug": "bahia-mayorista-bahia-blanca",
+    "comercio": "Bahía Mayorista Bahía Blanca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Bahia-Mayorista.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Bahia-Mayorista.png",
+    "destino": "logos-comercios/bahia-mayorista-bahia-blanca/principal.webp"
+  },
+  {
+    "slug": "cinque-hogar-muebles-de-pino",
+    "comercio": "Cinque Hogar Muebles de Pino",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Cinque-Hogar-1024x749.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Cinque-Hogar.jpg",
+    "destino": "logos-comercios/cinque-hogar-muebles-de-pino/principal.webp"
+  },
+  {
+    "slug": "gota-representaciones",
+    "comercio": "Gota Representaciones",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Gota-Representaciones-1024x794.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Gota-Representaciones.jpg",
+    "destino": "logos-comercios/gota-representaciones/principal.webp"
+  },
+  {
+    "slug": "jimena-baez-deco",
+    "comercio": "Jimena Baez Deco",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/03/JB-Deco-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/03/JB-Deco-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/jimena-baez-deco/principal.webp"
+  },
+  {
+    "slug": "rincon-de-ventas",
+    "comercio": "Rincón de Ventas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Rincon-de-Ventas-Asociacion-Mutual-Unidad-1-Noviembre-1024x529.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Rincon-de-Ventas-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/rincon-de-ventas/principal.webp"
+  },
+  {
+    "slug": "click-hogar",
+    "comercio": "Click Hogar",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Click-Hogar-Asociacion-Mutual-Unidad-1-Noviembre-1024x962.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Click-Hogar-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/click-hogar/principal.webp"
+  },
+  {
+    "slug": "shopping-ciudad-magica",
+    "comercio": "Shopping Ciudad Mágica",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Shopping-Ciudad-Magica.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Shopping-Ciudad-Magica.jpeg",
+    "destino": "logos-comercios/shopping-ciudad-magica/principal.webp"
+  },
+  {
+    "slug": "deco-garden",
+    "comercio": "Deco Garden",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/12/Deco-Garden-Asociacion-Mutual-Unidad-1-Noviembre-1024x453.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/12/Deco-Garden-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/deco-garden/principal.webp"
+  }
+]

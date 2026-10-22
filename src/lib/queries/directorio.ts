@@ -1,0 +1,289 @@
+import 'server-only';
+
+import type { ComercioPublico, SucursalPublica } from '@/types/dominio';
+import type { Database } from '@/types/db.types';
+import { normalizarRutaImagenComercio } from '@/lib/formato';
+import { crearClienteServidor } from '@/lib/supabase/server';
+
+type RubroRow = Database['public']['Tables']['rubros']['Row'];
+
+const DIRECTORIO_PAGINA = 24;
+
+interface DirectiorioPublicoRow {
+  comercio_id: string;
+  nombre_fantasia: string;
+  descripcion: string | null;
+  logo_path: string | null;
+  rubro: string | null;
+  rubro_slug: string | null;
+  telefono: string | null;
+  email: string | null;
+  sitio_web: string | null;
+  sucursales: Array<{
+    nombre: string;
+    direccion: string | null;
+    ciudad: string;
+    telefono: string | null;
+    horario: string | null;
+    whatsapp?: string | null;
+  }>;
+  descuento_credencial_bps?: number | null;
+  descuento_credencial_detalle?: string | null;
+  slug?: string | null;
+  subtitulo?: string | null;
+  whatsapp?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  es_online?: boolean;
+  condiciones?: string[];
+  imagen_principal_path?: string | null;
+  financiacion_texto?: string | null;
+  imagenes?: Array<{
+    id: string;
+    comercio_id: string;
+    path: string;
+    alt: string | null;
+    orden: number;
+    created_at: string;
+  }>;
+}
+
+/**
+ * Returns active, public-facing merchants for the directory listing.
+ * Reads from the dedicated 'directorio_publico' view granted to anon visitors.
+ */
+export async function consultarDirectorio(params: {
+  pagina?: number | undefined;
+  rubro?: string | undefined;
+  busqueda?: string | undefined;
+}): Promise<{ comercios: ComercioPublico[]; total: number }> {
+  const supabase = await crearClienteServidor();
+  const pagina = params.pagina ?? 1;
+  const desde = (pagina - 1) * DIRECTORIO_PAGINA;
+  const hasta = desde + DIRECTORIO_PAGINA - 1;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let query = (supabase.from('directorio_publico') as any)
+    .select('*', { count: 'exact' })
+    .order('nombre_fantasia');
+
+  if (params.rubro && params.rubro.trim() !== '') {
+    query = query.eq('rubro_slug', params.rubro.trim());
+  }
+
+  if (params.busqueda && params.busqueda.trim() !== '') {
+    // Split into individual words for smarter matching.
+    // Each word must appear in at least one of: nombre, descripcion, or rubro.
+    const palabras = params.busqueda
+      .trim()
+      .split(/\s+/)
+      .filter((p) => p.length >= 2);
+
+    for (const palabra of palabras.length > 0 ? palabras : [params.busqueda.trim()]) {
+      // Escape PostgREST special chars in LIKE patterns
+      const q = palabra.replace(/[%_]/g, '\\$&');
+      query = query.or(`nombre_fantasia.ilike.%${q}%,descripcion.ilike.%${q}%,rubro.ilike.%${q}%`);
+    }
+  }
+
+  query = query.range(desde, hasta);
+
+  const { data, count, error } = await query;
+
+  if (error) {
+    console.error('Error consultando directorio:', error.message);
+    return { comercios: [], total: 0 };
+  }
+
+  const filas = (data ?? []) as DirectiorioPublicoRow[];
+
+  const comercios: ComercioPublico[] = filas.map((row) => ({
+    id: row.comercio_id,
+    nombre_fantasia: row.nombre_fantasia,
+    razon_social: row.nombre_fantasia,
+    descripcion: row.descripcion,
+    logo_path:
+      normalizarRutaImagenComercio(row.logo_path) ??
+      normalizarRutaImagenComercio(row.imagen_principal_path),
+    telefono: row.telefono,
+    email: row.email,
+    sitio_web: row.sitio_web,
+    rubro:
+      row.rubro && row.rubro_slug
+        ? { id: row.rubro_slug, nombre: row.rubro, slug: row.rubro_slug }
+        : null,
+    sucursales: (row.sucursales ?? []).map((s, idx): SucursalPublica => ({
+      id: `${row.comercio_id}-${idx}`,
+      nombre: s.nombre,
+      direccion: s.direccion,
+      ciudad: s.ciudad ?? 'Bahía Blanca',
+      telefono: s.telefono,
+      horario: s.horario,
+      whatsapp: s.whatsapp ?? null,
+    })),
+    imagenes: (row.imagenes ?? []).map((img) => ({
+      id: img.id,
+      comercio_id: row.comercio_id,
+      path: normalizarRutaImagenComercio(img.path) ?? img.path,
+      alt: img.alt,
+      orden: img.orden,
+      created_at: img.created_at,
+    })),
+    descuento_credencial_bps: row.descuento_credencial_bps ?? null,
+    descuento_credencial_detalle: row.descuento_credencial_detalle ?? null,
+    slug: row.slug ?? null,
+    subtitulo: row.subtitulo ?? null,
+    whatsapp: row.whatsapp ?? null,
+    facebook: row.facebook ?? null,
+    instagram: row.instagram ?? null,
+    es_online: row.es_online ?? false,
+    condiciones: row.condiciones ?? [],
+    imagen_principal_path: normalizarRutaImagenComercio(row.imagen_principal_path),
+    financiacion_texto: row.financiacion_texto ?? null,
+  }));
+
+  return { comercios, total: count ?? 0 };
+}
+
+/**
+ * Returns all active categories (rubros) for the directory filter.
+ * Reads from the dedicated 'rubros_publicos' view granted to anon visitors.
+ */
+export async function consultarRubros(): Promise<RubroRow[]> {
+  const supabase = await crearClienteServidor();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase.from('rubros_publicos') as any)
+    .select('id, nombre, slug, orden')
+    .order('orden', { ascending: true })
+    .order('nombre', { ascending: true });
+
+  if (error) {
+    console.error('Error consultando rubros:', error.message);
+    return [];
+  }
+
+  type RubroPublicoRow = {
+    id: string;
+    nombre: string;
+    slug: string;
+    orden: number;
+  };
+
+  const filas = (data ?? []) as RubroPublicoRow[];
+
+  return filas.map((r) => ({
+    id: r.id,
+    nombre: r.nombre,
+    slug: r.slug,
+    orden: r.orden,
+    activo: true,
+  }));
+}
+
+/**
+ * Returns a single merchant's public profile by ID or by human-readable slug.
+ * Reads from 'directorio_publico' view.
+ */
+export async function consultarComercioPublico(
+  comercioIdOrSlug: string,
+): Promise<ComercioPublico | null> {
+  const esUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    comercioIdOrSlug,
+  );
+
+  const MAX_INTENTOS = 3;
+
+  for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
+    try {
+      const supabase = await crearClienteServidor();
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let query = (supabase.from('directorio_publico') as any).select('*');
+
+      if (esUuid) {
+        query = query.eq('comercio_id', comercioIdOrSlug);
+      } else {
+        query = query.eq('slug', comercioIdOrSlug);
+      }
+
+      const { data, error } = await query.maybeSingle();
+
+      if (error) {
+        // Retry on transient fetch/network errors
+        if (intento < MAX_INTENTOS && /fetch|network|timeout|ECONNRESET/i.test(error.message)) {
+          console.warn(
+            `Intento ${intento}/${MAX_INTENTOS} falló para comercio "${comercioIdOrSlug}": ${error.message}. Reintentando…`,
+          );
+          await new Promise((r) => setTimeout(r, 500 * intento));
+          continue;
+        }
+        console.error('Error consultando comercio público:', error.message);
+        return null;
+      }
+
+      if (!data) return null;
+
+      const row = data as DirectiorioPublicoRow;
+
+      return {
+        id: row.comercio_id,
+        nombre_fantasia: row.nombre_fantasia,
+        razon_social: row.nombre_fantasia,
+        descripcion: row.descripcion,
+        logo_path:
+          normalizarRutaImagenComercio(row.logo_path) ??
+          normalizarRutaImagenComercio(row.imagen_principal_path),
+        telefono: row.telefono,
+        email: row.email,
+        sitio_web: row.sitio_web,
+        rubro:
+          row.rubro && row.rubro_slug
+            ? { id: row.rubro_slug, nombre: row.rubro, slug: row.rubro_slug }
+            : null,
+        sucursales: (row.sucursales ?? []).map((s, idx): SucursalPublica => ({
+          id: `${row.comercio_id}-${idx}`,
+          nombre: s.nombre,
+          direccion: s.direccion,
+          ciudad: s.ciudad ?? 'Bahía Blanca',
+          telefono: s.telefono,
+          horario: s.horario,
+          whatsapp: s.whatsapp ?? null,
+        })),
+        imagenes: (row.imagenes ?? []).map((img) => ({
+          id: img.id,
+          comercio_id: row.comercio_id,
+          path: normalizarRutaImagenComercio(img.path) ?? img.path,
+          alt: img.alt,
+          orden: img.orden,
+          created_at: img.created_at,
+        })),
+        descuento_credencial_bps: row.descuento_credencial_bps ?? null,
+        descuento_credencial_detalle: row.descuento_credencial_detalle ?? null,
+        slug: row.slug ?? null,
+        subtitulo: row.subtitulo ?? null,
+        whatsapp: row.whatsapp ?? null,
+        facebook: row.facebook ?? null,
+        instagram: row.instagram ?? null,
+        es_online: row.es_online ?? false,
+        condiciones: row.condiciones ?? [],
+        imagen_principal_path: normalizarRutaImagenComercio(row.imagen_principal_path),
+        financiacion_texto: row.financiacion_texto ?? null,
+      };
+    } catch (err) {
+      // Catch unexpected exceptions (e.g. TypeError: fetch failed)
+      const msg = err instanceof Error ? err.message : String(err);
+      if (intento < MAX_INTENTOS && /fetch|network|timeout|ECONNRESET/i.test(msg)) {
+        console.warn(
+          `Intento ${intento}/${MAX_INTENTOS} excepción para comercio "${comercioIdOrSlug}": ${msg}. Reintentando…`,
+        );
+        await new Promise((r) => setTimeout(r, 500 * intento));
+        continue;
+      }
+      console.error('Error inesperado consultando comercio público:', msg);
+      return null;
+    }
+  }
+
+  return null;
+}

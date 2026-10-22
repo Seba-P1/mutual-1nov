@@ -1,0 +1,940 @@
+[
+  {
+    "slug": "ciudad-magica-bahia-blanca",
+    "comercio": "Ciudad Mágica Bahía Blanca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica-1024x1012.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica.jpg",
+    "destino": "logos-comercios/ciudad-magica-bahia-blanca/principal.webp"
+  },
+  {
+    "slug": "castor-s-a",
+    "comercio": "Castor S.A.",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Castor.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Castor.jpg",
+    "destino": "logos-comercios/castor-s-a/principal.webp"
+  },
+  {
+    "slug": "roymi-articulos-de-limpieza",
+    "comercio": "Roymi Artículos de Limpieza",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Roymi.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Roymi.jpg",
+    "destino": "logos-comercios/roymi-articulos-de-limpieza/principal.webp"
+  },
+  {
+    "slug": "bahia-mayorista-bahia-blanca",
+    "comercio": "Bahía Mayorista Bahía Blanca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Bahia-Mayorista.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Bahia-Mayorista.png",
+    "destino": "logos-comercios/bahia-mayorista-bahia-blanca/principal.webp"
+  },
+  {
+    "slug": "cinque-hogar-muebles-de-pino",
+    "comercio": "Cinque Hogar Muebles de Pino",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Cinque-Hogar-1024x749.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Cinque-Hogar.jpg",
+    "destino": "logos-comercios/cinque-hogar-muebles-de-pino/principal.webp"
+  },
+  {
+    "slug": "gota-representaciones",
+    "comercio": "Gota Representaciones",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Gota-Representaciones-1024x794.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Gota-Representaciones.jpg",
+    "destino": "logos-comercios/gota-representaciones/principal.webp"
+  },
+  {
+    "slug": "jimena-baez-deco",
+    "comercio": "Jimena Baez Deco",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/03/JB-Deco-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/03/JB-Deco-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/jimena-baez-deco/principal.webp"
+  },
+  {
+    "slug": "rincon-de-ventas",
+    "comercio": "Rincón de Ventas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Rincon-de-Ventas-Asociacion-Mutual-Unidad-1-Noviembre-1024x529.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Rincon-de-Ventas-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/rincon-de-ventas/principal.webp"
+  },
+  {
+    "slug": "click-hogar",
+    "comercio": "Click Hogar",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Click-Hogar-Asociacion-Mutual-Unidad-1-Noviembre-1024x962.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Click-Hogar-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/click-hogar/principal.webp"
+  },
+  {
+    "slug": "shopping-ciudad-magica",
+    "comercio": "Shopping Ciudad Mágica",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Shopping-Ciudad-Magica.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Shopping-Ciudad-Magica.jpeg",
+    "destino": "logos-comercios/shopping-ciudad-magica/principal.webp"
+  },
+  {
+    "slug": "deco-garden",
+    "comercio": "Deco Garden",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/12/Deco-Garden-Asociacion-Mutual-Unidad-1-Noviembre-1024x453.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/12/Deco-Garden-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/deco-garden/principal.webp"
+  },
+  {
+    "slug": "repuestos-alem",
+    "comercio": "Repuestos Alem",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Repuestos-Alem-1024x301.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Repuestos-Alem.jpg",
+    "destino": "logos-comercios/repuestos-alem/principal.webp"
+  },
+  {
+    "slug": "motozone",
+    "comercio": "Motozone",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Motozone-1024x331.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Motozone.png",
+    "destino": "logos-comercios/motozone/principal.webp"
+  },
+  {
+    "slug": "centro-de-baterias-y-servicios-lubeck",
+    "comercio": "Centro de Baterías y Servicios Lubeck",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Baterias-Lubeck-1024x576.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Baterias-Lubeck.jpg",
+    "destino": "logos-comercios/centro-de-baterias-y-servicios-lubeck/principal.webp"
+  },
+  {
+    "slug": "lavaautos-y-lavanderia",
+    "comercio": "Lavaautos y Lavandería",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lavautos-Del-Patronato.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lavautos-Del-Patronato.jpg",
+    "destino": "logos-comercios/lavaautos-y-lavanderia/principal.webp"
+  },
+  {
+    "slug": "lava-autos-toto",
+    "comercio": "Lava Autos Totó",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lava-Autos-Toto.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lava-Autos-Toto.jpg",
+    "destino": "logos-comercios/lava-autos-toto/principal.webp"
+  },
+  {
+    "slug": "stop-fire",
+    "comercio": "Stop Fire",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Stop-Fire.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Stop-Fire.jpg",
+    "destino": "logos-comercios/stop-fire/principal.webp"
+  },
+  {
+    "slug": "bahia-repuestos",
+    "comercio": "Bahía Repuestos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/11/Bahia-Repuestos-Asociacion-Mutual-Unidad-1-Noviembre-1024x768.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/11/Bahia-Repuestos-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/bahia-repuestos/principal.webp"
+  },
+  {
+    "slug": "ar-motos",
+    "comercio": "Ar Motos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/AR-Motos-1024x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/AR-Motos.jpg",
+    "destino": "logos-comercios/ar-motos/principal.webp"
+  },
+  {
+    "slug": "de-paoli-motos",
+    "comercio": "De Paoli Motos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/De-Paoli-Motos-Mutual-1024x363.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/De-Paoli-Motos-Mutual.jpg",
+    "destino": "logos-comercios/de-paoli-motos/principal.webp"
+  },
+  {
+    "slug": "repuestos-tato",
+    "comercio": "Repuestos Tato",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/elementor/thumbs/Repuestos-Tato-q0yjsc6xjykbpu617q3tdck4lxb085e70qo5ml9wsg.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/elementor/thumbs/Repuestos-Tato-q0yjsc6xjykbpu617q3tdck4lxb085e70qo5ml9wsg.jpg",
+    "destino": "logos-comercios/repuestos-tato/principal.webp"
+  },
+  {
+    "slug": "spray-masters",
+    "comercio": "Spray Masters",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Spray-Masters-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Spray-Masters-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/spray-masters/principal.webp"
+  },
+  {
+    "slug": "lubricentro-expresss",
+    "comercio": "Lubricentro Expresss",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Lubricentro-Express-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Lubricentro-Express-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/lubricentro-expresss/principal.webp"
+  },
+  {
+    "slug": "larocca",
+    "comercio": "Larocca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/07/Asociacion-Mutual-Unidad-1-Noviembre-La-Rocca-Neumaticos.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/07/Asociacion-Mutual-Unidad-1-Noviembre-La-Rocca-Neumaticos.jpeg",
+    "destino": "logos-comercios/larocca/principal.webp"
+  },
+  {
+    "slug": "baterias",
+    "comercio": "Baterías",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/07/Baterias-Elpra-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/07/Baterias-Elpra-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/baterias/principal.webp"
+  },
+  {
+    "slug": "armeria-tauro",
+    "comercio": "Armería Tauro",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Armeria-Tauro.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Armeria-Tauro.png",
+    "destino": "logos-comercios/armeria-tauro/principal.webp"
+  },
+  {
+    "slug": "el-pescadito-articulos-de-pesca",
+    "comercio": "El Pescadito Artículos de Pesca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/El-Pescadito-1024x569.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/El-Pescadito.jpg",
+    "destino": "logos-comercios/el-pescadito-articulos-de-pesca/principal.webp"
+  },
+  {
+    "slug": "big-fish-articulos-de-pesca",
+    "comercio": "Big Fish Artículos de Pesca",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/Big-Fish-Asociacion-Mutual-Unidad-1-Noviembre-1024x785.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/Big-Fish-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/big-fish-articulos-de-pesca/principal.webp"
+  },
+  {
+    "slug": "casita-de-fiestas-pinotea",
+    "comercio": "Casita de Fiestas Pinotea",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/elementor/thumbs/Pinotea-Eventos-q0w4m3f02y9vrxe31mdytglufoyorc01xzd7vk4trs.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/elementor/thumbs/Pinotea-Eventos-q0w4m3f02y9vrxe31mdytglufoyorc01xzd7vk4trs.jpg",
+    "destino": "logos-comercios/casita-de-fiestas-pinotea/principal.webp"
+  },
+  {
+    "slug": "pau-eventos",
+    "comercio": "Pau Eventos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pau-Eventos.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pau-Eventos.png",
+    "destino": "logos-comercios/pau-eventos/principal.webp"
+  },
+  {
+    "slug": "lo-de-juan-complejo-recreativo",
+    "comercio": "Lo de Juan Complejo Recreativo",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lo-de-Juan-CR.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Lo-de-Juan-CR.jpg",
+    "destino": "logos-comercios/lo-de-juan-complejo-recreativo/principal.webp"
+  },
+  {
+    "slug": "jump-in",
+    "comercio": "Jump In",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Jump-in-1024x682.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Jump-in.jpg",
+    "destino": "logos-comercios/jump-in/principal.webp"
+  },
+  {
+    "slug": "modde-gaming",
+    "comercio": "Modde Gaming",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Modde-Gaming-1024x390.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Modde-Gaming.jpg",
+    "destino": "logos-comercios/modde-gaming/principal.webp"
+  },
+  {
+    "slug": "real-eventos-salon-de-eventos",
+    "comercio": "Real Eventos Salón de Eventos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Real-Eventos-Asociacion-Mutual-Unidad-1-Noviembre-1024x461.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Real-Eventos-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/real-eventos-salon-de-eventos/principal.webp"
+  },
+  {
+    "slug": "cocokica-fiestas-infantiles",
+    "comercio": "Cocokica Fiestas Infantiles",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/06/Cocokica-Asociacion-Mutual-Unidad-1-Noviembre-1024x626.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/06/Cocokica-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/cocokica-fiestas-infantiles/principal.webp"
+  },
+  {
+    "slug": "la-lauchita-maicera-casita-de-fiestas",
+    "comercio": "La Lauchita Maicera Casita de Fiestas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/09/La-lauchita-maicera-Asociacion-Mutual-Unidad-1-Noviembre-874x1024.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/09/La-lauchita-maicera-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/la-lauchita-maicera-casita-de-fiestas/principal.webp"
+  },
+  {
+    "slug": "fernandez-pinturas",
+    "comercio": "Fernandez Pinturas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Fernandez-Pinturas-1024x822.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Fernandez-Pinturas.jpg",
+    "destino": "logos-comercios/fernandez-pinturas/principal.webp"
+  },
+  {
+    "slug": "ferreteria-los-romanos",
+    "comercio": "Ferretería los Romanos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ferreteria-Los-Romanos-1024x768.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ferreteria-Los-Romanos.jpg",
+    "destino": "logos-comercios/ferreteria-los-romanos/principal.webp"
+  },
+  {
+    "slug": "contenedores-el-cabeza",
+    "comercio": "Contenedores el Cabeza",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Contenedores-El-Cabeza-1-1024x783.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Contenedores-El-Cabeza-1.jpg",
+    "destino": "logos-comercios/contenedores-el-cabeza/principal.webp"
+  },
+  {
+    "slug": "mas-electricidad-iluminacion",
+    "comercio": "Más Electricidad Iluminacion",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Mas-Electricidad-Iluminacion.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Mas-Electricidad-Iluminacion.jpg",
+    "destino": "logos-comercios/mas-electricidad-iluminacion/principal.webp"
+  },
+  {
+    "slug": "hormiwhite-hormigon-elaborado-y-aridos",
+    "comercio": "Hormiwhite Hormigón Elaborado y Áridos",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Hormi-White.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Hormi-White.jpg",
+    "destino": "logos-comercios/hormiwhite-hormigon-elaborado-y-aridos/principal.webp"
+  },
+  {
+    "slug": "marmoleria-papasidero",
+    "comercio": "Marmolería Papasidero",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Marmoleria-Papasidero.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Marmoleria-Papasidero.jpg",
+    "destino": "logos-comercios/marmoleria-papasidero/principal.webp"
+  },
+  {
+    "slug": "tecum-corralon",
+    "comercio": "Tecum Corralón",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Tecum-Asociacion-Mutual-Unidad-1-Noviembre-1024x775.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Tecum-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/tecum-corralon/principal.webp"
+  },
+  {
+    "slug": "herreria-b-g",
+    "comercio": "Herrería B&g",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/12/Herreria-BG-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/12/Herreria-BG-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/herreria-b-g/principal.webp"
+  },
+  {
+    "slug": "servicepaint-pinturerias",
+    "comercio": "Servicepaint Pinturerías",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/10/Servicepaint.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/10/Servicepaint.jpeg",
+    "destino": "logos-comercios/servicepaint-pinturerias/principal.webp"
+  },
+  {
+    "slug": "lusqtoff-bahia-vm",
+    "comercio": "Lüsqtoff Bahía Vm",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/09/Lusqtoff-Store-Asociacion-Mutual-Unidad-1-Noviembre-1024x582.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/09/Lusqtoff-Store-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/lusqtoff-bahia-vm/principal.webp"
+  },
+  {
+    "slug": "training-center-bahia",
+    "comercio": "Training Center Bahía",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Training-Center.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Training-Center.jpg",
+    "destino": "logos-comercios/training-center-bahia/principal.webp"
+  },
+  {
+    "slug": "infante-bicicletas",
+    "comercio": "Infante Bicicletas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Infante-Bicicletas-1024x567.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Infante-Bicicletas.jpg",
+    "destino": "logos-comercios/infante-bicicletas/principal.webp"
+  },
+  {
+    "slug": "agape",
+    "comercio": "Agape",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Agape.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Agape.jpg",
+    "destino": "logos-comercios/agape/principal.webp"
+  },
+  {
+    "slug": "rodados-bautista",
+    "comercio": "Rodados Bautista",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Rodados-Bautista-Asociacion-Mutual-Unidad-1-Noviembre-1024x712.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Rodados-Bautista-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/rodados-bautista/principal.webp"
+  },
+  {
+    "slug": "jardin-de-infantes-y-maternal",
+    "comercio": "Jardín de Infantes y Maternal",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/El-Osito-Sinforoso.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/El-Osito-Sinforoso.png",
+    "destino": "logos-comercios/jardin-de-infantes-y-maternal/principal.webp"
+  },
+  {
+    "slug": "tauro-computacion",
+    "comercio": "Tauro Computación",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Tauro.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Tauro.jpg",
+    "destino": "logos-comercios/tauro-computacion/principal.webp"
+  },
+  {
+    "slug": "churreria-villa-rosas",
+    "comercio": "Churrería Villa Rosas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Churreria-Villa-Rosas.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Churreria-Villa-Rosas.jpg",
+    "destino": "logos-comercios/churreria-villa-rosas/principal.webp"
+  },
+  {
+    "slug": "picadas-bahia",
+    "comercio": "Picadas Bahía",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Picadas-Bahia.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Picadas-Bahia.jpg",
+    "destino": "logos-comercios/picadas-bahia/principal.webp"
+  },
+  {
+    "slug": "santarossa",
+    "comercio": "Santarossa",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Santarossa-Distribuidora-Mutual-1024x382.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Santarossa-Distribuidora-Mutual.jpg",
+    "destino": "logos-comercios/santarossa/principal.webp"
+  },
+  {
+    "slug": "frigorifico",
+    "comercio": "Frigorífico",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Jorge-Mitilli-1024x805.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Jorge-Mitilli.jpg",
+    "destino": "logos-comercios/frigorifico/principal.webp"
+  },
+  {
+    "slug": "la-carniceria",
+    "comercio": "La Carnicería",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/La-carniceria-de-Jose-Mutual.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/La-carniceria-de-Jose-Mutual.jpg",
+    "destino": "logos-comercios/la-carniceria/principal.webp"
+  },
+  {
+    "slug": "pizza-por-metro",
+    "comercio": "Pizza por Metro",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pizza-x-metro-1024x444.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pizza-x-metro.jpg",
+    "destino": "logos-comercios/pizza-por-metro/principal.webp"
+  },
+  {
+    "slug": "la-banderita",
+    "comercio": "La Banderita",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/08/La-Banderita-30-Asociacion-Mutual-Unidad-1-Noviembre-1024x393.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/08/La-Banderita-30-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/la-banderita/principal.webp"
+  },
+  {
+    "slug": "carniceria",
+    "comercio": "Carnicería",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/Asociacion-Mutual-Unidad-1-Noviembre-Carniceria-Don-Ernesto.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/Asociacion-Mutual-Unidad-1-Noviembre-Carniceria-Don-Ernesto.jpeg",
+    "destino": "logos-comercios/carniceria/principal.webp"
+  },
+  {
+    "slug": "premium",
+    "comercio": "Premium",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/05/Premium-Carniceria-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/05/Premium-Carniceria-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/premium/principal.webp"
+  },
+  {
+    "slug": "yo-argentino",
+    "comercio": "Yo Argentino",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/07/Yo-Argentino-Autoservicios-Mutual-Unidad-1-Noviembre-1024x1024.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/07/Yo-Argentino-Autoservicios-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/yo-argentino/principal.webp"
+  },
+  {
+    "slug": "big-six",
+    "comercio": "Big Six",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/09/Big-Six-Asociacion-Mutual-Unidad-1-Noviembre-1024x576.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/09/Big-Six-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/big-six/principal.webp"
+  },
+  {
+    "slug": "poulet-carnes",
+    "comercio": "Poulet Carnes",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/10/Poulet-Carnes-Asociacion-Mutual-Unidad-1-Noviembre-1024x993.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/10/Poulet-Carnes-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/poulet-carnes/principal.webp"
+  },
+  {
+    "slug": "el-emporio-del-sabor",
+    "comercio": "El Emporio del Sabor",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/10/El-emporio-del-sabor-Asociacion-Mutual-Unidad-1-Noviembre-1024x1024.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/10/El-emporio-del-sabor-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/el-emporio-del-sabor/principal.webp"
+  },
+  {
+    "slug": "heladeria",
+    "comercio": "Heladería",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/La-Chiara-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/La-Chiara-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/heladeria/principal.webp"
+  },
+  {
+    "slug": "caranegra",
+    "comercio": "Caranegra",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/Caranegra-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/03/Caranegra-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/caranegra/principal.webp"
+  },
+  {
+    "slug": "tortas-pau",
+    "comercio": "Tortas Pau",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/09/Tortas-Pau-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/09/Tortas-Pau-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/tortas-pau/principal.webp"
+  },
+  {
+    "slug": "fit-khalid",
+    "comercio": "Fit Khalid",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Fit-Khalid-1024x388.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Fit-Khalid.jpg",
+    "destino": "logos-comercios/fit-khalid/principal.webp"
+  },
+  {
+    "slug": "no-end",
+    "comercio": "No End",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/No-End-Mutual-1024x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/No-End-Mutual.jpg",
+    "destino": "logos-comercios/no-end/principal.webp"
+  },
+  {
+    "slug": "bienestar-sport",
+    "comercio": "Bienestar Sport",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Bienestar-Sport-Mutual.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Bienestar-Sport-Mutual.jpg",
+    "destino": "logos-comercios/bienestar-sport/principal.webp"
+  },
+  {
+    "slug": "planeta-sport",
+    "comercio": "Planeta Sport",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Planeta-Sport-1024x438.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Planeta-Sport.jpg",
+    "destino": "logos-comercios/planeta-sport/principal.webp"
+  },
+  {
+    "slug": "las-gurisas",
+    "comercio": "Las Gurisas",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Las-Gurisas-1024x799.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Las-Gurisas.jpg",
+    "destino": "logos-comercios/las-gurisas/principal.webp"
+  },
+  {
+    "slug": "planeta-tierra",
+    "comercio": "Planeta Tierra",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Planeta-Tierra-1024x554.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Planeta-Tierra.jpg",
+    "destino": "logos-comercios/planeta-tierra/principal.webp"
+  },
+  {
+    "slug": "ciudad-magica",
+    "comercio": "Ciudad Mágica",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica-Indumentaria.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica-Indumentaria.jpg",
+    "destino": "logos-comercios/ciudad-magica/principal.webp"
+  },
+  {
+    "slug": "citrico-indumentaria",
+    "comercio": "Cítrico Indumentaria",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Citrico-Indumentaria-1024x722.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Citrico-Indumentaria.jpg",
+    "destino": "logos-comercios/citrico-indumentaria/principal.webp"
+  },
+  {
+    "slug": "dromo-bahia",
+    "comercio": "Dromo Bahía",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Dromo-Indumentaria-1024x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Dromo-Indumentaria.jpg",
+    "destino": "logos-comercios/dromo-bahia/principal.webp"
+  },
+  {
+    "slug": "jp-indumentaria",
+    "comercio": "Jp Indumentaria",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/JP-Indumentaria.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/JP-Indumentaria.jpg",
+    "destino": "logos-comercios/jp-indumentaria/principal.webp"
+  },
+  {
+    "slug": "carlos-cid",
+    "comercio": "Carlos Cid",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Carlos-Cid-Disenos.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Carlos-Cid-Disenos.jpg",
+    "destino": "logos-comercios/carlos-cid/principal.webp"
+  },
+  {
+    "slug": "qualita-sport",
+    "comercio": "Qualita Sport",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Qualita-Sport-1024x475.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Qualita-Sport.jpg",
+    "destino": "logos-comercios/qualita-sport/principal.webp"
+  },
+  {
+    "slug": "ko-sport",
+    "comercio": "Ko Sport",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/06/Ko-Sport-Asociacion-Mutual-Unidad-1-Noviembre-1024x362.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/06/Ko-Sport-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/ko-sport/principal.webp"
+  },
+  {
+    "slug": "baby-closet",
+    "comercio": "Baby Closet",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/02/Baby-Closet-1024x761.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/02/Baby-Closet.jpg",
+    "destino": "logos-comercios/baby-closet/principal.webp"
+  },
+  {
+    "slug": "reims-joyeros-relojeros",
+    "comercio": "Reims Joyeros – Relojeros",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Reims.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Reims.jpg",
+    "destino": "logos-comercios/reims-joyeros-relojeros/principal.webp"
+  },
+  {
+    "slug": "zafiro-joyeria-y-regaleria",
+    "comercio": "Zafiro Joyería y Regalería",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Joyeria-Zafiro-1024x655.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Joyeria-Zafiro.jpg",
+    "destino": "logos-comercios/zafiro-joyeria-y-regaleria/principal.webp"
+  },
+  {
+    "slug": "s-o-s-reciclado-express",
+    "comercio": "S.o.s. Reciclado Express",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/SOS-Reciclado-Express-1024x443.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/SOS-Reciclado-Express.jpg",
+    "destino": "logos-comercios/s-o-s-reciclado-express/principal.webp"
+  },
+  {
+    "slug": "ediciones-bahia-s-a-libreria-henry",
+    "comercio": "Ediciones Bahia S.A. Librería Henry",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Henry-1024x630.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Henry.jpg",
+    "destino": "logos-comercios/ediciones-bahia-s-a-libreria-henry/principal.webp"
+  },
+  {
+    "slug": "ediciones-bahia-s-a-libreria-don-quijote",
+    "comercio": "Ediciones Bahia S.A. Librería Don Quijote",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Don-Quijote-1024x576.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Don-Quijote.jpg",
+    "destino": "logos-comercios/ediciones-bahia-s-a-libreria-don-quijote/principal.webp"
+  },
+  {
+    "slug": "la-casa-del-cartucho",
+    "comercio": "La Casa del Cartucho",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/La-Casa-del-Cartucho.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/La-Casa-del-Cartucho.png",
+    "destino": "logos-comercios/la-casa-del-cartucho/principal.webp"
+  },
+  {
+    "slug": "optica-ver-mas",
+    "comercio": "Óptica Ver Más",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ver-Mas.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ver-Mas.jpg",
+    "destino": "logos-comercios/optica-ver-mas/principal.webp"
+  },
+  {
+    "slug": "optica-urban",
+    "comercio": "Óptica Urban",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Urban-Mutual-972x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Urban-Mutual.jpg",
+    "destino": "logos-comercios/optica-urban/principal.webp"
+  },
+  {
+    "slug": "optica-tedesco",
+    "comercio": "Óptica Tedesco",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Tedesco-1018x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Tedesco.jpg",
+    "destino": "logos-comercios/optica-tedesco/principal.webp"
+  },
+  {
+    "slug": "optica-grossoni",
+    "comercio": "Óptica Grossoni",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Grossoni-1024x710.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Grossoni.jpg",
+    "destino": "logos-comercios/optica-grossoni/principal.webp"
+  },
+  {
+    "slug": "optica-horus-nees",
+    "comercio": "Óptica Horus Nees",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Horus-Nees-1024x572.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Optica-Horus-Nees.jpg",
+    "destino": "logos-comercios/optica-horus-nees/principal.webp"
+  },
+  {
+    "slug": "optica-verdinelli",
+    "comercio": "Óptica Verdinelli",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/01/Optica-Verdinelli-Asociacion-Mutual-Unidad-1-Noviembre-1024x680.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/01/Optica-Verdinelli-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/optica-verdinelli/principal.webp"
+  },
+  {
+    "slug": "optica-gold",
+    "comercio": "Óptica Gold",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/02/Optica-Gold-Asociacion-Mutual-Unidad-1-Noviembre-1024x716.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/02/Optica-Gold-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/optica-gold/principal.webp"
+  },
+  {
+    "slug": "optica-alem",
+    "comercio": "Óptica Alem",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/02/Optica-Alem-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/02/Optica-Alem-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/optica-alem/principal.webp"
+  },
+  {
+    "slug": "optica-exclusiva-zeiss",
+    "comercio": "Óptica Exclusiva Zeiss",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/02/Optica-Exclusiva-Zeiss-Asociacion-Mutual-Unidad-1-Noviembre-1024x844.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/02/Optica-Exclusiva-Zeiss-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/optica-exclusiva-zeiss/principal.webp"
+  },
+  {
+    "slug": "tartaglia-christian-ignacio-odontologo",
+    "comercio": "Tartaglia Christian Ignacio Odontólogo",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Odontologo-Tartaglia-1024x639.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Odontologo-Tartaglia.jpg",
+    "destino": "logos-comercios/tartaglia-christian-ignacio-odontologo/principal.webp"
+  },
+  {
+    "slug": "dr-matias-fernandez",
+    "comercio": "Dr. Matías Fernández",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Abogado-Matias-Fernandez-1024x531.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Abogado-Matias-Fernandez.png",
+    "destino": "logos-comercios/dr-matias-fernandez/principal.webp"
+  },
+  {
+    "slug": "dra-maria-victoria-muguerza",
+    "comercio": "Dra. María Victoria Muguerza",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Abogarda-Maria-Victoria-Muguerza-1024x753.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Abogarda-Maria-Victoria-Muguerza.jpg",
+    "destino": "logos-comercios/dra-maria-victoria-muguerza/principal.webp"
+  },
+  {
+    "slug": "vgs-odontologia",
+    "comercio": "Vgs Odontología",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Swaryczewki-Vanesa-1024x768.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Swaryczewki-Vanesa.jpg",
+    "destino": "logos-comercios/vgs-odontologia/principal.webp"
+  },
+  {
+    "slug": "rigoglio-juarez",
+    "comercio": "Rigoglio Juárez",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Leandro-Rigoglio.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Leandro-Rigoglio.jpg",
+    "destino": "logos-comercios/rigoglio-juarez/principal.webp"
+  },
+  {
+    "slug": "laura-cohen",
+    "comercio": "Laura Cohen",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Laura-Cohen-Asociacion-Mutual-Unidad-1-Noviembre-1024x438.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Laura-Cohen-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/laura-cohen/principal.webp"
+  },
+  {
+    "slug": "consultorio-dental",
+    "comercio": "Consultorio Dental",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/07/Consultorio-Dental-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/07/Consultorio-Dental-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/consultorio-dental/principal.webp"
+  },
+  {
+    "slug": "gestoria-bahia",
+    "comercio": "Gestoría Bahía",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/08/Gestoria-Bahia-Asociacion-Mutual-Unidad-1-Noviembre-1024x569.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/08/Gestoria-Bahia-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/gestoria-bahia/principal.webp"
+  },
+  {
+    "slug": "dra-aguilar-paula-lorena",
+    "comercio": "Dra. Aguilar Paula Lorena",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/06/Doctora-Paula-Lorena-Aguilar-Asociacion-Mutual-Unidad-1-Noviembre.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/06/Doctora-Paula-Lorena-Aguilar-Asociacion-Mutual-Unidad-1-Noviembre.png",
+    "destino": "logos-comercios/dra-aguilar-paula-lorena/principal.webp"
+  },
+  {
+    "slug": "nancy-figueroa-masajes-reflexologia",
+    "comercio": "Nancy Figueroa Masajes – Reflexología",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Nancy-Figueroa-Reflexologia.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Nancy-Figueroa-Reflexologia.jpg",
+    "destino": "logos-comercios/nancy-figueroa-masajes-reflexologia/principal.webp"
+  },
+  {
+    "slug": "sis-ortopedia",
+    "comercio": "Sis Ortopedia",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/SIS-Ortopedia.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/SIS-Ortopedia.jpg",
+    "destino": "logos-comercios/sis-ortopedia/principal.webp"
+  },
+  {
+    "slug": "evolucion-tu-salon",
+    "comercio": "Evolución Tu Salón",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Evolucion.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Evolucion.jpg",
+    "destino": "logos-comercios/evolucion-tu-salon/principal.webp"
+  },
+  {
+    "slug": "ariel-s-tecnico-en-pedicuria",
+    "comercio": "Ariel’s Técnico en Pedicuría",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ariel-Pedicuria-1024x408.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ariel-Pedicuria.jpg",
+    "destino": "logos-comercios/ariel-s-tecnico-en-pedicuria/principal.webp"
+  },
+  {
+    "slug": "peluqueria-personal",
+    "comercio": "Peluquería Personal",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Peluqueria-Personal-1024x655.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Peluqueria-Personal.jpg",
+    "destino": "logos-comercios/peluqueria-personal/principal.webp"
+  },
+  {
+    "slug": "salon-impronta",
+    "comercio": "Salón Impronta",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/02/Impronta-1024x896.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/02/Impronta.jpg",
+    "destino": "logos-comercios/salon-impronta/principal.webp"
+  },
+  {
+    "slug": "farmacia-huici-retman",
+    "comercio": "Farmacia Huici Retman",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Huici-Retman-Asociacion-Mutual-unidad-1-Noviembre.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Huici-Retman-Asociacion-Mutual-unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/farmacia-huici-retman/principal.webp"
+  },
+  {
+    "slug": "farmacia-chistik",
+    "comercio": "Farmacia Chistik",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Chistik-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Chistik-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/farmacia-chistik/principal.webp"
+  },
+  {
+    "slug": "consultorio-de-estetica-regenerativa",
+    "comercio": "Consultorio de Estética Regenerativa",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Estetica-Regenerativa-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Estetica-Regenerativa-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/consultorio-de-estetica-regenerativa/principal.webp"
+  },
+  {
+    "slug": "liber-arte-cosmiatria-y-esteticista",
+    "comercio": "Liber-arte Cosmiatría y Esteticista",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Liberarte-Asociacion-Mutual-Unidad-1-Noviembre-1024x359.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/05/Liberarte-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/liber-arte-cosmiatria-y-esteticista/principal.webp"
+  },
+  {
+    "slug": "victor-adrian-salon-de-belleza",
+    "comercio": "Víctor Adrián Salón de Belleza",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/Victor-Adrian-Asociacion-Mutual-Unidad-1-de-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/Victor-Adrian-Asociacion-Mutual-Unidad-1-de-Noviembre.jpeg",
+    "destino": "logos-comercios/victor-adrian-salon-de-belleza/principal.webp"
+  },
+  {
+    "slug": "farmacia-medrano",
+    "comercio": "Farmacia Medrano",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/08/Farmacia-Medrano-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/08/Farmacia-Medrano-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/farmacia-medrano/principal.webp"
+  },
+  {
+    "slug": "europie",
+    "comercio": "Europie",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/07/Asociacion-Mutual-Unidad-1-Noviembre-Europie.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/07/Asociacion-Mutual-Unidad-1-Noviembre-Europie.jpeg",
+    "destino": "logos-comercios/europie/principal.webp"
+  },
+  {
+    "slug": "heat-n-cold-refrigeraciones",
+    "comercio": "Heat N Cold Refrigeraciones",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2022/12/Logo-T-Mutual-160x143.png",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2022/12/Logo-T-Mutual.png",
+    "destino": "logos-comercios/heat-n-cold-refrigeraciones/principal.webp"
+  },
+  {
+    "slug": "bci-informatica-seguridad-digital-software",
+    "comercio": "Bci Informática Seguridad Digital Software",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/BCI-Informatica.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/BCI-Informatica.jpg",
+    "destino": "logos-comercios/bci-informatica-seguridad-digital-software/principal.webp"
+  },
+  {
+    "slug": "modde-tecno-computacion",
+    "comercio": "Modde Tecno & Computación",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Modde-Tecno.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Modde-Tecno.jpg",
+    "destino": "logos-comercios/modde-tecno-computacion/principal.webp"
+  },
+  {
+    "slug": "citygame",
+    "comercio": "Citygame",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/City-Game-Asociacion-Mutual-Unidad-1-de-Noviembre-1024x434.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/02/City-Game-Asociacion-Mutual-Unidad-1-de-Noviembre.jpeg",
+    "destino": "logos-comercios/citygame/principal.webp"
+  },
+  {
+    "slug": "tecnotec-servicio-tecnico",
+    "comercio": "Tecnotec Servicio Técnico",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/08/Tecnotec-Asociacion-Mutual-Unidad-1-Noviembre-1024x579.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/08/Tecnotec-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/tecnotec-servicio-tecnico/principal.webp"
+  },
+  {
+    "slug": "bhi-viajes-y-turismo",
+    "comercio": "Bhi Viajes y Turismo",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/BHI-Viajes-y-Turismo-Mutual.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/BHI-Viajes-y-Turismo-Mutual.jpg",
+    "destino": "logos-comercios/bhi-viajes-y-turismo/principal.webp"
+  },
+  {
+    "slug": "termas-de-luro-hotel-spa",
+    "comercio": "Termas de Luro Hotel & Spa",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Termas-de-Luro-Mutual.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Termas-de-Luro-Mutual.jpg",
+    "destino": "logos-comercios/termas-de-luro-hotel-spa/principal.webp"
+  },
+  {
+    "slug": "el-cid-hotel",
+    "comercio": "El Cid Hotel",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Hotel-El-Cid-1024x1024.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Hotel-El-Cid.jpg",
+    "destino": "logos-comercios/el-cid-hotel/principal.webp"
+  },
+  {
+    "slug": "neo-viajes-y-turismo",
+    "comercio": "Neo Viajes y Turismo",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Neo-Viajes-y-Turismo-1024x731.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Neo-Viajes-y-Turismo.jpg",
+    "destino": "logos-comercios/neo-viajes-y-turismo/principal.webp"
+  },
+  {
+    "slug": "hotel-aires-de-mar-monte-hermoso",
+    "comercio": "Hotel Aires de Mar Monte Hermoso",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Aires-de-Mar-Asociacion-Mutual-Unidad-1-Noviembre-1024x768.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Aires-de-Mar-Asociacion-Mutual-Unidad-1-Noviembre.jpg",
+    "destino": "logos-comercios/hotel-aires-de-mar-monte-hermoso/principal.webp"
+  },
+  {
+    "slug": "cabanas-la-ludmila",
+    "comercio": "Cabañas la Ludmila",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/06/Asociacion-Mutual-Unidad-1-Noviembre-La-Ludmila.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/06/Asociacion-Mutual-Unidad-1-Noviembre-La-Ludmila.jpeg",
+    "destino": "logos-comercios/cabanas-la-ludmila/principal.webp"
+  },
+  {
+    "slug": "la-casita-del-bosque-mar-del-plata",
+    "comercio": "La Casita del Bosque (mar del Plata)",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/04/La-casita-del-bosque-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2026/04/La-casita-del-bosque-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/la-casita-del-bosque-mar-del-plata/principal.webp"
+  },
+  {
+    "slug": "pianolandia",
+    "comercio": "Pianolandia",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pianolandia-1024x443.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Pianolandia.jpg",
+    "destino": "logos-comercios/pianolandia/principal.webp"
+  },
+  {
+    "slug": "bahiamusic",
+    "comercio": "Bahiamusic",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Bahia-Music-1024x461.jpg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Bahia-Music.jpg",
+    "destino": "logos-comercios/bahiamusic/principal.webp"
+  },
+  {
+    "slug": "complejo-barcelona",
+    "comercio": "Complejo Barcelona",
+    "url_miniatura": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/11/Complejo-Barcelona-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "url_original": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/11/Complejo-Barcelona-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+    "destino": "logos-comercios/complejo-barcelona/principal.webp"
+  }
+]

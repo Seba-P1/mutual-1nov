@@ -1,0 +1,352 @@
+{
+  "fuente": "https://ascmutualunidad1nov.com.ar",
+  "extraido": "2026-10-15",
+  "categorias_verificadas": [
+    "hogar"
+  ],
+  "comercios": [
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Ciudad Mágica Bahía Blanca",
+      "subtitulo": null,
+      "descripcion": "En nuestro local vas a encontrar el mejor precio y financiación en muebles, electrodomésticos y juguetes del mercado. Te esperamos en nuestras dos direcciones.",
+      "descuento_pct": 5,
+      "descuento_detalle": "5% de descuento sobre el precio de contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Necochea 1190",
+          "localidad": "Bahía Blanca",
+          "telefono": "0291-4814612",
+          "celular": "2914271582"
+        },
+        {
+          "direccion": "Zelarrayán 2900",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2914180335"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/ciudadmagicaa",
+      "instagram": "https://www.instagram.com/ciudadmagicaa",
+      "whatsapp": [
+        "2914271582",
+        "2914180335"
+      ],
+      "web": "https://ciudadmagica.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Ciudad-Magica-1024x1012.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Castor S.A.",
+      "subtitulo": "Colchonería - Ropa de cama",
+      "descripcion": "En Castor s.a. comercializamos colchones y sommiers de primera calidad garantizada y entrega sin cargo en Bahía Blanca. En nuestra tienda de calle Maldonado 21, ofrecemos sábanas, almohadas, cubrecolchones, frazadas, acolchados, toallas y cortinas. También disponemos de productos de lavandería como jabón líquido para lavarropas automático y suavizantes por 20 litros a precio mayorista.",
+      "descuento_pct": 25,
+      "descuento_detalle": "25% de descuento contado efectivo en colchones y sommiers.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Undiano 1498",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2915118805"
+        },
+        {
+          "direccion": "Maldonado 21",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": null,
+          "nota": "Tienda mencionada en la descripción"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/castorsabahia",
+      "instagram": "https://www.instagram.com/castor_sa/",
+      "whatsapp": [
+        "2915118805"
+      ],
+      "web": "https://www.castorsa.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Castor.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Roymi Artículos de Limpieza",
+      "subtitulo": null,
+      "descripcion": "En Roymi artículos de limpieza, encontrarás todo lo que es jabón líquido, detergente, suavizante, lavandina y desodorante de pisos (sueltos y envasados). Recordá traer tu envase y lo recargamos con importantes descuentos (los descuentos aplican para jabón líquido para la ropa, detergente, suavizantes y cloro). También encontrarás escobas, trapos de pisos, esponjas, rejillas, bolsas de residuos y muchas cosas más.",
+      "descuento_pct": 10,
+      "descuento_detalle": "10% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Thompson 116",
+          "localidad": "Bahía Blanca",
+          "telefono": "0291-4756115",
+          "celular": "2915785132"
+        }
+      ],
+      "emails": [],
+      "horario": "Lunes a sábado de 09:00 a 18:00",
+      "facebook": "https://www.facebook.com/roymiarticulosdelimpieza",
+      "instagram": "https://www.instagram.com/roymiarticulosdelimpieza/",
+      "whatsapp": [
+        "2915785132"
+      ],
+      "web": null,
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Roymi.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Bahía Mayorista Bahía Blanca",
+      "subtitulo": null,
+      "descripcion": "En nuestro local vas a poder encontrar los siguientes rubros: juguetería, regalería, bazar, librería, ferretería, bijouterie y moda; lencería, perfumería, electrónica, cotillón, marroquinería, artículos de limpieza, artículos para kioscos y artículos de temporada.",
+      "descuento_pct": 25,
+      "descuento_detalle": "25% de descuento contado efectivo en los precios mayoristas.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (orden de compra autorizada por la Mutual).",
+      "condiciones": [
+        "Todas las órdenes o presupuestos de compras deben superar los $50.000"
+      ],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Brown 728",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2914270099"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/BrandsenMayorista",
+      "instagram": "https://www.instagram.com/brandsenmayoristabahiablanca/",
+      "whatsapp": [
+        "2914270099"
+      ],
+      "web": "https://bahiamayorista.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Bahia-Mayorista.png",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Cinque Hogar Muebles de Pino",
+      "subtitulo": null,
+      "descripcion": "En Mueblería Cinquehogar vas a poder encontrar: mesas, sillas, sillones, modulares, bahiut, desayunadores, camas, cuchetas, roperos, bibliotecas, alacenas y bajo mesadas. Todo de pino y también ofrecemos sillones y sillas tapizadas.",
+      "descuento_pct": 40,
+      "descuento_detalle": "40% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Chiclana 710",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2915089731"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/Cinquehogar/",
+      "instagram": "https://www.instagram.com/cinquehogar/",
+      "whatsapp": [
+        "2915089731"
+      ],
+      "web": null,
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Cinque-Hogar-1024x749.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Gota Representaciones",
+      "subtitulo": null,
+      "descripcion": "Somos representantes exclusivos de Royal Santos, fábrica de colchones y sommiers, que confecciona su materia prima logrando una excelente relación calidad-precio. Con una amplia variedad de opciones en espuma y resortes asesoramos a nuestros clientes para que se lleven el producto más indicado y duradero.",
+      "descuento_pct": 20,
+      "descuento_detalle": "20% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": null,
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2915009000"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/gotarepresentaciones",
+      "instagram": "https://www.instagram.com/gotarepresentaciones",
+      "whatsapp": [
+        "2915009000"
+      ],
+      "web": "https://gotarepresentacion.wixsite.com/info",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/01/Gota-Representaciones-1024x794.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Jimena Baez Deco",
+      "subtitulo": null,
+      "descripcion": "Tenemos más de 20 años llegando a tu hogar con los mejores diseños de sillones, contado con la mejor calidad y precio del mercado. Nuestros sillones cuentan con: estructura de madera maciza espigada y encastrada en caliente; zunchos elásticos de goma; garantía estructural; almohadones de asiento de placas de 28 kg de densidad; almohadones con cierres y fundas internas; telas antimanchas y almohadones de respaldo con vellón siliconado al 100%.",
+      "descuento_pct": 5,
+      "descuento_detalle": "5% de descuento contado efectivo.",
+      "financiacion": null,
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Avenida Colón 402",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2915663506"
+        }
+      ],
+      "emails": [
+        "jimenabaez@live.com"
+      ],
+      "horario": null,
+      "facebook": "https://www.facebook.com/jjjimenabaez",
+      "instagram": "https://www.instagram.com/jimenabaezdeco",
+      "whatsapp": [
+        "2915663506"
+      ],
+      "web": null,
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/03/JB-Deco-Asociacion-Mutual-Unidad-1-Noviembre.jpeg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Rincón de Ventas",
+      "subtitulo": "Tienda online",
+      "descripcion": "Los afiliados deberán ingresar a las redes sociales @rincondeventasbb (Facebook e Instagram) para ver y adquirir algún producto. Para consultar tendrán que enviar una captura del producto y una foto de la credencial del titular del carnet de la Mutual al chat de WhatsApp de las redes, solicitando asesoramiento o un presupuesto dirigido a la Mutual. El local emitirá un presupuesto, al afiliado y a la Mutual, con los datos del afiliado, detalle de los productos y el precio de lista así como de contado, que el afiliado deberá presentar ante la Mutual para su autorización. Al momento de adquirir los productos, los afiliados deberán entregar la copia de la autorización emitida por la Mutual.",
+      "descuento_pct": 20,
+      "descuento_detalle": "20% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": true,
+      "sucursales": [],
+      "emails": [
+        "rincondeventasbb@gmail.com"
+      ],
+      "horario": null,
+      "facebook": "https://www.facebook.com/rincondeventasbb",
+      "instagram": "https://www.instagram.com/rincondeventasbb",
+      "whatsapp": [
+        "2914460178"
+      ],
+      "web": null,
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/04/Rincon-de-Ventas-Asociacion-Mutual-Unidad-1-Noviembre-1024x529.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Click Hogar",
+      "subtitulo": "Tienda online",
+      "descripcion": "Somos una empresa dedicada a la venta de artículos para el hogar. Nos iniciamos en el año 2020 con venta online (Facebook, Instagram, WhatsApp y página web) y envíos gratis en Bahía Blanca y otras localidades. En octubre de 2023 abrimos nuestra primera sucursal con atención al público en Bahía Blanca (Brasil 978). Encontrarás muebles para dormitorio y living, colchones, sillones, sommiers, camas, cuchetas, cunas, electrodomésticos, juegos de comedor, juguetes, bicicletas y herramientas, y mucho más.",
+      "descuento_pct": 20,
+      "descuento_detalle": "20% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": true,
+      "sucursales": [
+        {
+          "direccion": "Brasil 978",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2915327990"
+        }
+      ],
+      "emails": [],
+      "horario": null,
+      "facebook": "https://www.facebook.com/clickhogarbahiablanca",
+      "instagram": "https://www.instagram.com/clickhogarbahiablanca",
+      "whatsapp": [
+        "2915327990"
+      ],
+      "web": "https://clickhogarbahia.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2023/11/Click-Hogar-Asociacion-Mutual-Unidad-1-Noviembre-1024x962.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Shopping Ciudad Mágica",
+      "subtitulo": null,
+      "descripcion": "Shopping Ciudad Mágica, desde hace 35 años siendo parte de tu hogar. Todo lo que necesitás para tu casa: juegos de comedor, heladeras, cocinas, ventilación, calefacción, sistemas de audio, celulares, sillones, placares, sommiers y muchísimo más. Envíos dentro de Bahía Blanca, Punta Alta, Cerri e Ingeniero White, y también a toda la zona (Viedma, Carmen de Patagones, Stroeder, Buratovich, Ascasubi, Villalonga, Sierra de la Ventana, Tornquist, Monte Hermoso, Pehuen-Có, Médanos, Coronel Suárez, Pigüé, Saavedra, Cabildo, Coronel Dorrego, Jacinto Arauz, Pedro Luro y más). Pagás en la comodidad de tu hogar.",
+      "descuento_pct": 25,
+      "descuento_detalle": "25% de descuento contado efectivo (sujeto a modificaciones sin previo aviso).",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Jujuy 2010",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2914443387"
+        },
+        {
+          "direccion": "25 de Mayo 595",
+          "localidad": "Punta Alta",
+          "telefono": null,
+          "celular": "2914072506"
+        }
+      ],
+      "emails": [
+        "shoppingciudadmagicabb@gmail.com"
+      ],
+      "horario": null,
+      "facebook": "https://www.facebook.com/ShoppCiudadMagica",
+      "instagram": "https://www.instagram.com/shoppingciudadmagica",
+      "whatsapp": [
+        "2914443387",
+        "2914072506"
+      ],
+      "web": "https://www.shoppingciudadmagica.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2024/03/Asociacion-Mutual-Unidad-1-Noviembre-Shopping-Ciudad-Magica.jpeg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    },
+    {
+      "rubro": "Art. Hogar",
+      "nombre": "Deco Garden",
+      "subtitulo": "Tienda de muebles y relax",
+      "descripcion": "Deco Garden es una empresa de Bahía Blanca dedicada al diseño, equipamiento y ambientación de espacios interiores y exteriores, con soluciones completas para hogares, empresas, oficinas, hoteles, complejos turísticos y desarrollos inmobiliarios. Se especializa en muebles de patio, balcones y espacios al aire libre, junto con líneas para interior y oficina. Representa carpas y gazebos 3h y estufas y cocinas Tromen. Servicios: asesoramiento personalizado y home staging.",
+      "descuento_pct": 10,
+      "descuento_detalle": "10% de descuento contado efectivo.",
+      "financiacion": "Financiación hasta 12 cuotas por medio de la Mutual (presupuesto del local más orden de compra autorizada por la Mutual).",
+      "condiciones": [],
+      "online": false,
+      "sucursales": [
+        {
+          "direccion": "Av. Cabrera 4114, local 10 (Paseo del Sol)",
+          "localidad": "Bahía Blanca",
+          "telefono": null,
+          "celular": "2914041460"
+        }
+      ],
+      "emails": [
+        "ventas@decogardenoficial.com.ar"
+      ],
+      "horario": null,
+      "facebook": "https://www.facebook.com/decogarden.oficial",
+      "instagram": "https://www.instagram.com/decogarden.oficial",
+      "whatsapp": [
+        "2914041460"
+      ],
+      "web": "https://www.decogardenoficial.com.ar",
+      "imagen": "https://ascmutualunidad1nov.com.ar/wp-content/uploads/2025/12/Deco-Garden-Asociacion-Mutual-Unidad-1-Noviembre-1024x453.jpg",
+      "url_categoria": "https://ascmutualunidad1nov.com.ar/hogar/"
+    }
+  ]
+}

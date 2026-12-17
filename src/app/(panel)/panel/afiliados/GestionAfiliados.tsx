@@ -4,14 +4,24 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, useTransition, useId } from 'react';
 
+import type {
+  ColumnaDetectada,
+  FilaPadronAnalizada,
+  ResultadoAnalisisPadron,
+} from '@/lib/importador/padron';
+import { generarInformeImportacionCsv } from '@/lib/importador/padron';
 import type { AfiliadoDetalle } from '@/lib/queries/afiliados';
 import type { Database } from '@/types/db.types';
 
 import {
+  activarAccesoAfiliadoPanelAction,
   actualizarAfiliadoAction,
+  analizarArchivoPadronAction,
+  asociarAliasEmpresaDesdeImportadorAction,
   crearAfiliadoManualAction,
   importarPadronLoteAction,
-  type FilaPadronImportar,
+  obtenerUrlFichaAfiliacionAction,
+  subirFichaAfiliacionAction,
 } from './actions';
 
 type EstadoAfiliado = Database['public']['Enums']['estado_afiliado'];
@@ -34,13 +44,6 @@ interface GestionAfiliadosProps {
   };
 }
 
-interface FilaValidada extends FilaPadronImportar {
-  idFila: number;
-  esValida: boolean;
-  motivoError?: string | undefined;
-  esDuplicadoArchivo?: boolean | undefined;
-}
-
 export function GestionAfiliados({
   afiliados,
   total,
@@ -56,6 +59,14 @@ export function GestionAfiliados({
   const [tabActiva, setTabActiva] = useState<'lista' | 'importar'>('lista');
   const [modalAltaAbierto, setModalAltaAbierto] = useState(false);
   const [afiliadoParaEditar, setAfiliadoParaEditar] = useState<AfiliadoDetalle | null>(null);
+  const [afiliadoParaActivar, setAfiliadoParaActivar] = useState<AfiliadoDetalle | null>(null);
+  const [telefonoActivacion, setTelefonoActivacion] = useState('');
+  const [infoActivacion, setInfoActivacion] = useState<{
+    nombre: string;
+    dni: string;
+    claveTemporal: string;
+    whatsappUrl: string;
+  } | null>(null);
 
   const [isPending, startTransition] = useTransition();
   const [mensajeFeedback, setMensajeFeedback] = useState<{
@@ -68,9 +79,16 @@ export function GestionAfiliados({
   const [empresaFiltro, setEmpresaFiltro] = useState(filtros.empresaId ?? '');
   const [estadoFiltro, setEstadoFiltro] = useState(filtros.estado ?? '');
 
-  // CSV Import State
+  // Import State (CSV / Excel server-side)
+  const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [archivoNombre, setArchivoNombre] = useState<string | null>(null);
-  const [filasAnalizadas, setFilasAnalizadas] = useState<FilaValidada[]>([]);
+  const [analisisImport, setAnalisisImport] = useState<ResultadoAnalisisPadron | null>(null);
+  const [filasAnalizadas, setFilasAnalizadas] = useState<FilaPadronAnalizada[]>([]);
+  const [columnasDetectadas, setColumnasDetectadas] = useState<ColumnaDetectada[]>([]);
+  const [usarFechaHoySinFecha, setUsarFechaHoySinFecha] = useState(false);
+  const [actualizarFechaAltaExistentes, setActualizarFechaAltaExistentes] = useState(false);
+  const [hojaSeleccionada, setHojaSeleccionada] = useState<string>('');
+  const [aliasEmpresaDestino, setAliasEmpresaDestino] = useState<Record<string, string>>({});
   const [filtroVistaImport, setFiltroVistaImport] = useState<'todas' | 'validas' | 'errores'>(
     'todas',
   );
@@ -113,131 +131,69 @@ export function GestionAfiliados({
     });
   }
 
-  // Parse CSV client-side
-  function procesarArchivoCSV(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  function analizarArchivoEnServidor(file: File, usarHoy: boolean, hoja?: string) {
     setArchivoNombre(file.name);
+    setArchivoSeleccionado(file);
     setMensajeFeedback(null);
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const contenido = event.target?.result as string;
-      if (!contenido) return;
+    const fd = new FormData();
+    fd.append('archivo', file);
+    fd.append('usarFechaHoySinFecha', String(usarHoy));
+    if (hoja) fd.append('hojaNombre', hoja);
 
-      const lineas = contenido
-        .split(/\r?\n/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (lineas.length === 0) return;
-
-      // Determine separator (comma or semicolon or tab)
-      const primeraLinea = lineas[0] ?? '';
-      if (!primeraLinea) return;
-      const separador = primeraLinea.includes(';') ? ';' : primeraLinea.includes('\t') ? '\t' : ',';
-
-      // Parse header
-      const headers = primeraLinea
-        .split(separador)
-        .map((h) => h.trim().toLowerCase().replace(/["']/g, ''));
-
-      // Find column indices
-      const idxDni = headers.findIndex(
-        (h) => h.includes('dni') || h.includes('documento') || h.includes('cedula'),
-      );
-      const idxNombre = headers.findIndex((h) => h.includes('nombre'));
-      const idxApellido = headers.findIndex((h) => h.includes('apellido'));
-      const idxEmpresa = headers.findIndex((h) => h.includes('empresa') || h.includes('empleador'));
-      const idxTel = headers.findIndex(
-        (h) => h.includes('tel') || h.includes('cel') || h.includes('whatsapp'),
-      );
-      const idxEmail = headers.findIndex((h) => h.includes('mail') || h.includes('correo'));
-      const idxNro = headers.findIndex(
-        (h) => h.includes('nro') || h.includes('legajo') || h.includes('afiliado'),
-      );
-
-      const filas: FilaValidada[] = [];
-      const dnisVistos = new Set<string>();
-
-      // Parse rows
-      for (let i = 1; i < lineas.length; i++) {
-        const linea = lineas[i];
-        if (!linea) continue;
-        const celdas = linea.split(separador).map((c) => c.trim().replace(/^["']|["']$/g, ''));
-        if (celdas.length <= 1 && !celdas[0]) continue;
-
-        const rawDni = (idxDni !== -1 && idxDni < celdas.length ? celdas[idxDni] : celdas[0]) || '';
-        const dniLimpio = rawDni.replace(/\D/g, '');
-
-        let nombre = '';
-        let apellido = '';
-
-        if (idxNombre !== -1 && idxApellido !== -1) {
-          nombre = celdas[idxNombre] ?? '';
-          apellido = celdas[idxApellido] ?? '';
-        } else if (idxNombre !== -1) {
-          // Single name field: split
-          const parts = (celdas[idxNombre] ?? '').split(' ');
-          apellido = parts[0] ?? '';
-          nombre = parts.slice(1).join(' ') || '';
-        } else {
-          // Fallback to columns 1 and 2
-          apellido = celdas[1] ?? '';
-          nombre = celdas[2] ?? '';
-        }
-
-        const empresaTxt = (idxEmpresa !== -1 ? celdas[idxEmpresa] : '') ?? '';
-        const tel = (idxTel !== -1 ? celdas[idxTel] : '') ?? '';
-        const email = (idxEmail !== -1 ? celdas[idxEmail] : '') ?? '';
-        const nroAfiliado = (idxNro !== -1 ? celdas[idxNro] : '') ?? '';
-
-        // Match empresa by name if possible
-        const empEncontrada = empresaTxt
-          ? empresas.find(
-              (emp) =>
-                emp.nombre.toLowerCase().includes(empresaTxt.toLowerCase()) ||
-                empresaTxt.toLowerCase().includes(emp.nombre.toLowerCase()),
-            )
-          : undefined;
-
-        let esValida = true;
-        let motivoError: string | undefined = undefined;
-        let esDuplicado = false;
-
-        if (!/^\d{7,8}$/.test(dniLimpio)) {
-          esValida = false;
-          motivoError = `DNI inválido: "${rawDni}". Debe tener 7 u 8 dígitos.`;
-        } else if (!nombre.trim() || !apellido.trim()) {
-          esValida = false;
-          motivoError = 'Nombre y apellido son obligatorios.';
-        } else if (dnisVistos.has(dniLimpio)) {
-          esDuplicado = true;
-          motivoError = 'DNI duplicado dentro del mismo archivo.';
-        } else {
-          dnisVistos.add(dniLimpio);
-        }
-
-        filas.push({
-          idFila: i,
-          dni: dniLimpio,
-          nombre: nombre.trim(),
-          apellido: apellido.trim(),
-          empresa_id: empEncontrada?.id || null,
-          telefono_whatsapp: tel ? tel.replace(/\D/g, '') : null,
-          email: email.trim() || null,
-          nro_afiliado: nroAfiliado.trim() || null,
-          estado: 'activo',
-          esValida,
-          motivoError,
-          esDuplicadoArchivo: esDuplicado,
-        });
+    startTransition(async () => {
+      const res = await analizarArchivoPadronAction(fd);
+      if (!res.ok) {
+        setAnalisisImport(null);
+        setFilasAnalizadas([]);
+        setColumnasDetectadas([]);
+        setMensajeFeedback({ tipo: 'error', texto: res.mensaje });
+        return;
       }
 
-      setFilasAnalizadas(filas);
-    };
+      setAnalisisImport(res.datos);
+      setFilasAnalizadas(res.datos.filas);
+      setColumnasDetectadas(res.datos.columnas);
+      if (res.datos.hojaSeleccionada) {
+        setHojaSeleccionada(res.datos.hojaSeleccionada);
+      }
+    });
+  }
 
-    reader.readAsText(file, 'utf-8');
+  function procesarArchivoPadron(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    analizarArchivoEnServidor(file, usarFechaHoySinFecha, hojaSeleccionada || undefined);
+  }
+
+  function editarNombreEnPreview(idFila: number, campo: 'apellido' | 'nombre', valor: string) {
+    setFilasAnalizadas((prev) =>
+      prev.map((f) => (f.idFila === idFila ? { ...f, [campo]: valor } : f)),
+    );
+  }
+
+  function guardarAliasEmpresaDesdePreview(aliasNombre: string) {
+    const empresaId = aliasEmpresaDestino[aliasNombre];
+    if (!empresaId) return;
+    startTransition(async () => {
+      const res = await asociarAliasEmpresaDesdeImportadorAction(empresaId, aliasNombre);
+      if (res.ok && archivoSeleccionado) {
+        analizarArchivoEnServidor(archivoSeleccionado, usarFechaHoySinFecha, hojaSeleccionada);
+      }
+      setMensajeFeedback({ tipo: res.ok ? 'exito' : 'error', texto: res.mensaje });
+    });
+  }
+
+  function descargarInformeErrores() {
+    if (filasAnalizadas.length === 0) return;
+    const csv = generarInformeImportacionCsv(filasAnalizadas);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `informe-importacion-${Date.now()}.csv`;
+    enlace.click();
+    URL.revokeObjectURL(url);
   }
 
   async function ejecutarImportacion() {
@@ -246,12 +202,19 @@ export function GestionAfiliados({
 
     setConfirmarImportAbierto(false);
     startTransition(async () => {
-      const res = await importarPadronLoteAction(validas, modoImportacion);
+      const res = await importarPadronLoteAction(validas, modoImportacion, {
+        usarFechaHoySinFecha,
+        actualizarFechaAltaExistentes,
+      });
       if (res.ok) {
         setMensajeFeedback({ tipo: 'exito', texto: res.mensaje });
         setFilasAnalizadas([]);
+        setAnalisisImport(null);
+        setColumnasDetectadas([]);
         setArchivoNombre(null);
+        setArchivoSeleccionado(null);
         setTabActiva('lista');
+        router.refresh();
       } else {
         setMensajeFeedback({
           tipo: 'error',
@@ -264,8 +227,16 @@ export function GestionAfiliados({
   const filasValidasCount = filasAnalizadas.filter(
     (f) => f.esValida && !f.esDuplicadoArchivo,
   ).length;
-  const filasErrorCount = filasAnalizadas.filter((f) => !f.esValida).length;
+  const filasErrorCount = filasAnalizadas.filter(
+    (f) => !f.esValida && !f.esDuplicadoArchivo,
+  ).length;
   const filasDuplicadasCount = filasAnalizadas.filter((f) => f.esDuplicadoArchivo).length;
+  const filasNuevasCount = filasAnalizadas.filter(
+    (f) => f.esValida && !f.esDuplicadoArchivo && !f.existeEnBase,
+  ).length;
+  const filasActualizacionesCount = filasAnalizadas.filter(
+    (f) => f.esValida && !f.esDuplicadoArchivo && f.existeEnBase,
+  ).length;
 
   const filasFiltradasImport = filasAnalizadas.filter((f) => {
     if (filtroVistaImport === 'validas') return f.esValida && !f.esDuplicadoArchivo;
@@ -386,7 +357,7 @@ export function GestionAfiliados({
               d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
             />
           </svg>
-          Importar Padrón (CSV)
+          Importar Padrón (CSV / Excel)
         </button>
       </div>
 
@@ -456,7 +427,6 @@ export function GestionAfiliados({
               >
                 <option value="">Todos los estados</option>
                 <option value="activo">Activo</option>
-                <option value="inactivo">Inactivo</option>
                 <option value="suspendido">Suspendido</option>
                 <option value="baja">Baja</option>
               </select>
@@ -589,13 +559,26 @@ export function GestionAfiliados({
                           </span>
                         </td>
                         <td className="px-5 py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setAfiliadoParaEditar(a)}
-                            className="inline-flex h-8 items-center justify-center rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 active:scale-[0.98] dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200"
-                          >
-                            Editar
-                          </button>
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAfiliadoParaActivar(a);
+                                setTelefonoActivacion(a.telefono_whatsapp ?? '');
+                                setInfoActivacion(null);
+                              }}
+                              className="inline-flex h-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50/70 px-2.5 text-[11px] font-semibold text-brand-700 shadow-sm transition-all hover:bg-brand-100 active:scale-[0.98] dark:border-brand-800/40 dark:bg-brand-950/30 dark:text-brand-300"
+                            >
+                              {a.perfil_id ? 'Reiniciar acceso' : 'Activar acceso'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAfiliadoParaEditar(a)}
+                              className="inline-flex h-8 items-center justify-center rounded-lg border border-neutral-200 bg-white px-2.5 text-[11px] font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 active:scale-[0.98] dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200"
+                            >
+                              Editar
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -635,21 +618,49 @@ export function GestionAfiliados({
         </div>
       )}
 
-      {/* TAB 2: IMPORTADOR DE PADRON CSV */}
+      {/* TAB 2: IMPORTADOR DE PADRON CSV / EXCEL */}
       {tabActiva === 'importar' && (
         <div className="mt-6 space-y-6">
           {/* Upload Card */}
-          <div className="rounded-2xl border border-neutral-200/80 bg-white/70 p-6 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
-            <h2 className="text-base font-bold text-neutral-900 dark:text-white">
-              Cargar planilla de padrón (CSV)
-            </h2>
-            <p className="mt-1 text-xs text-neutral-500">
-              Formato admitido: CSV o archivo de texto delimitado por comas, punto y coma o
-              tabulaciones. Detecta automáticamente las columnas: DNI, Nombre, Apellido, Empresa,
-              Teléfono, Email y Legajo.
-            </p>
+          <div className="rounded-2xl border border-neutral-200/80 bg-white/70 p-6 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70 space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                Cargar planilla de padrón (.xlsx o .csv)
+              </h2>
+              <p className="mt-1 text-xs text-neutral-500">
+                Procesamiento en servidor para Excel (.xlsx) y CSV. Detecta DNI, Fecha de Alta
+                (DD/MM/AAAA o AAAA-MM-DD), Apellido y Nombre, Empresa, Teléfono, Email, Legajo y
+                Estado (activo, suspendido o baja). Columnas de Etapa 3 (CUIL/CUIT, domicilio) se
+                informan como ignoradas por ahora.
+              </p>
+            </div>
 
-            <div className="mt-4 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-200">
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={usarFechaHoySinFecha}
+                  onChange={(e) => {
+                    const nuevo = e.target.checked;
+                    setUsarFechaHoySinFecha(nuevo);
+                    if (archivoSeleccionado) {
+                      analizarArchivoEnServidor(archivoSeleccionado, nuevo);
+                    }
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded border-amber-400 text-brand-700"
+                />
+                <span>
+                  <strong>Usar la fecha de hoy para las filas sin fecha de alta</strong>
+                  <span className="block text-[11px] mt-0.5">
+                    Advertencia: Estos afiliados quedarán en período de espera de 3 meses. Si dejás
+                    esta casilla desmarcada, toda fila sin fecha de alta válida se marcará con error
+                    y no se importará.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-xs font-bold text-white shadow-sm transition-all hover:bg-brand-700 active:scale-[0.98] dark:bg-brand-500">
                 <svg
                   className="h-4 w-4"
@@ -660,28 +671,79 @@ export function GestionAfiliados({
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                {archivoNombre ? 'Cambiar archivo' : 'Seleccionar archivo CSV'}
+                {archivoNombre ? 'Cambiar archivo' : 'Seleccionar archivo (.xlsx / .csv)'}
                 <input
                   type="file"
-                  accept=".csv,.txt"
-                  onChange={procesarArchivoCSV}
+                  accept=".xlsx,.csv,.txt"
+                  onChange={procesarArchivoPadron}
                   className="hidden"
                 />
               </label>
 
               {archivoNombre && (
-                <div className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-700 dark:text-neutral-300">
                   <span className="font-semibold">{archivoNombre}</span>
-                  <span className="text-neutral-400">({filasAnalizadas.length} filas leídas)</span>
+                  <span className="text-neutral-400">
+                    ({analisisImport?.totalFilas ?? filasAnalizadas.length} filas leídas)
+                  </span>
+                  {analisisImport?.hojasDisponibles &&
+                    analisisImport.hojasDisponibles.length > 1 && (
+                      <select
+                        value={hojaSeleccionada}
+                        onChange={(e) => {
+                          const nueva = e.target.value;
+                          setHojaSeleccionada(nueva);
+                          if (archivoSeleccionado) {
+                            analizarArchivoEnServidor(
+                              archivoSeleccionado,
+                              usarFechaHoySinFecha,
+                              nueva,
+                            );
+                          }
+                        }}
+                        className="h-9 rounded-lg border border-neutral-300 px-2.5 text-xs dark:border-white/15 dark:bg-brand-950"
+                      >
+                        {analisisImport.hojasDisponibles.map((h) => (
+                          <option key={h} value={h}>
+                            Hoja: {h}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                 </div>
               )}
             </div>
+
+            {columnasDetectadas.length > 0 && (
+              <div className="border-t border-neutral-200/70 pt-3 dark:border-white/10">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                  Columnas detectadas en el archivo
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {columnasDetectadas.map((col) => (
+                    <span
+                      key={`${col.indice}-${col.encabezadoOriginal}`}
+                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                        col.estadoMapeo === 'mapeada'
+                          ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                          : col.estadoMapeo === 'ignorada_etapa3'
+                            ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                            : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
+                      }`}
+                    >
+                      <strong>{col.encabezadoOriginal}</strong>
+                      <span>→ {col.campoDestino ?? 'No reconocida'}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Validation Metrics */}
           {filasAnalizadas.length > 0 && (
             <div className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-5">
                 <div className="rounded-2xl border border-neutral-200/80 bg-white/70 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
                   <span className="text-[11px] font-semibold text-neutral-500">Total Filas</span>
                   <p className="mt-2 text-2xl font-extrabold text-neutral-900 dark:text-white font-tabular">
@@ -691,16 +753,25 @@ export function GestionAfiliados({
 
                 <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm backdrop-blur-xl dark:border-emerald-900/30 dark:bg-emerald-950/20">
                   <span className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-                    Válidas para importar
+                    Altas nuevas válidas
                   </span>
                   <p className="mt-2 text-2xl font-extrabold text-emerald-900 dark:text-emerald-200 font-tabular">
-                    {filasValidasCount}
+                    {filasNuevasCount}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 shadow-sm backdrop-blur-xl dark:border-sky-900/30 dark:bg-sky-950/20">
+                  <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+                    Actualizaciones válidas
+                  </span>
+                  <p className="mt-2 text-2xl font-extrabold text-sky-900 dark:text-sky-200 font-tabular">
+                    {filasActualizacionesCount}
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm backdrop-blur-xl dark:border-rose-900/30 dark:bg-rose-950/20">
                   <span className="text-[11px] font-semibold text-rose-800 dark:text-rose-300">
-                    Con errores de formato
+                    Con errores
                   </span>
                   <p className="mt-2 text-2xl font-extrabold text-rose-900 dark:text-rose-200 font-tabular">
                     {filasErrorCount}
@@ -717,71 +788,159 @@ export function GestionAfiliados({
                 </div>
               </div>
 
-              {/* Action and Filter Controls */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-neutral-200/80 bg-white/70 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
-                    Modo de importación:
+              {analisisImport && (
+                <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                  <span className="rounded-xl border border-neutral-200 bg-white px-3 py-1.5 dark:border-white/10 dark:bg-brand-900">
+                    Desvinculados (baja): {analisisImport.desvinculados}
                   </span>
-                  <select
-                    value={modoImportacion}
-                    onChange={(e) =>
-                      setModoImportacion(e.target.value as 'actualizar_existentes' | 'solo_nuevos')
-                    }
-                    className="h-9 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs text-neutral-900 outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
-                  >
-                    <option value="actualizar_existentes">
-                      Actualizar existentes y agregar nuevos
-                    </option>
-                    <option value="solo_nuevos">Solo dar de alta DNIs nuevos</option>
-                  </select>
+                  <span className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-200">
+                    Quedarían en período de espera: {analisisImport.enEspera}
+                  </span>
                 </div>
+              )}
 
-                <div className="flex items-center gap-3">
-                  <div className="flex rounded-lg border border-neutral-200 p-0.5 text-xs dark:border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setFiltroVistaImport('todas')}
-                      className={`px-3 py-1 rounded-md font-semibold transition-all ${
-                        filtroVistaImport === 'todas'
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                          : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Todas ({filasAnalizadas.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFiltroVistaImport('validas')}
-                      className={`px-3 py-1 rounded-md font-semibold transition-all ${
-                        filtroVistaImport === 'validas'
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                          : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Válidas ({filasValidasCount})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFiltroVistaImport('errores')}
-                      className={`px-3 py-1 rounded-md font-semibold transition-all ${
-                        filtroVistaImport === 'errores'
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                          : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
-                      }`}
-                    >
-                      Con problema ({filasErrorCount + filasDuplicadasCount})
-                    </button>
+              {analisisImport && analisisImport.empresasSinCoincidencia.length > 0 && (
+                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 space-y-3 text-xs dark:border-amber-700/50 dark:bg-amber-950/20">
+                  <p className="font-bold text-amber-950 dark:text-amber-200">
+                    Empresas del archivo sin coincidencia exacta (guardá un alias antes de
+                    importar):
+                  </p>
+                  <div className="space-y-2">
+                    {analisisImport.empresasSinCoincidencia.map((nombreArc) => (
+                      <div key={nombreArc} className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-[180px] font-mono font-bold">{nombreArc}</span>
+                        <select
+                          value={aliasEmpresaDestino[nombreArc] ?? ''}
+                          onChange={(e) =>
+                            setAliasEmpresaDestino((prev) => ({
+                              ...prev,
+                              [nombreArc]: e.target.value,
+                            }))
+                          }
+                          className="h-8 rounded-lg border border-neutral-300 bg-white px-2 text-xs dark:border-white/15 dark:bg-brand-950"
+                        >
+                          <option value="">Elegir empresa existente...</option>
+                          {empresas.map((emp) => (
+                            <option key={emp.id} value={emp.id}>
+                              {emp.nombre}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={!aliasEmpresaDestino[nombreArc] || isPending}
+                          onClick={() => guardarAliasEmpresaDesdePreview(nombreArc)}
+                          className="h-8 rounded-lg bg-brand-800 px-3 font-bold text-white disabled:opacity-50"
+                        >
+                          Guardar alias
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Action and Filter Controls */}
+              <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200/80 bg-white/70 p-4 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+                        Modo:
+                      </span>
+                      <select
+                        value={modoImportacion}
+                        onChange={(e) =>
+                          setModoImportacion(
+                            e.target.value as 'actualizar_existentes' | 'solo_nuevos',
+                          )
+                        }
+                        className="h-9 rounded-lg border border-neutral-200 bg-white px-2.5 text-xs text-neutral-900 outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                      >
+                        <option value="actualizar_existentes">
+                          Actualizar existentes y agregar nuevos
+                        </option>
+                        <option value="solo_nuevos">Solo dar de alta DNIs nuevos</option>
+                      </select>
+                    </div>
+
+                    {modoImportacion === 'actualizar_existentes' && (
+                      <label className="inline-flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={actualizarFechaAltaExistentes}
+                          onChange={(e) => setActualizarFechaAltaExistentes(e.target.checked)}
+                          className="h-4 w-4 rounded border-neutral-300"
+                        />
+                        <span>Sobrescribir fecha de alta en existentes si el archivo la trae</span>
+                      </label>
+                    )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setConfirmarImportAbierto(true)}
-                    disabled={filasValidasCount === 0 || isPending}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent-600 px-5 text-xs font-bold text-white shadow-sm transition-all hover:bg-accent-700 active:scale-[0.98] disabled:opacity-50 dark:bg-accent-500"
-                  >
-                    Confirmar e Importar ({filasValidasCount})
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex rounded-lg border border-neutral-200 p-0.5 text-xs dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setFiltroVistaImport('todas')}
+                        className={`px-3 py-1 rounded-md font-semibold transition-all ${
+                          filtroVistaImport === 'todas'
+                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                            : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                        }`}
+                      >
+                        Todas ({filasAnalizadas.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFiltroVistaImport('validas')}
+                        className={`px-3 py-1 rounded-md font-semibold transition-all ${
+                          filtroVistaImport === 'validas'
+                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                            : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                        }`}
+                      >
+                        Válidas ({filasValidasCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFiltroVistaImport('errores')}
+                        className={`px-3 py-1 rounded-md font-semibold transition-all ${
+                          filtroVistaImport === 'errores'
+                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                            : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'
+                        }`}
+                      >
+                        Con problema ({filasErrorCount + filasDuplicadasCount})
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={descargarInformeErrores}
+                      className="inline-flex h-10 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200"
+                    >
+                      Descargar informe CSV
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setConfirmarImportAbierto(true)}
+                      disabled={
+                        filasValidasCount === 0 ||
+                        filasErrorCount > 0 ||
+                        filasDuplicadasCount > 0 ||
+                        isPending
+                      }
+                      title={
+                        filasErrorCount + filasDuplicadasCount > 0
+                          ? 'Corregí las filas con error o duplicadas antes de confirmar.'
+                          : undefined
+                      }
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-accent-600 px-5 text-xs font-bold text-white shadow-sm transition-all hover:bg-accent-700 active:scale-[0.98] disabled:opacity-50 dark:bg-accent-500"
+                    >
+                      Confirmar e Importar ({filasValidasCount})
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -795,7 +954,7 @@ export function GestionAfiliados({
                           Fila
                         </th>
                         <th scope="col" className="px-4 py-3">
-                          Estado
+                          Validación
                         </th>
                         <th scope="col" className="px-4 py-3">
                           DNI
@@ -804,10 +963,13 @@ export function GestionAfiliados({
                           Apellido y Nombre
                         </th>
                         <th scope="col" className="px-4 py-3">
-                          Empresa ID
+                          Fecha de alta
                         </th>
                         <th scope="col" className="px-4 py-3">
-                          Teléfono
+                          Estado
+                        </th>
+                        <th scope="col" className="px-4 py-3">
+                          Empresa
                         </th>
                         <th scope="col" className="px-4 py-3">
                           Observación
@@ -831,35 +993,69 @@ export function GestionAfiliados({
                             <span
                               className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                 f.esValida && !f.esDuplicadoArchivo
-                                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                  ? f.existeEnBase
+                                    ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
+                                    : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                                   : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
                               }`}
                             >
-                              {f.esValida && !f.esDuplicadoArchivo ? 'Válida' : 'Error'}
+                              {f.esValida && !f.esDuplicadoArchivo
+                                ? f.existeEnBase
+                                  ? 'Actualizar'
+                                  : 'Alta nueva'
+                                : 'Error'}
                             </span>
                           </td>
                           <td className="px-4 py-2.5 font-mono text-[11px] text-neutral-900 dark:text-white font-tabular">
                             {f.dni || '—'}
                           </td>
                           <td className="px-4 py-2.5 font-semibold text-neutral-900 dark:text-neutral-100">
-                            {f.apellido} {f.nombre}
-                          </td>
-                          <td className="px-4 py-2.5 text-neutral-500">
-                            {f.empresa_id ? (
-                              <span className="text-emerald-700 dark:text-emerald-400">
-                                Asignada
-                              </span>
+                            {f.nombreCompuestoDudoso ? (
+                              <div className="flex gap-1">
+                                <input
+                                  value={f.apellido}
+                                  onChange={(e) =>
+                                    editarNombreEnPreview(f.idFila, 'apellido', e.target.value)
+                                  }
+                                  className="h-7 w-24 rounded border border-amber-400 px-1.5 text-xs dark:bg-brand-950"
+                                  aria-label={`Apellido fila ${f.idFila}`}
+                                />
+                                <input
+                                  value={f.nombre}
+                                  onChange={(e) =>
+                                    editarNombreEnPreview(f.idFila, 'nombre', e.target.value)
+                                  }
+                                  className="h-7 w-28 rounded border border-amber-400 px-1.5 text-xs dark:bg-brand-950"
+                                  aria-label={`Nombre fila ${f.idFila}`}
+                                />
+                              </div>
                             ) : (
-                              <span className="text-neutral-400">Sin empresa</span>
+                              `${f.apellido} ${f.nombre}`
                             )}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-neutral-600 dark:text-neutral-400 font-tabular">
-                            {f.telefono_whatsapp || '—'}
+                          <td className="px-4 py-2.5 font-mono text-[11px] font-tabular">
+                            {f.fecha_alta ?? <span className="text-rose-600">Sin fecha</span>}
+                          </td>
+                          <td className="px-4 py-2.5 text-[11px]">{f.estado ?? 'activo'}</td>
+                          <td className="px-4 py-2.5 text-neutral-500">
+                            {f.empresaNombreResuelta ? (
+                              <span className="text-emerald-700 dark:text-emerald-400">
+                                {f.empresaNombreResuelta}
+                              </span>
+                            ) : (
+                              <span className="text-neutral-400">
+                                {f.empresaNombreArchivo || 'Sin empresa'}
+                              </span>
+                            )}
                           </td>
                           <td className="px-4 py-2.5 text-[11px]">
                             {f.motivoError ? (
                               <span className="font-semibold text-rose-600 dark:text-rose-400">
                                 {f.motivoError}
+                              </span>
+                            ) : f.advertencias.length > 0 ? (
+                              <span className="text-amber-700 dark:text-amber-300">
+                                {f.advertencias.join(' · ')}
                               </span>
                             ) : (
                               <span className="text-neutral-400">Correcto</span>
@@ -889,16 +1085,29 @@ export function GestionAfiliados({
               Confirmar importación masiva
             </h3>
             <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-400">
-              Estás por procesar <strong>{filasValidasCount} filas válidas</strong> del padrón.{' '}
-              {filasErrorCount > 0 &&
-                `Se omitirán ${filasErrorCount} filas con errores de formato.`}
+              Se crearán <strong>{filasNuevasCount} altas nuevas</strong> y{' '}
+              <strong>
+                {modoImportacion === 'actualizar_existentes' ? filasActualizacionesCount : 0}{' '}
+                actualizaciones
+              </strong>
+              .{' '}
+              {filasErrorCount + filasDuplicadasCount > 0 &&
+                `Se omitirán ${filasErrorCount + filasDuplicadasCount} filas con errores o duplicados.`}
             </p>
 
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/30 dark:bg-amber-950/20 dark:text-amber-300">
-              <strong>Modo seleccionado:</strong>{' '}
-              {modoImportacion === 'actualizar_existentes'
-                ? 'Actualizar datos de afiliados existentes y crear nuevas altas.'
-                : 'Dar de alta solo los DNIs que no existan aún en el padrón.'}
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/30 dark:bg-amber-950/20 dark:text-amber-300 space-y-1">
+              <p>
+                <strong>Modo seleccionado:</strong>{' '}
+                {modoImportacion === 'actualizar_existentes'
+                  ? 'Actualizar datos de afiliados existentes y crear nuevas altas.'
+                  : 'Dar de alta solo los DNIs que no existan aún en el padrón.'}
+              </p>
+              {usarFechaHoySinFecha && (
+                <p>
+                  <strong>Atención:</strong> Las filas sin fecha de alta usarán la fecha de hoy y
+                  quedarán en período de espera de 3 meses.
+                </p>
+              )}
             </div>
 
             <div className="mt-6 flex items-center justify-end gap-3">
@@ -1086,10 +1295,26 @@ export function GestionAfiliados({
                     className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white"
                   >
                     <option value="activo">Activo (habilitado)</option>
-                    <option value="inactivo">Inactivo</option>
                     <option value="suspendido">Suspendido</option>
+                    <option value="baja">Baja</option>
                   </select>
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`${formId}-alta-fecha`}
+                  className="font-semibold text-neutral-700 dark:text-neutral-300"
+                >
+                  Fecha de alta en la Mutual
+                </label>
+                <input
+                  id={`${formId}-alta-fecha`}
+                  type="date"
+                  name="fecha_alta"
+                  defaultValue={new Date().toISOString().slice(0, 10)}
+                  className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white font-tabular"
+                />
               </div>
 
               <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-neutral-100 dark:border-white/10">
@@ -1218,6 +1443,40 @@ export function GestionAfiliados({
                 </div>
               </div>
 
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-semibold text-neutral-700 dark:text-neutral-300">
+                    CUIL (11 dígitos)
+                  </label>
+                  <input
+                    name="cuil"
+                    defaultValue={afiliadoParaEditar.cuil || ''}
+                    placeholder="20301112223"
+                    className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white font-tabular"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-neutral-700 dark:text-neutral-300">
+                    Domicilio
+                  </label>
+                  <input
+                    name="domicilio"
+                    defaultValue={afiliadoParaEditar.domicilio || ''}
+                    className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="font-semibold text-neutral-700 dark:text-neutral-300">
+                    Localidad
+                  </label>
+                  <input
+                    name="localidad"
+                    defaultValue={afiliadoParaEditar.localidad || ''}
+                    className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label
@@ -1254,7 +1513,6 @@ export function GestionAfiliados({
                     className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white"
                   >
                     <option value="activo">Activo (habilitado)</option>
-                    <option value="inactivo">Inactivo</option>
                     <option value="suspendido">Suspendido</option>
                     <option value="baja">Baja</option>
                   </select>
@@ -1278,6 +1536,183 @@ export function GestionAfiliados({
                 </button>
               </div>
             </form>
+
+            <div className="mt-5 border-t border-neutral-200 pt-4 text-xs dark:border-white/10 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-neutral-800 dark:text-neutral-200">
+                  Ficha de afiliación firmada
+                </span>
+                {afiliadoParaEditar.ficha_afiliacion_path && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const path = afiliadoParaEditar.ficha_afiliacion_path;
+                      if (!path) return;
+                      startTransition(async () => {
+                        const res = await obtenerUrlFichaAfiliacionAction(path);
+                        if (res.ok && res.url) window.open(res.url, '_blank', 'noopener');
+                      });
+                    }}
+                    className="font-bold text-brand-700 hover:underline dark:text-brand-300"
+                  >
+                    Ver ficha guardada (60s) ↗
+                  </button>
+                )}
+              </div>
+              <form
+                action={async (fd) => {
+                  startTransition(async () => {
+                    const res = await subirFichaAfiliacionAction(fd);
+                    setMensajeFeedback({ tipo: res.ok ? 'exito' : 'error', texto: res.mensaje });
+                    if (res.ok) router.refresh();
+                  });
+                }}
+                className="flex items-center gap-2"
+              >
+                <input type="hidden" name="afiliadoId" value={afiliadoParaEditar.id} />
+                <input
+                  type="file"
+                  name="archivo"
+                  required
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  className="flex-1 text-[11px] file:mr-2 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-2.5 file:py-1 file:font-bold"
+                />
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-8 rounded-lg bg-brand-800 px-3 font-bold text-white"
+                >
+                  Subir ficha
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: ACTIVAR ACCESO AFILIADO */}
+      {afiliadoParaActivar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-4 dark:border-white/10">
+              <div>
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
+                  {afiliadoParaActivar.perfil_id ? 'Reiniciar acceso' : 'Activar acceso al portal'}
+                </h3>
+                <p className="text-xs text-neutral-500 font-tabular">
+                  {afiliadoParaActivar.apellido}, {afiliadoParaActivar.nombre} · DNI{' '}
+                  {afiliadoParaActivar.dni}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAfiliadoParaActivar(null);
+                  setInfoActivacion(null);
+                }}
+                className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+
+            {!infoActivacion ? (
+              <div className="mt-4 space-y-4 text-xs">
+                <div>
+                  <label
+                    htmlFor={`${formId}-act-tel`}
+                    className="font-semibold text-neutral-700 dark:text-neutral-300"
+                  >
+                    Teléfono / WhatsApp del afiliado *
+                  </label>
+                  <input
+                    id={`${formId}-act-tel`}
+                    type="text"
+                    value={telefonoActivacion}
+                    onChange={(e) => setTelefonoActivacion(e.target.value)}
+                    placeholder="Ej: 2914123456"
+                    className="mt-1 h-10 w-full rounded-xl border border-neutral-200 px-3 outline-none focus:border-brand-500 dark:border-white/10 dark:bg-neutral-800 dark:text-white font-tabular"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-500">
+                    Se creará o actualizará la cuenta con correo interno por DNI y cambio de clave
+                    obligatorio al primer ingreso.
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setAfiliadoParaActivar(null)}
+                    className="h-10 rounded-xl px-4 font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => {
+                      startTransition(async () => {
+                        const res = await activarAccesoAfiliadoPanelAction({
+                          afiliadoId: afiliadoParaActivar.id,
+                          dni: afiliadoParaActivar.dni,
+                          nombre: afiliadoParaActivar.nombre,
+                          telefono: telefonoActivacion,
+                          perfilId: afiliadoParaActivar.perfil_id,
+                        });
+                        if (res.ok && res.claveTemporal && res.whatsappUrl) {
+                          setInfoActivacion({
+                            nombre: `${afiliadoParaActivar.nombre} ${afiliadoParaActivar.apellido}`,
+                            dni: afiliadoParaActivar.dni,
+                            claveTemporal: res.claveTemporal,
+                            whatsappUrl: res.whatsappUrl,
+                          });
+                          router.refresh();
+                        } else {
+                          setMensajeFeedback({ tipo: 'error', texto: res.mensaje });
+                          setAfiliadoParaActivar(null);
+                        }
+                      });
+                    }}
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-brand-700 px-5 font-bold text-white shadow-sm hover:bg-brand-800 disabled:opacity-50"
+                  >
+                    {isPending ? 'Activando...' : 'Generar acceso'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4 text-xs">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200 space-y-1.5">
+                  <p className="font-bold">Acceso habilitado</p>
+                  <p className="font-tabular">
+                    Usuario (DNI): <strong>{infoActivacion.dni}</strong>
+                  </p>
+                  <p className="font-tabular">
+                    Clave temporal: <strong>{infoActivacion.claveTemporal}</strong>
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <a
+                    href={infoActivacion.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 font-bold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    Enviar acceso por WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAfiliadoParaActivar(null);
+                      setInfoActivacion(null);
+                    }}
+                    className="h-10 rounded-xl border border-neutral-200 font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/10 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

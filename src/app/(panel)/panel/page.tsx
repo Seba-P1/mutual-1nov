@@ -268,42 +268,142 @@ export default async function PanelPage() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(tieneCapacidad(usuario, 'solicitudes.afiliacion.gestionar') ||
           tieneCapacidad(usuario, 'solicitudes.comercio.gestionar')) && (
+            <DashboardCard
+              titulo="Solicitudes"
+              descripcion="Revisión, aprobación y alta por WhatsApp de afiliaciones y comercios."
+              href="/panel/solicitudes"
+              destacado={pendientesTotales > 0}
+              contador={pendientesTotales}
+            />
+          )}
+
+        {tieneCapacidad(usuario, 'actividad.ver') && (
           <DashboardCard
-            titulo="Solicitudes"
-            descripcion="Revisión, aprobación y alta por WhatsApp de afiliaciones y comercios."
-            href="/panel/solicitudes"
-            destacado={pendientesTotales > 0}
-            contador={pendientesTotales}
+            titulo="Actividad de Escaneos"
+            descripcion="Registro auditable de validaciones de credencial por fecha y comercio."
+            href="/panel/actividad"
           />
         )}
 
-        <DashboardCard
-          titulo="Actividad de Escaneos"
-          descripcion="Registro auditable de validaciones de credencial por fecha y comercio."
-          href="/panel/actividad"
-        />
-
-        <DashboardCard
-          titulo="Módulos del Sistema"
-          descripcion="Consulta de estado de servicios activos y módulos preparados para la Etapa 2."
-          href="/panel/modulos"
-        />
+        {tieneCapacidad(usuario, 'config.ver') && (
+          <DashboardCard
+            titulo="Módulos del Sistema"
+            descripcion="Consulta de estado de servicios activos y módulos preparados para la Etapa 2."
+            href="/panel/modulos"
+          />
+        )}
 
         {(tieneCapacidad(usuario, 'afiliados.ver') ||
           tieneCapacidad(usuario, 'afiliados.editar')) && (
-          <DashboardCard
-            titulo="Afiliados"
-            descripcion="Administrá el padrón de afiliados y asignación de empresas."
-            href="/panel/afiliados"
-          />
-        )}
+            <DashboardCard
+              titulo="Afiliados"
+              descripcion="Administrá el padrón de afiliados y asignación de empresas."
+              href="/panel/afiliados"
+            />
+          )}
 
         {(tieneCapacidad(usuario, 'comercios.ver') ||
           tieneCapacidad(usuario, 'comercios.editar')) && (
+            <DashboardCard
+              titulo="Comercios"
+              descripcion="Gestioná los comercios adheridos, galerías y sucursales."
+              href="/panel/comercios"
+            />
+          )}
+
+        {tieneCapacidad(usuario, 'recibos.ver') && (
           <DashboardCard
-            titulo="Comercios"
-            descripcion="Gestioná los comercios adheridos y sus sucursales."
-            href="/panel/comercios"
+            titulo="Recibos de Sueldo"
+            descripcion="Verificá ingresos y sueldos netos para habilitar capacidad mensual."
+            href="/panel/recibos"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'operaciones.ver_todas') && (
+          <>
+            <DashboardCard
+              titulo="Cola de Aprobaciones"
+              descripcion="Aprobá, contraofertá o rechazá operaciones solicitadas."
+              href="/panel/aprobaciones"
+            />
+            <DashboardCard
+              titulo="Operaciones"
+              descripcion="Seguimiento completo, documentos legales, facturas y pagos."
+              href="/panel/operaciones"
+            />
+          </>
+        )}
+
+        {tieneCapacidad(usuario, 'liquidaciones.ver') && (
+          <DashboardCard
+            titulo="Liquidaciones por Empresa"
+            descripcion="Generá planillas, exportá para RR.HH., registrá depósitos y conciliá."
+            href="/panel/liquidaciones"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'cuota_social.ver') && (
+          <DashboardCard
+            titulo="Cuota Social y Reparto INAES"
+            descripcion="Generá la cuota mensual y consultá la distribución cobrada."
+            href="/panel/cuota-social"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'facturacion.ver') && (
+          <DashboardCard
+            titulo="Facturación por Comercio"
+            descripcion="Compará montos financiados contra facturas cargadas."
+            href="/panel/comercios/facturacion"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'compromisos.importar') && (
+          <DashboardCard
+            titulo="Compromisos Previos"
+            descripcion="Importá cuotas vigentes de operaciones anteriores a la plataforma."
+            href="/panel/afiliados/compromisos"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'config.calendario.editar') && (
+          <DashboardCard
+            titulo="Empresas y Calendario"
+            descripcion="Administrá empresas adheridas, aliases de padrón y feriados."
+            href="/panel/empresas"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'contenido.editar') && (
+          <DashboardCard
+            titulo="Rubros Públicos"
+            descripcion="Organizá las categorías visibles en portada y directorio."
+            href="/panel/rubros"
+          />
+        )}
+
+        {tieneCapacidad(usuario, 'config.ver') && (
+          <DashboardCard
+            titulo="Configuración y Plantillas"
+            descripcion="Parámetros globales, doble control, simulador, documentos y datos de la Mutual."
+            href="/panel/configuracion"
+          />
+        )}
+
+        {(tieneCapacidad(usuario, 'usuarios.gestionar') ||
+          tieneCapacidad(usuario, 'config.roles.editar')) && (
+            <DashboardCard
+              titulo="Usuarios y Roles"
+              descripcion="Gestioná cuentas del personal, empresas y matriz de capacidades."
+              href="/panel/usuarios"
+            />
+          )}
+
+        {tieneCapacidad(usuario, 'reportes.ver') && (
+          <DashboardCard
+            titulo="Reportes y Anomalías"
+            descripcion="Exportá indicadores operativos, recaudación y diferencias pendientes."
+            href="/panel/reportes"
           />
         )}
 
@@ -335,11 +435,10 @@ function DashboardCard({
   return (
     <Link
       href={href}
-      className={`group relative overflow-hidden rounded-2xl border p-5 shadow-sm backdrop-blur-xl transition-all active:scale-[0.99] ${
-        destacado
-          ? 'border-amber-300 bg-gradient-to-br from-amber-50/40 via-white to-white hover:border-amber-400 hover:shadow-md dark:border-amber-700/30 dark:from-amber-950/10 dark:to-neutral-900'
-          : 'border-neutral-200/80 bg-white/70 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70'
-      }`}
+      className={`group relative overflow-hidden rounded-2xl border p-5 shadow-sm backdrop-blur-xl transition-all active:scale-[0.99] ${destacado
+        ? 'border-amber-300 bg-gradient-to-br from-amber-50/40 via-white to-white hover:border-amber-400 hover:shadow-md dark:border-amber-700/30 dark:from-amber-950/10 dark:to-neutral-900'
+        : 'border-neutral-200/80 bg-white/70 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70'
+        }`}
     >
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-neutral-900 transition-colors group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-400">

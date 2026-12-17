@@ -71,6 +71,7 @@ export interface ComercioDetallePanel {
   condiciones: string[];
   financiacion_texto: string | null;
   mostrar_financiacion: boolean;
+  acepta_ordenes_consumo: boolean;
   imagen_principal_path: string | null;
   origen_datos: 'manual' | 'sitio_anterior' | 'solicitud';
   url_origen: string | null;
@@ -308,6 +309,7 @@ export async function consultarComercioDetallePanel(
     condiciones: c.condiciones ?? [],
     financiacion_texto: c.financiacion_texto,
     mostrar_financiacion: c.mostrar_financiacion,
+    acepta_ordenes_consumo: c.acepta_ordenes_consumo ?? false,
     imagen_principal_path: normalizarRutaImagenComercio(c.imagen_principal_path),
     origen_datos: c.origen_datos,
     url_origen: c.url_origen,

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { requireUsuario } from '@/lib/auth/guardas';
+import { requireCapacidad } from '@/lib/auth/guardas';
 import { consultarActividadEscaneos } from '@/lib/queries/panel';
 import { TablaActividad } from './TablaActividad';
 
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ActividadPage() {
-  await requireUsuario();
+  await requireCapacidad('actividad.ver');
   const res = await consultarActividadEscaneos({ pagina: 1 });
 
   return (

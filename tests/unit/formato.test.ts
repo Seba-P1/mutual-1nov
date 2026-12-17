@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   fechaCorta,
   mes,
   normalizarRutaImagenAfiliado,
   normalizarRutaImagenComercio,
+  parsearPesosACentavos,
   pesos,
 } from '@/lib/formato';
 
@@ -33,6 +34,10 @@ describe('date formatting', () => {
 });
 
 describe('normalizarRutaImagenComercio', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('returns null for null, undefined, or empty path', () => {
     expect(normalizarRutaImagenComercio(null)).toBeNull();
     expect(normalizarRutaImagenComercio(undefined)).toBeNull();
@@ -40,18 +45,29 @@ describe('normalizarRutaImagenComercio', () => {
     expect(normalizarRutaImagenComercio('   ')).toBeNull();
   });
 
-  it('prepends /imagenes/comercios/ when given a relative path without leading slash', () => {
+  it('builds Supabase Storage public URL when NEXT_PUBLIC_SUPABASE_URL is configured', () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://demo.supabase.co');
     expect(normalizarRutaImagenComercio('agape/principal.webp')).toBe(
-      '/imagenes/comercios/agape/principal.webp',
+      'https://demo.supabase.co/storage/v1/object/public/logos-comercios/agape/principal.webp',
+    );
+    expect(normalizarRutaImagenComercio('/imagenes/comercios/castor/foto.webp')).toBe(
+      'https://demo.supabase.co/storage/v1/object/public/logos-comercios/castor/foto.webp',
     );
   });
 
-  it('preserves absolute URLs or already prefixed paths', () => {
-    expect(normalizarRutaImagenComercio('https://example.com/logo.png')).toBe(
-      'https://example.com/logo.png',
+  it('falls back to /imagenes/comercios/ when NEXT_PUBLIC_SUPABASE_URL is not set', () => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
+    expect(normalizarRutaImagenComercio('agape/principal.webp')).toBe(
+      '/imagenes/comercios/agape/principal.webp',
     );
     expect(normalizarRutaImagenComercio('/imagenes/comercios/castor/foto.webp')).toBe(
       '/imagenes/comercios/castor/foto.webp',
+    );
+  });
+
+  it('preserves absolute URLs or root static paths', () => {
+    expect(normalizarRutaImagenComercio('https://example.com/logo.png')).toBe(
+      'https://example.com/logo.png',
     );
     expect(normalizarRutaImagenComercio('/logo.png')).toBe('/logo.png');
   });
@@ -74,5 +90,16 @@ describe('normalizarRutaImagenAfiliado', () => {
       'https://example.com/avatar.jpg',
     );
     expect(normalizarRutaImagenAfiliado('/avatar.jpg')).toBe('/avatar.jpg');
+  });
+});
+
+describe('parsearPesosACentavos', () => {
+  it('convierte importes argentinos con coma decimal y separadores de miles sin errores flotantes', () => {
+    expect(parsearPesosACentavos('1000')).toBe(100000);
+    expect(parsearPesosACentavos('$ 12.345,67')).toBe(1234567);
+    expect(parsearPesosACentavos('140246,5')).toBe(14024650);
+    expect(parsearPesosACentavos('386.000')).toBe(38600000);
+    expect(parsearPesosACentavos('19.99')).toBe(1999);
+    expect(() => parsearPesosACentavos('abc')).toThrow();
   });
 });

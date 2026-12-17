@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { activarCuentaAdminComercio, type ResultadoActivacionAcceso } from '@/lib/auth/activacion';
 import { requireCapacidad } from '@/lib/auth/guardas';
 import { crearClienteServidor } from '@/lib/supabase/server';
 import type { Database, EstadoComercio } from '@/types/db.types';
@@ -34,6 +35,9 @@ export async function actualizarPerfilComercioAction(formData: FormData): Promis
   const facebook = (formData.get('facebook') as string | null)?.trim() || null;
   const instagram = (formData.get('instagram') as string | null)?.trim() || null;
   const es_online = formData.get('es_online') === 'true' || formData.get('es_online') === 'on';
+  const acepta_ordenes_consumo =
+    formData.get('acepta_ordenes_consumo') === 'true' ||
+    formData.get('acepta_ordenes_consumo') === 'on';
   const condiciones_raw = (formData.get('condiciones') as string | null) ?? '';
   const perfil_publico =
     formData.get('perfil_publico') === 'true' || formData.get('perfil_publico') === 'on';
@@ -88,6 +92,7 @@ export async function actualizarPerfilComercioAction(formData: FormData): Promis
     facebook,
     instagram,
     es_online,
+    acepta_ordenes_consumo,
     condiciones,
     perfil_publico,
     estado,
@@ -387,4 +392,33 @@ export async function eliminarSucursalAction(
   revalidatePath('/panel/comercios');
   revalidatePath('/directorio');
   return { ok: true, mensaje: 'Sucursal eliminada correctamente.' };
+}
+
+/**
+ * Activates or resets portal access for a merchant administrator directly from /panel/comercios.
+ */
+export async function activarAccesoComercioPanelAction(params: {
+  comercioId: string;
+  contactoDni: string;
+  contactoNombre: string;
+  contactoApellido: string;
+  contactoTelefono: string;
+}): Promise<ResultadoActivacionAcceso> {
+  await requireCapacidad('comercios.editar');
+
+  if (!/^\d{6,9}$/.test(params.contactoDni.replace(/\D/g, ''))) {
+    return { ok: false, mensaje: 'Ingresá un DNI válido de 6 a 9 dígitos.' };
+  }
+  if (!params.contactoNombre.trim() || !params.contactoApellido.trim()) {
+    return { ok: false, mensaje: 'Nombre y apellido del responsable son obligatorios.' };
+  }
+  if (!params.contactoTelefono || params.contactoTelefono.replace(/\D/g, '').length < 8) {
+    return { ok: false, mensaje: 'Ingresá un teléfono/WhatsApp válido para enviar el acceso.' };
+  }
+
+  const resultado = await activarCuentaAdminComercio(params);
+  if (resultado.ok) {
+    revalidatePath('/panel/comercios');
+  }
+  return resultado;
 }

@@ -58,7 +58,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             disabled={disabled}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
-            className={`w-full min-h-[44px] rounded-xl border bg-white/80 px-4 py-2.5 text-sm text-neutral-900 shadow-xs backdrop-blur-md transition-all duration-200 placeholder:text-neutral-400 focus:outline-none focus:ring-2 disabled:bg-neutral-100 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:placeholder:text-neutral-500 ${
+            className={`w-full min-h-[44px] rounded-xl border bg-white/80 px-4 py-2.5 text-sm text-neutral-900 shadow-xs transition-all duration-200 placeholder:text-neutral-400 focus:outline-none focus:ring-2 disabled:bg-neutral-100 disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-neutral-100 dark:placeholder:text-neutral-500 ${
               leftIcon ? 'pl-10' : ''
             } ${rightIcon || onClear ? 'pr-10' : ''} ${
               error

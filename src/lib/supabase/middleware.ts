@@ -10,8 +10,9 @@ import type { Database } from '@/types/db.types';
  *
  * Must be called from `middleware.ts` only.
  */
-export function crearClienteMiddleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+export function crearClienteMiddleware(request: NextRequest, requestHeaders?: Headers) {
+  const headersBase = requestHeaders ?? request.headers;
+  let supabaseResponse = NextResponse.next({ request: { headers: headersBase } });
 
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -25,7 +26,7 @@ export function crearClienteMiddleware(request: NextRequest) {
           for (const { name, value } of cookiesToSet) {
             request.cookies.set(name, value);
           }
-          supabaseResponse = NextResponse.next({ request });
+          supabaseResponse = NextResponse.next({ request: { headers: headersBase } });
           for (const { name, value, options } of cookiesToSet) {
             supabaseResponse.cookies.set(name, value, options);
           }

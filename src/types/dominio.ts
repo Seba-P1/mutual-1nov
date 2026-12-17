@@ -91,6 +91,7 @@ export interface UsuarioRolResuelto {
   rol: string;
   comercio_id: string | null;
   sucursal_id: string | null;
+  empresa_id: string | null;
   activo: boolean;
 }
 
@@ -105,14 +106,16 @@ export interface Modulos {
   solicitudes: boolean;
   liquidaciones: boolean;
   pagos: boolean;
-  [key: string]: boolean;
+  ordenes_consumo?: boolean;
+  cuota_social?: boolean;
+  [key: string]: boolean | undefined;
 }
 
 // ---------------------------------------------------------------------------
 // Zones
 // ---------------------------------------------------------------------------
 
-export type Zona = 'publico' | 'afiliado' | 'comercio' | 'panel';
+export type Zona = 'publico' | 'afiliado' | 'comercio' | 'empresa' | 'panel';
 
 // ---------------------------------------------------------------------------
 // Public directory types (for E1-B)

@@ -4,14 +4,32 @@ import Link from 'next/link';
 
 import { requireUsuario } from '@/lib/auth/guardas';
 import { consultarAfiliadoPorPerfilId } from '@/lib/queries/afiliados';
+import { miHabilitacion } from '@/lib/rpc/credencial';
+import { firmarFotoAfiliado } from '@/lib/storage/firmas';
 
 export const metadata: Metadata = {
   title: 'Mi Cuenta — Mutual 1° de Noviembre',
 };
 
+function formatearFechaIso(iso?: string | null): string {
+  if (!iso) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+}
+
 export default async function AfiliadoPage() {
   const usuario = await requireUsuario();
-  const afiliado = await consultarAfiliadoPorPerfilId(usuario.id);
+  const [afiliado, habilitacionRes] = await Promise.all([
+    consultarAfiliadoPorPerfilId(usuario.id),
+    miHabilitacion(),
+  ]);
+  const fotoFirmada = afiliado?.foto_path ? await firmarFotoAfiliado(afiliado.foto_path) : null;
+  const estadoEfectivo = habilitacionRes.ok
+    ? habilitacionRes.dato.estado
+    : (afiliado?.estado ?? 'baja');
+  const habilitadoDesde = habilitacionRes.ok
+    ? formatearFechaIso(habilitacionRes.dato.habilitado_desde)
+    : '';
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-neutral-50 via-white to-neutral-50/50 py-10 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
@@ -59,9 +77,9 @@ export default async function AfiliadoPage() {
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/20">
-                  {afiliado.foto_path ? (
+                  {fotoFirmada ? (
                     <Image
-                      src={afiliado.foto_path}
+                      src={fotoFirmada}
                       alt={`${afiliado.nombre} ${afiliado.apellido}`}
                       width={64}
                       height={64}
@@ -77,9 +95,31 @@ export default async function AfiliadoPage() {
                 </div>
 
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Credencial {afiliado.estado === 'activo' ? 'Activa' : afiliado.estado}
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ${
+                      estadoEfectivo === 'activo'
+                        ? 'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30'
+                        : estadoEfectivo === 'suspendido' || estadoEfectivo === 'en_espera'
+                          ? 'bg-amber-500/20 text-amber-200 ring-amber-400/30'
+                          : 'bg-rose-500/20 text-rose-200 ring-rose-400/30'
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        estadoEfectivo === 'activo'
+                          ? 'bg-emerald-400 animate-pulse'
+                          : estadoEfectivo === 'suspendido' || estadoEfectivo === 'en_espera'
+                            ? 'bg-amber-400'
+                            : 'bg-rose-400'
+                      }`}
+                    />
+                    {estadoEfectivo === 'activo'
+                      ? 'Credencial Activa'
+                      : estadoEfectivo === 'en_espera'
+                        ? `En período de espera (desde ${habilitadoDesde})`
+                        : estadoEfectivo === 'suspendido'
+                          ? 'Credencial Suspendida'
+                          : 'Credencial dada de baja'}
                   </span>
                   <h2 className="mt-1 text-lg font-bold">
                     {afiliado.apellido}, {afiliado.nombre}
@@ -120,7 +160,7 @@ export default async function AfiliadoPage() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Link
             href="/afiliado/credencial"
-            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
+            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
               <svg
@@ -148,7 +188,7 @@ export default async function AfiliadoPage() {
 
           <Link
             href="/directorio"
-            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
+            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-300">
               <svg
@@ -175,8 +215,56 @@ export default async function AfiliadoPage() {
           </Link>
 
           <Link
+            href="/afiliado/actividad"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h3 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Actividad de Credencial
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Revisá dónde y cuándo se validó tu credencial digital.
+            </p>
+          </Link>
+
+          <Link
+            href="/afiliado/avisos"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h3 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Mis Avisos
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Notificaciones de tus solicitudes, recibos y entregas.
+            </p>
+          </Link>
+
+          <Link
+            href="/afiliado/perfil"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h3 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Perfil, Familia y Recibos
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Habilitá retiros familiares, consultá tu límite mensual y subí tu recibo.
+            </p>
+          </Link>
+
+          <Link
+            href="/afiliado/compras"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h3 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Mis Operaciones
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Seguí el estado de tus operaciones solicitadas y autorizadas.
+            </p>
+          </Link>
+
+          <Link
             href="/contacto"
-            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
+            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-300">
               <svg

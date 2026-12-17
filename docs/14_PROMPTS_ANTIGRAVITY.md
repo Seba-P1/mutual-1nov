@@ -16,6 +16,10 @@ Versión 1 · 14 de octubre de 2026 · Cada prompt está listo para copiar y peg
 
 Orden de construcción completo: **P0 → P1 → P2 → P3 → P11 (partes necesarias) → P4 → P5 → P6 → P7 → P8 → P9 → P10 → P12 → P13 → P14.**
 
+> **Etapa 2 (financiación, contado, liquidaciones): los prompts vigentes están en `25_ETAPA_2_PROMPTS_ANTIGRAVITY.md`; los P5 a P10 de este documento quedan como referencia.**
+
+> **La arquitectura completa (carpetas, capas, mapa de rutas, contratos y funciones de borde) está en `19_ARQUITECTURA_DEL_PROYECTO.md`.** Esta sección es solo un resumen.
+
 ## 2. Stack y estructura
 
 | Capa | Decisión |
@@ -129,7 +133,9 @@ Objetivo: dejar el proyecto listo para construir.
 
 Tareas:
 1. Crear una aplicación Next.js (App Router, TypeScript estricto) con Tailwind CSS.
-2. Crear la estructura de carpetas del documento 14 (sección 2) con archivos vacíos o README donde corresponda.
+2. Copiar docs/19a_crear_estructura.mjs a scripts/crear-estructura.mjs y ejecutarlo con "node scripts/crear-estructura.mjs":
+   crea toda la estructura del documento 19 (carpetas, README de cada ruta, AGENTS.md, .env.example y CI). Borrar
+   src/app/page.tsx (choca con la página del grupo (publico)). No inventar carpetas fuera del documento 19.
 3. Configurar ESLint, Prettier y un script "verificar" que corra tipos, lint y pruebas.
 4. Configurar variables de entorno: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY (públicas) y
    SUPABASE_SERVICE_ROLE_KEY (solo servidor y funciones de borde). Crear .env.example sin valores reales y

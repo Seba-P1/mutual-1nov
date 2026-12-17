@@ -41,7 +41,7 @@ export default function InstitucionalPage() {
             priority
           />
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 backdrop-blur-sm dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
               Solidaridad & Apoyo Mutuo
             </span>
             <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl lg:text-5xl dark:text-white">
@@ -55,7 +55,7 @@ export default function InstitucionalPage() {
         </div>
 
         {/* Main Content Card */}
-        <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/80 p-8 shadow-sm backdrop-blur-xl sm:p-12 space-y-8 dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/80 p-8 shadow-sm sm:p-12 space-y-8 dark:border-white/10 dark:bg-white/[0.03]">
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-neutral-900 dark:text-white">Nuestra Misión</h2>
             <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
@@ -128,7 +128,7 @@ export default function InstitucionalPage() {
             </Link>
             <Link
               href="/contacto"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-white/70 px-6 text-sm font-semibold text-neutral-700 shadow-sm backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-white/70 px-6 text-sm font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
             >
               Contactar a la Sede
             </Link>

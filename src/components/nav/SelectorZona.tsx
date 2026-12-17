@@ -2,15 +2,16 @@
 
 import * as React from 'react';
 import Link from 'next/link';
+import { ROLES_POR_ZONA } from '@/lib/config';
 import type { UsuarioActual } from '@/types/dominio';
 
 interface SelectorZonaProps {
   usuario: UsuarioActual;
-  zonaActual: 'afiliado' | 'comercio' | 'panel';
+  zonaActual: 'afiliado' | 'comercio' | 'empresa' | 'panel';
 }
 
 interface ZonaOpcion {
-  id: 'afiliado' | 'comercio' | 'panel';
+  id: 'afiliado' | 'comercio' | 'empresa' | 'panel';
   nombre: string;
   href: string;
   subtitulo: string;
@@ -24,18 +25,7 @@ export function SelectorZona({ usuario, zonaActual }: SelectorZonaProps) {
 
   const zonasDisponibles: ZonaOpcion[] = [];
 
-  const puedePanel = nombresRoles.some((r) =>
-    [
-      'super_admin',
-      'admin_plataforma',
-      'secretaria',
-      'tesoreria',
-      'admin_operaciones',
-      'admin_contable',
-      'operador',
-      'auditor',
-    ].includes(r),
-  );
+  const puedePanel = nombresRoles.some((r) => ROLES_POR_ZONA.panel.includes(r));
   if (puedePanel) {
     zonasDisponibles.push({
       id: 'panel',
@@ -45,7 +35,17 @@ export function SelectorZona({ usuario, zonaActual }: SelectorZonaProps) {
     });
   }
 
-  const puedeComercio = nombresRoles.some((r) => ['admin_comercio', 'vendedor'].includes(r));
+  const puedeEmpresa = nombresRoles.some((r) => ROLES_POR_ZONA.empresa.includes(r));
+  if (puedeEmpresa) {
+    zonasDisponibles.push({
+      id: 'empresa',
+      nombre: 'Portal Empresa',
+      href: '/empresa',
+      subtitulo: 'Liquidaciones y convenios',
+    });
+  }
+
+  const puedeComercio = nombresRoles.some((r) => ROLES_POR_ZONA.comercio.includes(r));
   if (puedeComercio) {
     zonasDisponibles.push({
       id: 'comercio',
@@ -55,7 +55,7 @@ export function SelectorZona({ usuario, zonaActual }: SelectorZonaProps) {
     });
   }
 
-  const puedeAfiliado = nombresRoles.includes('afiliado');
+  const puedeAfiliado = nombresRoles.some((r) => ROLES_POR_ZONA.afiliado.includes(r));
   if (puedeAfiliado) {
     zonasDisponibles.push({
       id: 'afiliado',

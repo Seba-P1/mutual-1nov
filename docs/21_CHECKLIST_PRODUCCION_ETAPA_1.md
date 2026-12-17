@@ -77,7 +77,7 @@ SUPABASE_SERVICE_ROLE_KEY=<service_role_secret>
 
 ### 3.4 Plan de Contingencia Offline
 Si un comercio o afiliado se encuentra temporalmente sin conectividad a internet en el local:
-1. El comercio puede solicitar la presentación del DNI físico del afiliado junto con la credencial digital (que almacena en memoria la última imagen válida).
+1. El comercio puede solicitar la presentación del DNI físico del afiliado cuando la credencial digital no disponga de conexión (la credencial no muestra códigos QR sin renovar ni almacena imágenes previas).
 2. El comerciante anota el número de afiliado o DNI y registra la operación manualmente una vez restablecida la conexión.
 
 ---
@@ -88,3 +88,4 @@ Si un comercio o afiliado se encuentra temporalmente sin conectividad a internet
 - [x] Finalidad del tratamiento de datos explícita: gestión de membresía, emisión de credenciales y convenios con comercios.
 - [x] Consentimiento informado obligatorio mediante checkbox en solicitudes de alta.
 - [x] Identificación de la Asociación Mutual Unidad 1° de Noviembre como responsable del tratamiento.
+

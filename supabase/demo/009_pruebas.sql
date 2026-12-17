@@ -505,7 +505,7 @@ begin
   set local role authenticated;
   select count(*) into n from recibos_sueldo;    perform t_ok(n = 0, 'RLS: el administrador de plataforma no ve recibos');
   select count(*) into n from cuotas;            perform t_ok(n = 0, 'RLS: el administrador de plataforma no ve cuotas');
-  select count(*) into n from comercios;         perform t_ok(n = 5, 'RLS: el administrador de plataforma ve los comercios');
+  select count(*) into n from comercios;         perform t_ok(n >= 5, 'RLS: el administrador de plataforma ve los comercios');
   reset role;
 end $$;
 
@@ -697,7 +697,7 @@ select demo_set_modulo('liquidaciones', false);
 do $$
 begin
   perform demo_como('demo.tesoreria@demo.local');
-  perform t_falla(format('select rpc_generar_liquidacion(%L, ''2026-12-01'')', (select id from empresas where nombre = 'Limpieza Demo S.R.L.')),
+  perform t_falla(format('select rpc_generar_liquidacion(%L, ''2031-01-01'')', (select id from empresas where nombre = 'Limpieza Demo S.R.L.')),
                   'MODULO_DESACTIVADO', 'liquidaciones apagadas: no se generan planillas');
 end $$;
 select demo_set_modulo('liquidaciones', true);

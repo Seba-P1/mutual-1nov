@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { ImagenComercio } from '@/components/ui/ImagenComercio';
 import { normalizarRutaImagenComercio } from '@/lib/formato';
 import { consultarComercioPublico } from '@/lib/queries/directorio';
 
@@ -85,28 +86,20 @@ export default async function DetalleComercioPage({ params }: Props) {
         </div>
 
         {/* Hero Card */}
-        <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-xl sm:p-8 dark:border-white/10 dark:bg-white/[0.03]">
+        <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8 dark:border-white/12 dark:bg-brand-900">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             {/* Identity */}
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
-              {normalizarRutaImagenComercio(comercio.logo_path) ? (
-                <div className="relative aspect-[16/10] w-full max-w-[280px] shrink-0 overflow-hidden rounded-2xl border border-neutral-200/60 bg-neutral-100 shadow-sm sm:w-56 dark:border-white/10 dark:bg-white/5">
-                  <Image
-                    src={normalizarRutaImagenComercio(comercio.logo_path)!}
-                    alt={`Imagen de ${comercio.nombre_fantasia}`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, 240px"
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/60 bg-neutral-50 p-2 shadow-inner sm:h-24 sm:w-24 dark:border-white/10 dark:bg-white/5">
-                  <span className="text-3xl font-bold tracking-tight text-brand-700 sm:text-4xl dark:text-brand-400 font-heading">
-                    {comercio.nombre_fantasia.slice(0, 2).toUpperCase()}
-                  </span>
-                </div>
-              )}
+              <div className="relative aspect-[16/10] w-full max-w-[280px] shrink-0 overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 sm:w-56 dark:border-white/10 dark:bg-brand-950">
+                <ImagenComercio
+                  src={normalizarRutaImagenComercio(
+                    comercio.logo_path ?? comercio.imagen_principal_path,
+                  )}
+                  nombre={comercio.nombre_fantasia}
+                  priority
+                  sizes="(max-width: 640px) 100vw, 240px"
+                />
+              </div>
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +131,7 @@ export default async function DetalleComercioPage({ params }: Props) {
               {comercio.telefono && (
                 <a
                   href={`tel:${comercio.telefono}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white/70 px-4 text-xs font-semibold text-neutral-700 shadow-sm backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white/70 px-4 text-xs font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
                 >
                   <svg
                     className="h-4 w-4 text-brand-600 dark:text-brand-400"
@@ -160,7 +153,7 @@ export default async function DetalleComercioPage({ params }: Props) {
               {comercio.email && (
                 <a
                   href={`mailto:${comercio.email}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white/70 px-4 text-xs font-semibold text-neutral-700 shadow-sm backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white/70 px-4 text-xs font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
                 >
                   <svg
                     className="h-4 w-4 text-brand-600 dark:text-brand-400"
@@ -217,28 +210,48 @@ export default async function DetalleComercioPage({ params }: Props) {
             </div>
           )}
 
-          {/* Benefit reminder notice banner */}
-          <div className="mt-6 flex items-center gap-3.5 rounded-2xl border border-accent-200/60 bg-accent-50/70 p-4 text-accent-900 dark:border-accent-800/30 dark:bg-accent-950/30 dark:text-accent-200">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-200/60 text-accent-800 dark:bg-accent-900/50 dark:text-accent-300">
-              <svg
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={1.8}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                />
-              </svg>
+          {/* Benefit notice banner */}
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-accent-200/60 bg-accent-50/70 p-4 text-accent-900 sm:flex-row sm:items-center sm:justify-between dark:border-accent-800/30 dark:bg-accent-950/30 dark:text-accent-200">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-200/60 text-accent-800 dark:bg-accent-900/50 dark:text-accent-300">
+                <svg
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.8}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  />
+                </svg>
+              </div>
+              <div className="space-y-1">
+                {comercio.descuento_credencial_bps && comercio.descuento_credencial_bps > 0 ? (
+                  <>
+                    <p className="text-sm font-bold">
+                      {(comercio.descuento_credencial_bps / 100).toFixed(0)}% de descuento en
+                      efectivo con tu credencial
+                    </p>
+                    {comercio.descuento_credencial_detalle && (
+                      <p className="text-xs leading-relaxed">
+                        {comercio.descuento_credencial_detalle}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs leading-relaxed sm:text-sm">
+                    <strong className="font-semibold">¿Cómo acceder al beneficio?</strong> Presentá
+                    tu credencial digital de afiliado al abonar en caja.
+                  </p>
+                )}
+                <p className="text-[11px] font-medium opacity-80">
+                  Beneficio ofrecido por el comercio, no interviene la mutual.
+                </p>
+              </div>
             </div>
-            <p className="text-xs leading-relaxed sm:text-sm">
-              <strong className="font-semibold">¿Cómo acceder al beneficio?</strong> Presentá tu
-              credencial digital de afiliado al momento de solicitar el presupuesto o abonar en
-              caja.
-            </p>
           </div>
         </div>
 
@@ -260,7 +273,7 @@ export default async function DetalleComercioPage({ params }: Props) {
             {comercio.sucursales.map((sucursal) => (
               <div
                 key={sucursal.id}
-                className="flex flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-md transition-all hover:border-brand-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.02]"
+                className="flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs transition-colors duration-150 hover:border-brand-500 dark:border-white/12 dark:bg-brand-900 dark:hover:border-brand-400"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -342,14 +355,14 @@ export default async function DetalleComercioPage({ params }: Props) {
                 </div>
 
                 {sucursal.direccion && (
-                  <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-white/5">
+                  <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-white/5 flex flex-wrap items-center gap-4">
                     <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(`${sucursal.direccion}, ${sucursal.ciudad}`)}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${sucursal.direccion}, ${sucursal.ciudad}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 transition-colors hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
                     >
-                      <span>Ver en Google Maps</span>
+                      <span>Cómo llegar</span>
                       <svg
                         className="h-3.5 w-3.5"
                         fill="none"
@@ -364,6 +377,16 @@ export default async function DetalleComercioPage({ params }: Props) {
                         />
                       </svg>
                     </a>
+                    {(sucursal.whatsapp || comercio.whatsapp) && (
+                      <a
+                        href={`https://wa.me/${(sucursal.whatsapp || comercio.whatsapp || '').replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400"
+                      >
+                        WhatsApp
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
@@ -375,7 +398,7 @@ export default async function DetalleComercioPage({ params }: Props) {
         {comercio.imagenes.length > 0 && (
           <div className="mt-12">
             <h2 className="text-xl font-bold tracking-tight text-neutral-900 sm:text-2xl dark:text-white">
-              Fotos y Promociones
+              Galería del Comercio
             </h2>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
               {comercio.imagenes.map((img) => {

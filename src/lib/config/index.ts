@@ -9,11 +9,54 @@ export const RUTAS_ZONA: Record<Zona, string> = {
   publico: '/',
   afiliado: '/afiliado',
   comercio: '/comercio',
+  empresa: '/empresa',
   panel: '/panel',
 } as const;
 
 /** Login route path. */
 export const RUTA_LOGIN = '/ingresar';
+
+/** Mandatory first-login password change route path. */
+export const RUTA_CAMBIAR_CLAVE = '/cambiar-clave';
+
+/** Mandatory staff MFA (TOTP / recovery codes) verification and enrollment route. */
+export const RUTA_MFA = '/mfa';
+
+/** Single source of truth for zone-to-roles mapping (aligned with SQL 001 + 009). */
+export const ROLES_POR_ZONA: Record<Exclude<Zona, 'publico'>, readonly string[]> = {
+  afiliado: ['afiliado'],
+  comercio: ['admin_comercio', 'vendedor'],
+  empresa: ['empresa'],
+  panel: [
+    'super_admin',
+    'admin_plataforma',
+    'secretaria',
+    'tesoreria',
+    'contador',
+    'comision',
+    'gestor_comercios',
+  ],
+} as const;
+
+export function obtenerZonaDefaultPorRoles(roles: readonly string[]): string {
+  if (roles.some((r) => ROLES_POR_ZONA.panel.includes(r))) {
+    return RUTAS_ZONA.panel;
+  }
+  if (roles.some((r) => ROLES_POR_ZONA.empresa.includes(r))) {
+    return RUTAS_ZONA.empresa;
+  }
+  if (roles.some((r) => ROLES_POR_ZONA.comercio.includes(r))) {
+    return RUTAS_ZONA.comercio;
+  }
+  if (roles.some((r) => ROLES_POR_ZONA.afiliado.includes(r))) {
+    return RUTAS_ZONA.afiliado;
+  }
+  return RUTA_LOGIN;
+}
+
+export function requiereMfaPorRoles(roles: readonly string[]): boolean {
+  return roles.some((r) => ROLES_POR_ZONA.panel.includes(r) || ROLES_POR_ZONA.empresa.includes(r));
+}
 
 /** Routes that don't require authentication. */
 export const RUTAS_PUBLICAS = [
@@ -39,6 +82,10 @@ export const BUCKETS = {
   recibos: 'recibos',
   facturas: 'facturas',
   comprobantes: 'comprobantes',
+  autorizaciones: 'autorizaciones',
+  presupuestos: 'presupuestos',
+  tickets_contado: 'tickets-contado',
+  fichas_afiliacion: 'fichas-afiliacion',
   logos_comercios: 'logos-comercios',
   imagenes_comercios: 'imagenes-comercios',
   documentos: 'documentos',

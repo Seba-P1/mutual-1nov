@@ -1,0 +1,153 @@
+/**
+ * Closed allowlist matching PostgreSQL `fn_variables_autorizacion()` from 009_etapa3.sql.
+ */
+export const VARIABLES_AUTORIZACION_PERMITIDAS = [
+  'nro_operacion',
+  'fecha',
+  'afiliado_nombre',
+  'afiliado_dni',
+  'empresa',
+  'comercio',
+  'sucursal',
+  'descripcion',
+  'precio_lista',
+  'anticipo',
+  'monto_financiado',
+  'cuotas_n',
+  'cuota_estandar',
+  'total_a_pagar',
+  'tasa_mensual_pct',
+  'cft_tea_pct',
+  'mes_primera_cuota',
+  'mes_ultima_cuota',
+  'vencimiento',
+  'afiliado_cuil',
+  'afiliado_domicilio',
+  'afiliado_localidad',
+  'empresa_razon_social',
+  'empresa_cuit',
+  'empresa_domicilio',
+  'mutual_razon_social',
+  'mutual_cuit',
+  'mutual_domicilio',
+  'mutual_localidad',
+  'mutual_matricula',
+  'mutual_representante',
+  'mutual_cargo',
+  'afiliado_apellido_nombre',
+  'afiliado_dni_puntos',
+  'afiliado_nro',
+  'empresa_razon_social_mayus',
+  'empresa_localidad',
+  'empresa_dia_deposito',
+  'comercio_mayus',
+  'comercio_cuit',
+  'comercio_domicilios',
+  'sucursal_mayus',
+  'sucursal_direccion',
+  'producto',
+  'precio_lista_letras',
+  'monto_financiado_letras',
+  'cuota_estandar_letras',
+  'total_a_pagar_letras',
+  'cuotas_n_letras',
+  'fecha_dia',
+  'fecha_mes_nombre',
+  'fecha_anio',
+  'fecha_larga',
+  'tasas_texto',
+  'tasa_nominal_anual_pct',
+  'mutual_razon_social_mayus',
+  'mutual_domicilio_mayus',
+  'mutual_representante_dni_puntos',
+  'mutual_banco',
+  'mutual_cuenta',
+  'mutual_cbu',
+  'mutual_sitio_web',
+] as const;
+
+const PERMITIDAS_SET = new Set<string>(VARIABLES_AUTORIZACION_PERMITIDAS);
+
+export function extraerVariablesPlantilla(cuerpo: string): string[] {
+  const matches = cuerpo.matchAll(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi);
+  const encontradas = new Set<string>();
+  for (const m of matches) {
+    if (m[1]) encontradas.add(m[1]);
+  }
+  return Array.from(encontradas);
+}
+
+export function detectarVariablesNoPermitidas(cuerpo: string): string[] {
+  return extraerVariablesPlantilla(cuerpo).filter((v) => !PERMITIDAS_SET.has(v));
+}
+
+const MUESTRA_VARIABLES: Record<string, string> = {
+  nro_operacion: '1042',
+  fecha: '16/12/2026',
+  fecha_dia: '16',
+  fecha_mes_nombre: 'diciembre',
+  fecha_anio: '2026',
+  fecha_larga: '16 de diciembre de 2026',
+  afiliado_nombre: 'GARCÍA, JUAN CARLOS',
+  afiliado_apellido_nombre: 'GARCÍA JUAN CARLOS',
+  afiliado_dni: '30111222',
+  afiliado_dni_puntos: '30.111.222',
+  afiliado_nro: '0412',
+  afiliado_cuil: '20-30111222-3',
+  afiliado_domicilio: 'Av. Colón 450',
+  afiliado_localidad: 'Bahía Blanca',
+  empresa: 'Bahía Ambiental SAPEM',
+  empresa_razon_social: 'Bahía Ambiental S.A.P.E.M.',
+  empresa_razon_social_mayus: 'BAHÍA AMBIENTAL S.A.P.E.M.',
+  empresa_cuit: '30-71122334-9',
+  empresa_domicilio: 'Donado 250',
+  empresa_localidad: 'Bahía Blanca',
+  empresa_dia_deposito: '10',
+  comercio: 'Casa del Hogar',
+  comercio_mayus: 'CASA DEL HOGAR',
+  comercio_cuit: '30-70999888-1',
+  comercio_domicilios: 'San Martín 180',
+  sucursal: 'Casa Central',
+  sucursal_mayus: 'CASA CENTRAL',
+  sucursal_direccion: 'San Martín 180',
+  descripcion: '1 x Heladera Inverter 320L',
+  producto: 'HELADERA INVERTER 320L',
+  precio_lista: '$ 1.000.000,00',
+  precio_lista_letras: 'UN MILLÓN CON 00/100',
+  anticipo: '$ 0,00',
+  monto_financiado: '$ 1.000.000,00',
+  monto_financiado_letras: 'UN MILLÓN CON 00/100',
+  cuotas_n: '8',
+  cuotas_n_letras: 'OCHO',
+  cuota_estandar: '$ 175.000,00',
+  cuota_estandar_letras: 'CIENTO SETENTA Y CINCO MIL CON 00/100',
+  total_a_pagar: '$ 1.400.000,00',
+  total_a_pagar_letras: 'UN MILLÓN CUATROCIENTOS MIL CON 00/100',
+  tasa_mensual_pct: '5,00',
+  tasas_texto: '1 a 3 cuotas 0% · 4 a 6 cuotas 3% · 7 a 9 cuotas 5%',
+  tasa_nominal_anual_pct: '60,00',
+  cft_tea_pct: '79,59',
+  mes_primera_cuota: '01/2027',
+  mes_ultima_cuota: '08/2027',
+  vencimiento: '23/12/2026',
+  mutual_razon_social: 'Asociación Mutual Unidad 1° de Noviembre',
+  mutual_razon_social_mayus: 'ASOCIACIÓN MUTUAL UNIDAD 1° DE NOVIEMBRE',
+  mutual_cuit: '33-71481153-9',
+  mutual_domicilio: 'General Paz 319',
+  mutual_domicilio_mayus: 'GENERAL PAZ 319',
+  mutual_localidad: 'Bahía Blanca',
+  mutual_matricula: 'BA-2845',
+  mutual_representante: 'Claudio Ejemplo',
+  mutual_cargo: 'Presidente',
+  mutual_representante_dni_puntos: '20.000.000',
+  mutual_banco: 'Banco Provincia',
+  mutual_cuenta: '12345/6',
+  mutual_cbu: '0140301301622000123456',
+  mutual_sitio_web: 'https://mutual1nov.com.ar',
+};
+
+export function renderizarVistaPreviaPlantilla(cuerpo: string): string {
+  return cuerpo.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (_, key: string) => {
+    return MUESTRA_VARIABLES[key] ?? `[[${key}]]`;
+  });
+}

@@ -215,7 +215,7 @@ export function GestionSolicitudes({
     <div className="space-y-6">
       {/* Banner de mensajes */}
       {mensajeExito && (
-        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-50/80 p-4 text-emerald-800 backdrop-blur-md dark:bg-emerald-950/30 dark:text-emerald-300">
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-50/80 p-4 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
           <div className="flex items-center gap-2.5 text-sm font-medium">
             <svg
               className="h-5 w-5 text-emerald-600 dark:text-emerald-400"
@@ -238,7 +238,7 @@ export function GestionSolicitudes({
       )}
 
       {mensajeError && (
-        <div className="flex items-center justify-between rounded-2xl border border-rose-500/20 bg-rose-50/80 p-4 text-rose-800 backdrop-blur-md dark:bg-rose-950/30 dark:text-rose-300">
+        <div className="flex items-center justify-between rounded-2xl border border-rose-500/20 bg-rose-50/80 p-4 text-rose-800 dark:bg-rose-950/30 dark:text-rose-300">
           <div className="flex items-center gap-2.5 text-sm font-medium">
             <svg
               className="h-5 w-5 text-rose-600 dark:text-rose-400"
@@ -342,7 +342,7 @@ export function GestionSolicitudes({
                 return (
                   <div
                     key={item.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-xl transition-all hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm transition-all hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70"
                   >
                     <div>
                       {/* Estado y Advertencia Padrón */}
@@ -458,7 +458,7 @@ export function GestionSolicitudes({
               {comerciosFiltrados.map((item) => (
                 <div
                   key={item.id}
-                  className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-xl transition-all hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70"
+                  className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm transition-all hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70"
                 >
                   <div>
                     {/* Estado */}
@@ -570,7 +570,7 @@ export function GestionSolicitudes({
 
       {/* Modal Aprobación Afiliación */}
       {aprobandoAfiliacion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
               Aprobar Solicitud de Afiliación
@@ -629,7 +629,7 @@ export function GestionSolicitudes({
 
       {/* Modal Aprobación Comercio */}
       {aprobandoComercio && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
               Aprobar Adhesión de Comercio
@@ -698,7 +698,7 @@ export function GestionSolicitudes({
 
       {/* Modal Rechazo con Motivo Obligatorio */}
       {solicitudARechazar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-neutral-900">
             <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
               Rechazar Solicitud
@@ -744,7 +744,7 @@ export function GestionSolicitudes({
 
       {/* Modal Acceso Activado con WhatsApp Directo */}
       {infoActivacion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in duration-200">
           <div className="w-full max-w-md rounded-3xl border border-emerald-500/30 bg-white p-6 shadow-2xl dark:border-emerald-500/20 dark:bg-neutral-900">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
               <svg

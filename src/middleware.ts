@@ -1,39 +1,111 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import {
+  obtenerZonaDefaultPorRoles,
+  ROLES_POR_ZONA,
+  RUTA_CAMBIAR_CLAVE,
+  RUTA_LOGIN,
+  RUTA_MFA,
+  RUTAS_PUBLICAS,
+  RUTAS_ZONA,
+} from '@/lib/config';
 import { crearClienteMiddleware } from '@/lib/supabase/middleware';
-import { RUTA_LOGIN, RUTAS_PUBLICAS, RUTAS_ZONA } from '@/lib/config';
+
+function generarNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let raw = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    raw += String.fromCharCode(bytes[i] ?? 0);
+  }
+  return btoa(raw);
+}
+
+function construirCsp(nonce: string): string {
+  const isDev = process.env.NODE_ENV !== 'production';
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "img-src 'self' data: blob: https://*.supabase.co https://challenges.cloudflare.com",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com",
+    "frame-src 'self' https://challenges.cloudflare.com",
+    isDev
+      ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com"
+      : `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com`,
+    "style-src 'self' 'unsafe-inline'",
+    "object-src 'none'",
+    ...(isDev ? [] : ['upgrade-insecure-requests']),
+  ].join('; ');
+}
 
 /**
  * Middleware that runs on every request:
- * 1. Refreshes the Supabase session cookie
- * 2. Blocks cross-zone access (affiliate can't enter /panel, etc.)
- * 3. Redirects unauthenticated users away from protected routes
- *
- * Fine-grained permission checks happen in server-side guards (lib/auth/guardas.ts)
- * and in the database (RLS + RPC). This middleware only does zone-level protection.
+ * 1. Injects per-request CSP nonce + security policy header
+ * 2. Refreshes the Supabase session cookie
+ * 3. Forces first-login password change when `app_metadata.debe_cambiar_clave` is true
+ * 4. Enforces zone access control and mandatory MFA (AAL2) for /panel
+ * 5. Redirects unauthenticated users away from protected routes
  */
 export async function middleware(request: NextRequest) {
-  const { supabase, response } = crearClienteMiddleware(request);
   const pathname = request.nextUrl.pathname;
 
-  // Allow public routes without authentication
-  if (esRutaPublica(pathname)) {
-    // Still refresh the session if one exists
-    await supabase.auth.getUser();
-    return response;
+  if (
+    pathname.startsWith('/imagenes/') ||
+    pathname.startsWith('/icons/') ||
+    pathname.startsWith('/_next/') ||
+    pathname.includes('.')
+  ) {
+    return NextResponse.next();
   }
 
-  // Get current user
+  const nonce = generarNonce();
+  const csp = construirCsp(nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('Content-Security-Policy', csp);
+
+  const { supabase, response } = crearClienteMiddleware(request, requestHeaders);
+  response.headers.set('Content-Security-Policy', csp);
+
+  const redirigirConCsp = (url: URL) => {
+    const res = NextResponse.redirect(url);
+    res.headers.set('Content-Security-Policy', csp);
+    return res;
+  };
+
+  // Get current user (refreshes session cookie when present)
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Mandatory password change on first login: only /cambiar-clave is accessible
+  if (user?.app_metadata?.debe_cambiar_clave === true) {
+    if (pathname !== RUTA_CAMBIAR_CLAVE) {
+      const url = request.nextUrl.clone();
+      url.pathname = RUTA_CAMBIAR_CLAVE;
+      return redirigirConCsp(url);
+    }
+    return response;
+  }
+
+  // Allow public routes without authentication
+  if (esRutaPublica(pathname)) {
+    return response;
+  }
 
   // No session → redirect to login
   if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = RUTA_LOGIN;
     url.searchParams.set('volver', pathname);
-    return NextResponse.redirect(url);
+    return redirigirConCsp(url);
+  }
+
+  if (pathname === RUTA_CAMBIAR_CLAVE || pathname === RUTA_MFA) {
+    return response;
   }
 
   // Zone-level access control: check user roles from app_metadata
@@ -43,15 +115,14 @@ export async function middleware(request: NextRequest) {
     const tieneAcceso = verificarAccesoZona(zona, rolesUsuario);
 
     if (!tieneAcceso) {
-      // Redirect to the first zone the user has access to
-      const zonaDestino = obtenerZonaDefault(rolesUsuario);
+      const zonaDestino = obtenerZonaDefaultPorRoles(rolesUsuario);
       const url = request.nextUrl.clone();
       url.pathname = zonaDestino;
-      return NextResponse.redirect(url);
+      return redirigirConCsp(url);
     }
 
-    // Task 2.11: Re-authenticate staff after 8 hours of inactivity
-    if (zona === 'panel') {
+    if (zona === 'panel' || zona === 'empresa') {
+      // Task 2.11: Re-authenticate after 8 hours of inactivity
       const ultimoIngreso = user.last_sign_in_at ? new Date(user.last_sign_in_at).getTime() : 0;
       const MAX_INACTIVIDAD_PANEL_MS = 8 * 60 * 60 * 1000; // 8 horas
       if (ultimoIngreso > 0 && Date.now() - ultimoIngreso > MAX_INACTIVIDAD_PANEL_MS) {
@@ -59,7 +130,15 @@ export async function middleware(request: NextRequest) {
         const url = request.nextUrl.clone();
         url.pathname = RUTA_LOGIN;
         url.searchParams.set('motivo', 'inactividad');
-        return NextResponse.redirect(url);
+        return redirigirConCsp(url);
+      }
+
+      // Mandatory MFA (AAL2) for /panel and /empresa
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.currentLevel !== 'aal2') {
+        const url = request.nextUrl.clone();
+        url.pathname = RUTA_MFA;
+        return redirigirConCsp(url);
       }
     }
   }
@@ -72,58 +151,22 @@ export async function middleware(request: NextRequest) {
 // ---------------------------------------------------------------------------
 
 function esRutaPublica(pathname: string): boolean {
-  if (
-    pathname.startsWith('/imagenes/') ||
-    pathname.startsWith('/icons/') ||
-    pathname.startsWith('/_next/') ||
-    pathname.includes('.')
-  ) {
-    return true;
-  }
   return RUTAS_PUBLICAS.some((ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`));
 }
 
-type ZonaProtegida = 'afiliado' | 'comercio' | 'panel';
+type ZonaProtegida = 'afiliado' | 'comercio' | 'empresa' | 'panel';
 
 function detectarZona(pathname: string): ZonaProtegida | 'publico' | null {
   if (pathname.startsWith(RUTAS_ZONA.afiliado)) return 'afiliado';
   if (pathname.startsWith(RUTAS_ZONA.comercio)) return 'comercio';
+  if (pathname.startsWith(RUTAS_ZONA.empresa)) return 'empresa';
   if (pathname.startsWith(RUTAS_ZONA.panel)) return 'panel';
   return 'publico';
 }
 
-const ROLES_POR_ZONA: Record<ZonaProtegida, string[]> = {
-  afiliado: ['afiliado'],
-  comercio: ['admin_comercio', 'vendedor'],
-  panel: [
-    'admin_plataforma',
-    'super_admin',
-    'secretaria',
-    'tesoreria',
-    'admin_operaciones',
-    'admin_contable',
-    'operador',
-    'auditor',
-  ],
-};
-
 function verificarAccesoZona(zona: ZonaProtegida, roles: string[]): boolean {
   const rolesPermitidos = ROLES_POR_ZONA[zona];
   return roles.some((r) => rolesPermitidos.includes(r));
-}
-
-function obtenerZonaDefault(roles: string[]): string {
-  // Priority: panel > comercio > afiliado > login
-  if (roles.some((r) => ROLES_POR_ZONA.panel.includes(r))) {
-    return RUTAS_ZONA.panel;
-  }
-  if (roles.some((r) => ROLES_POR_ZONA.comercio.includes(r))) {
-    return RUTAS_ZONA.comercio;
-  }
-  if (roles.includes('afiliado')) {
-    return RUTAS_ZONA.afiliado;
-  }
-  return RUTA_LOGIN;
 }
 
 export const config = {

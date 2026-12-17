@@ -2,25 +2,26 @@ import 'server-only';
 
 import { z } from 'zod';
 
-import type { Resultado, ResultadoSimulacion, ResultadoControl } from '@/types/dominio';
+import type { Resultado, ResultadoControl, ResultadoSimulacion } from '@/types/dominio';
 import { callRpc, callRpcVoid, jsonSchema } from './base';
 
 // ---------------------------------------------------------------------------
 // Schemas
 // ---------------------------------------------------------------------------
 
+const uuidSchema = z.string().uuid();
+
 const identificacionSchema = z.object({
-  id: z.string().uuid(),
-  nombre: z.string(),
-  apellido: z.string(),
-  foto_path: z.string().nullable(),
+  encontrado: z.boolean().optional(),
+  afiliado_id: z.string().uuid().optional(),
+  id: z.string().uuid().optional(),
+  nombre: z.string().optional(),
+  apellido: z.string().optional(),
+  foto_path: z.string().nullable().optional(),
   estado: z.string(),
   empresa: z.string().nullable().optional(),
-  descuento_contado_pct: z.number().optional(),
-});
-
-const operacionCreadaSchema = z.object({
-  id: z.string().uuid(),
+  descuento_contado_bps: z.number().optional(),
+  descuento_contado_detalle: z.string().nullable().optional(),
 });
 
 const simulacionSchema: z.ZodType<ResultadoSimulacion> = z.object({
@@ -38,9 +39,10 @@ const simulacionSchema: z.ZodType<ResultadoSimulacion> = z.object({
 });
 
 const contraofertaRespuestaSchema = z.object({
-  ok: z.boolean(),
+  ok: z.boolean().optional(),
   motivo: z.string().optional(),
   autorizacion_id: z.string().uuid().optional(),
+  estado: z.string().optional(),
 });
 
 const identidadSchema = z.object({
@@ -51,18 +53,21 @@ const identidadSchema = z.object({
 });
 
 const entregaSchema = z.object({
-  ok: z.boolean(),
+  ok: z.boolean().optional(),
   motivo: z.string().optional(),
-  pago_id: z.string().uuid().optional(),
+  factura_estado: z.string().optional(),
+  diferencia_centavos: z.number().optional(),
+  pago_id: z.string().uuid().nullable().optional(),
 });
 
 // ---------------------------------------------------------------------------
-// RPC wrappers: Operations flow (005_flujo_rpc + 007_modulos)
+// RPC wrappers: Operations flow
 // ---------------------------------------------------------------------------
 
 export async function rpcIdentificarAfiliado(params: {
   p_dni?: string;
   p_afiliado?: string;
+  p_sucursal?: string;
 }): Promise<Resultado<z.infer<typeof identificacionSchema>>> {
   return callRpc('rpc_identificar_afiliado', params, identificacionSchema);
 }
@@ -70,9 +75,9 @@ export async function rpcIdentificarAfiliado(params: {
 export async function rpcCrearOperacion(params: {
   p_afiliado: string;
   p_sucursal: string;
-  p_items: unknown;
-}): Promise<Resultado<{ id: string }>> {
-  return callRpc('rpc_crear_operacion', params, operacionCreadaSchema);
+  p_items: Array<{ descripcion: string; cantidad: number; precio_unitario_centavos: number }>;
+}): Promise<Resultado<string>> {
+  return callRpc('rpc_crear_operacion', params, uuidSchema);
 }
 
 export async function rpcPlanesDisponibles(params: {
@@ -85,8 +90,8 @@ export async function rpcSimular(params: {
   p_operacion: string;
   p_plan: string;
   p_cuotas: number;
-  p_anticipo_centavos?: number;
-  p_promo?: string;
+  p_anticipo?: number;
+  p_promo?: string | null;
 }): Promise<Resultado<ResultadoSimulacion>> {
   return callRpc('rpc_simular', params, simulacionSchema);
 }
@@ -95,10 +100,20 @@ export async function rpcSolicitar(params: {
   p_operacion: string;
   p_plan: string;
   p_cuotas: number;
-  p_anticipo_centavos?: number;
-  p_promo?: string;
+  p_anticipo?: number;
+  p_promo?: string | null;
 }): Promise<Resultado<unknown>> {
   return callRpc('rpc_solicitar', params, jsonSchema);
+}
+
+export async function rpcSolicitarEnComercio(params: {
+  p_operacion: string;
+  p_plan: string;
+  p_cuotas: number;
+  p_anticipo?: number;
+  p_promo?: string | null;
+}): Promise<Resultado<unknown>> {
+  return callRpc('rpc_solicitar_en_comercio', params, jsonSchema);
 }
 
 export async function rpcPreevaluar(params: {
@@ -129,8 +144,10 @@ export async function rpcRechazar(params: {
 
 export async function rpcProponerContraoferta(params: {
   p_operacion: string;
+  p_plan: string;
   p_cuotas: number;
-  p_monto_centavos: number;
+  p_anticipo?: number;
+  p_promo?: string | null;
   p_motivo?: string;
 }): Promise<Resultado<unknown>> {
   return callRpc('rpc_proponer_contraoferta', params, jsonSchema);
@@ -141,6 +158,13 @@ export async function rpcResponderContraoferta(params: {
   p_acepta: boolean;
 }): Promise<Resultado<z.infer<typeof contraofertaRespuestaSchema>>> {
   return callRpc('rpc_responder_contraoferta', params, contraofertaRespuestaSchema);
+}
+
+export async function rpcResponderContraofertaEnOficina(params: {
+  p_operacion: string;
+  p_acepta: boolean;
+}): Promise<Resultado<z.infer<typeof contraofertaRespuestaSchema>>> {
+  return callRpc('rpc_responder_contraoferta_en_oficina', params, contraofertaRespuestaSchema);
 }
 
 export async function rpcFirmarAutorizacion(params: {
@@ -167,16 +191,17 @@ export async function rpcVerIdentidad(params: {
 export async function rpcValidarRetiro(params: {
   p_operacion: string;
   p_dni: string;
-  p_familiar?: string;
+  p_familiar?: string | null;
 }): Promise<Resultado<unknown>> {
   return callRpc('rpc_validar_retiro', params, jsonSchema);
 }
 
 export async function rpcConfirmarEntrega(params: {
   p_operacion: string;
-  p_factura_numero: string;
-  p_factura_importe_centavos: number;
-  p_factura_path: string;
+  p_factura_numero?: string | null;
+  p_factura_fecha?: string | null;
+  p_factura_importe?: number | null;
+  p_archivo_path?: string | null;
 }): Promise<Resultado<z.infer<typeof entregaSchema>>> {
   return callRpc('rpc_confirmar_entrega', params, entregaSchema);
 }
@@ -214,38 +239,19 @@ export async function rpcPendientesRetiro(params: {
 
 export async function rpcCrearOperacionMutual(params: {
   p_afiliado: string;
-  p_items: unknown;
-  p_plan: string;
-  p_cuotas: number;
-}): Promise<Resultado<unknown>> {
-  return callRpc('rpc_crear_operacion_mutual', params, jsonSchema);
+  p_sucursal: string;
+  p_items: Array<{ descripcion: string; cantidad: number; precio_unitario_centavos: number }>;
+  p_presupuesto_path?: string | null;
+}): Promise<Resultado<string>> {
+  return callRpc('rpc_crear_operacion_mutual', params, uuidSchema);
 }
 
 export async function rpcSolicitarEnOficina(params: {
   p_operacion: string;
   p_plan: string;
   p_cuotas: number;
-  p_anticipo_centavos?: number;
+  p_anticipo?: number;
+  p_promo?: string | null;
 }): Promise<Resultado<unknown>> {
   return callRpc('rpc_solicitar_en_oficina', params, jsonSchema);
-}
-
-// ---------------------------------------------------------------------------
-// Cash purchases
-// ---------------------------------------------------------------------------
-
-export async function rpcRegistrarCompraContado(params: {
-  p_afiliado: string;
-  p_sucursal: string;
-  p_importe_centavos: number;
-  p_ticket_path?: string;
-}): Promise<Resultado<unknown>> {
-  return callRpc('rpc_registrar_compra_contado', params, jsonSchema);
-}
-
-export async function rpcAnularCompraContado(params: {
-  p_id: string;
-  p_motivo: string;
-}): Promise<Resultado<null>> {
-  return callRpcVoid('rpc_anular_compra_contado', params);
 }

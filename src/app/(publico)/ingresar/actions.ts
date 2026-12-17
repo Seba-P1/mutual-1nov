@@ -2,23 +2,20 @@
 
 import { redirect } from 'next/navigation';
 
+import { emailSinteticoPorDni } from '@/lib/auth/identidad';
+import { obtenerZonaDefaultPorRoles, RUTA_CAMBIAR_CLAVE } from '@/lib/config';
+import {
+  CONFIG_RATE_LIMIT_LOGIN,
+  obtenerIpCliente,
+  UMBRAL_CAPTCHA_LOGIN,
+} from '@/lib/seguridad/rate-limit';
+import {
+  consultarRateLimitPersistente,
+  registrarEventoRateLimitPersistente,
+} from '@/lib/seguridad/rate-limit-persistente';
+import { verificarTurnstile } from '@/lib/seguridad/turnstile';
 import { crearClienteServidor } from '@/lib/supabase/server';
-import { RUTAS_ZONA } from '@/lib/config';
 import { loginDniSchema, loginEmailSchema } from '@/lib/validacion/schemas';
-import { obtenerIpCliente, verificarRateLimit } from '@/lib/seguridad/rate-limit';
-
-// ---------------------------------------------------------------------------
-// Internal email generation for DNI-based login
-// ---------------------------------------------------------------------------
-
-/**
- * Generates a synthetic internal email from a DNI. Affiliates and merchant
- * users authenticate with DNI + password, but Supabase Auth requires an
- * email. This email is never displayed, sent, or persisted outside Auth.
- */
-function emailSintetico(dni: string): string {
-  return `${dni}@interno.mutual.local`;
-}
 
 // ---------------------------------------------------------------------------
 // Login actions
@@ -26,28 +23,54 @@ function emailSintetico(dni: string): string {
 
 export type EstadoLogin = {
   error?: string;
+  requiereCaptcha?: boolean;
 };
 
-const CONFIG_RATE_LIMIT_LOGIN = {
-  maxIntentos: 5,
-  ventanaSegundos: 15 * 60, // 15 minutos
-};
+function mensajeBloqueo(reintentarEnSegundos: number): string {
+  const minutos = Math.max(1, Math.ceil(reintentarEnSegundos / 60));
+  return `Demasiados intentos fallidos. Por favor, esperá ${minutos} minuto${minutos !== 1 ? 's' : ''} antes de reintentar.`;
+}
+
+function resolverDestinoPostLogin(appMetadata?: Record<string, unknown>): string {
+  if (appMetadata?.debe_cambiar_clave === true) {
+    return RUTA_CAMBIAR_CLAVE;
+  }
+
+  const roles = (appMetadata?.roles as string[]) ?? [];
+  return obtenerZonaDefaultPorRoles(roles);
+}
 
 /**
  * Login for affiliates and merchant users: DNI + password.
- * The DNI is converted to a synthetic internal email for Supabase Auth.
+ * Only failed login attempts count toward the persistent rate limit (`login_dni:${ip}`).
  */
 export async function loginConDni(
   _estadoPrevio: EstadoLogin,
   formData: FormData,
 ): Promise<EstadoLogin> {
   const ip = await obtenerIpCliente();
-  const rl = verificarRateLimit(`login:${ip}`, CONFIG_RATE_LIMIT_LOGIN);
-  if (!rl.permitido) {
-    const minutos = Math.ceil(rl.reintentarEnSegundos / 60);
+  const claveRl = `login_dni:${ip}`;
+  const rlActual = await consultarRateLimitPersistente(claveRl, CONFIG_RATE_LIMIT_LOGIN);
+
+  if (!rlActual.permitido) {
     return {
-      error: `Demasiados intentos fallidos. Por favor, esperá ${minutos} minuto${minutos !== 1 ? 's' : ''} antes de reintentar.`,
+      error: mensajeBloqueo(rlActual.reintentarEnSegundos),
+      requiereCaptcha: true,
     };
+  }
+
+  const requiereCaptcha = rlActual.intentosActuales >= UMBRAL_CAPTCHA_LOGIN;
+  if (requiereCaptcha) {
+    const captcha = await verificarTurnstile({
+      token: formData.get('cf-turnstile-response')?.toString(),
+      ip,
+    });
+    if (!captcha.valido) {
+      return {
+        error: captcha.mensaje ?? 'Completá la verificación anti-robots.',
+        requiereCaptcha: true,
+      };
+    }
   }
 
   const datos = loginDniSchema.safeParse({
@@ -56,49 +79,71 @@ export async function loginConDni(
   });
 
   if (!datos.success) {
-    return { error: datos.error.issues[0]?.message ?? 'Datos inválidos.' };
+    return {
+      error: datos.error.issues[0]?.message ?? 'Datos inválidos.',
+      requiereCaptcha,
+    };
   }
 
   const supabase = await crearClienteServidor();
 
   const { error } = await supabase.auth.signInWithPassword({
-    email: emailSintetico(datos.data.dni),
+    email: emailSinteticoPorDni(datos.data.dni),
     password: datos.data.password,
   });
 
   if (error) {
-    // Generic message — never reveal if the DNI exists or not
-    return { error: 'DNI o contraseña incorrectos.' };
+    const registro = await registrarEventoRateLimitPersistente(claveRl, CONFIG_RATE_LIMIT_LOGIN);
+    if (!registro.permitido) {
+      return {
+        error: mensajeBloqueo(registro.reintentarEnSegundos),
+        requiereCaptcha: true,
+      };
+    }
+    return {
+      error: 'DNI o contraseña incorrectos.',
+      requiereCaptcha: registro.intentosActuales >= UMBRAL_CAPTCHA_LOGIN,
+    };
   }
 
-  // Resolve redirect based on user roles
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const roles = (user?.app_metadata?.roles as string[]) ?? [];
 
-  if (roles.some((r) => ['admin_comercio', 'vendedor'].includes(r))) {
-    redirect(RUTAS_ZONA.comercio);
-  }
-
-  redirect(RUTAS_ZONA.afiliado);
+  redirect(resolverDestinoPostLogin(user?.app_metadata));
 }
 
 /**
- * Login for staff (mutual employees): email + password.
- * Staff accounts require MFA (TOTP) — handled in a follow-up step.
+ * Login for staff and institutional users: email + password.
+ * Only failed login attempts count toward `login_email:${ip}`.
  */
 export async function loginConEmail(
   _estadoPrevio: EstadoLogin,
   formData: FormData,
 ): Promise<EstadoLogin> {
   const ip = await obtenerIpCliente();
-  const rl = verificarRateLimit(`login:${ip}`, CONFIG_RATE_LIMIT_LOGIN);
-  if (!rl.permitido) {
-    const minutos = Math.ceil(rl.reintentarEnSegundos / 60);
+  const claveRl = `login_email:${ip}`;
+  const rlActual = await consultarRateLimitPersistente(claveRl, CONFIG_RATE_LIMIT_LOGIN);
+
+  if (!rlActual.permitido) {
     return {
-      error: `Demasiados intentos fallidos. Por favor, esperá ${minutos} minuto${minutos !== 1 ? 's' : ''} antes de reintentar.`,
+      error: mensajeBloqueo(rlActual.reintentarEnSegundos),
+      requiereCaptcha: true,
     };
+  }
+
+  const requiereCaptcha = rlActual.intentosActuales >= UMBRAL_CAPTCHA_LOGIN;
+  if (requiereCaptcha) {
+    const captcha = await verificarTurnstile({
+      token: formData.get('cf-turnstile-response')?.toString(),
+      ip,
+    });
+    if (!captcha.valido) {
+      return {
+        error: captcha.mensaje ?? 'Completá la verificación anti-robots.',
+        requiereCaptcha: true,
+      };
+    }
   }
 
   const datos = loginEmailSchema.safeParse({
@@ -107,7 +152,10 @@ export async function loginConEmail(
   });
 
   if (!datos.success) {
-    return { error: datos.error.issues[0]?.message ?? 'Datos inválidos.' };
+    return {
+      error: datos.error.issues[0]?.message ?? 'Datos inválidos.',
+      requiereCaptcha,
+    };
   }
 
   const supabase = await crearClienteServidor();
@@ -118,10 +166,24 @@ export async function loginConEmail(
   });
 
   if (error) {
-    return { error: 'Email o contraseña incorrectos.' };
+    const registro = await registrarEventoRateLimitPersistente(claveRl, CONFIG_RATE_LIMIT_LOGIN);
+    if (!registro.permitido) {
+      return {
+        error: mensajeBloqueo(registro.reintentarEnSegundos),
+        requiereCaptcha: true,
+      };
+    }
+    return {
+      error: 'Email o contraseña incorrectos.',
+      requiereCaptcha: registro.intentosActuales >= UMBRAL_CAPTCHA_LOGIN,
+    };
   }
 
-  redirect(RUTAS_ZONA.panel);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  redirect(resolverDestinoPostLogin(user?.app_metadata));
 }
 
 /**

@@ -28,6 +28,27 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
   const puedeVerSolicitudes =
     tieneCapacidad(usuario, 'solicitudes.afiliacion.gestionar') ||
     tieneCapacidad(usuario, 'solicitudes.comercio.gestionar');
+  const puedeVerRecibos = tieneCapacidad(usuario, 'recibos.ver');
+  const puedeVerOperaciones = tieneCapacidad(usuario, 'operaciones.ver_todas');
+  const puedeCrearOperaciones = tieneCapacidad(usuario, 'operaciones.crear');
+  const puedeImportarCompromisos = tieneCapacidad(usuario, 'compromisos.importar');
+  const puedeVerLiquidaciones = tieneCapacidad(usuario, 'liquidaciones.ver');
+  const puedeVerCuotaSocial = tieneCapacidad(usuario, 'cuota_social.ver');
+  const puedeVerFacturacion = tieneCapacidad(usuario, 'facturacion.ver');
+  const puedeVerEmpresas = tieneCapacidad(usuario, 'config.calendario.editar');
+  const puedeVerRubros = tieneCapacidad(usuario, 'contenido.editar');
+  const puedeVerUsuarios =
+    tieneCapacidad(usuario, 'usuarios.gestionar') || tieneCapacidad(usuario, 'config.roles.editar');
+  const puedeVerConfig = tieneCapacidad(usuario, 'config.ver');
+  const puedeVerReportes = tieneCapacidad(usuario, 'reportes.ver');
+  const puedeVerActividad = tieneCapacidad(usuario, 'actividad.ver');
+  const puedeVerAuditoria = tieneCapacidad(usuario, 'auditoria.ver');
+
+  const iconoLista = (
+    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
 
   const navItems = [
     {
@@ -37,22 +58,15 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
           nombre: 'Tablero Principal',
           href: '/panel',
           exact: true,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-              />
-            </svg>
-          ),
+          icono: iconoLista,
           mostrar: true,
+        },
+        {
+          nombre: 'Reportes',
+          href: '/panel/reportes',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerReportes,
         },
       ],
     },
@@ -62,112 +76,145 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
         {
           nombre: 'Afiliados',
           href: '/panel/afiliados',
-          exact: false,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-              />
-            </svg>
-          ),
+          exact: true,
+          icono: iconoLista,
           mostrar: puedeVerAfiliados,
+        },
+        {
+          nombre: 'Compromisos Previos',
+          href: '/panel/afiliados/compromisos',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeImportarCompromisos,
+        },
+        {
+          nombre: 'Empresas y Feriados',
+          href: '/panel/empresas',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerEmpresas,
         },
         {
           nombre: 'Comercios',
           href: '/panel/comercios',
-          exact: false,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-              />
-            </svg>
-          ),
+          exact: true,
+          icono: iconoLista,
           mostrar: puedeVerComercios,
+        },
+        {
+          nombre: 'Facturación Comercios',
+          href: '/panel/comercios/facturacion',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerFacturacion,
+        },
+        {
+          nombre: 'Rubros Públicos',
+          href: '/panel/rubros',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerRubros,
         },
         {
           nombre: 'Solicitudes',
           href: '/panel/solicitudes',
           exact: false,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-          ),
+          icono: iconoLista,
           mostrar: puedeVerSolicitudes,
         },
       ],
     },
     {
-      grupo: 'Operaciones y Sistema',
+      grupo: 'Financiación y Cobros',
       items: [
         {
-          nombre: 'Actividad de Escaneos',
-          href: '/panel/actividad',
+          nombre: 'Recibos de Sueldo',
+          href: '/panel/recibos',
           exact: false,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-              />
-            </svg>
-          ),
-          mostrar: true,
+          icono: iconoLista,
+          mostrar: puedeVerRecibos,
         },
         {
-          nombre: 'Módulos del Sistema',
+          nombre: 'Aprobaciones',
+          href: '/panel/aprobaciones',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerOperaciones,
+        },
+        {
+          nombre: 'Operaciones',
+          href: '/panel/operaciones',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerOperaciones,
+        },
+        {
+          nombre: 'Cargar Presupuesto',
+          href: '/panel/presupuestos/nuevo',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeCrearOperaciones,
+        },
+        {
+          nombre: 'Orden por Monto',
+          href: '/panel/ordenes/nueva',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeCrearOperaciones,
+        },
+        {
+          nombre: 'Liquidaciones',
+          href: '/panel/liquidaciones',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerLiquidaciones,
+        },
+        {
+          nombre: 'Cuota Social',
+          href: '/panel/cuota-social',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerCuotaSocial,
+        },
+      ],
+    },
+    {
+      grupo: 'Sistema y Control',
+      items: [
+        {
+          nombre: 'Usuarios y Roles',
+          href: '/panel/usuarios',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerUsuarios,
+        },
+        {
+          nombre: 'Configuración',
+          href: '/panel/configuracion',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerConfig,
+        },
+        {
+          nombre: 'Módulos',
           href: '/panel/modulos',
           exact: false,
-          icono: (
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
-              />
-            </svg>
-          ),
-          mostrar: true,
+          icono: iconoLista,
+          mostrar: puedeVerConfig,
+        },
+        {
+          nombre: 'Actividad QR',
+          href: '/panel/actividad',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerActividad,
+        },
+        {
+          nombre: 'Auditoría',
+          href: '/panel/auditoria',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerAuditoria,
         },
       ],
     },
@@ -220,11 +267,10 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
-                          activo
-                            ? 'bg-brand-50 text-brand-700 shadow-sm dark:bg-brand-950/40 dark:text-brand-300'
-                            : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:hover:text-white'
-                        }`}
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold transition-all ${activo
+                          ? 'bg-brand-50 text-brand-700 shadow-sm dark:bg-brand-950/40 dark:text-brand-300'
+                          : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:hover:text-white'
+                          }`}
                       >
                         <span
                           className={

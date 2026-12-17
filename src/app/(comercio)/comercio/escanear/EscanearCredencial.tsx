@@ -176,11 +176,10 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
               setModo('qr');
               setError(null);
             }}
-            className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all ${
-              modo === 'qr'
-                ? 'bg-brand-700 text-white shadow-sm'
-                : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-            }`}
+            className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all ${modo === 'qr'
+              ? 'bg-brand-700 text-white shadow-sm'
+              : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+              }`}
           >
             Escanear Código QR
           </button>
@@ -190,11 +189,10 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
               setModo('dni');
               setError(null);
             }}
-            className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all ${
-              modo === 'dni'
-                ? 'bg-brand-700 text-white shadow-sm'
-                : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-            }`}
+            className={`flex-1 rounded-xl py-2.5 text-xs font-semibold transition-all ${modo === 'dni'
+              ? 'bg-brand-700 text-white shadow-sm'
+              : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+              }`}
           >
             Buscar por DNI
           </button>
@@ -257,7 +255,7 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
                 {resultado.descuento_contado_bps ? (
                   <div className="mt-2">
                     <span className="text-3xl font-extrabold text-accent-900 dark:text-accent-200 font-tabular">
-                      {(resultado.descuento_contado_bps / 100).toFixed(0)}% OFF
+                      {(resultado.descuento_contado_bps / 100).toFixed(0)}% de descuento
                     </span>
                     <p className="mt-1 text-xs text-accent-800 dark:text-accent-300">
                       {resultado.descuento_contado_detalle ||
@@ -283,9 +281,19 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
               </div>
             </div>
           ) : (
-            /* Afiliado Inactivo o No Encontrado (Cero revelación de datos personales) */
-            <div className="rounded-3xl border border-red-200 bg-red-50/70 p-8 text-center backdrop-blur-xl dark:border-red-900/40 dark:bg-red-950/30">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300">
+            /* Afiliado en Período de Espera, Inactivo o No Encontrado (Cero revelación de datos personales) */
+            <div
+              className={`rounded-3xl border p-8 text-center backdrop-blur-xl ${resultado.encontrado && resultado.estado === 'en_espera'
+                ? 'border-amber-200 bg-amber-50/70 dark:border-amber-900/40 dark:bg-amber-950/30'
+                : 'border-red-200 bg-red-50/70 dark:border-red-900/40 dark:bg-red-950/30'
+                }`}
+            >
+              <div
+                className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${resultado.encontrado && resultado.estado === 'en_espera'
+                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'
+                  : 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300'
+                  }`}
+              >
                 <svg
                   className="h-7 w-7"
                   fill="none"
@@ -293,15 +301,29 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
                   stroke="currentColor"
                   strokeWidth={2}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d={
+                      resultado.encontrado && resultado.estado === 'en_espera'
+                        ? 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+                        : 'M6 18L18 6M6 6l12 12'
+                    }
+                  />
                 </svg>
               </div>
               <h3 className="mt-4 text-lg font-bold text-neutral-900 dark:text-white">
-                {resultado.encontrado ? 'Credencial No Habilitada' : 'Afiliado No Encontrado'}
+                {resultado.encontrado
+                  ? resultado.estado === 'en_espera'
+                    ? 'Afiliado en período de espera'
+                    : 'Credencial No Habilitada'
+                  : 'Afiliado No Encontrado'}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
                 {resultado.encontrado
-                  ? 'Esta credencial no se encuentra activa para acceder a descuentos en este momento. El afiliado debe comunicarse con la mutual.'
+                  ? resultado.estado === 'en_espera'
+                    ? 'La cuenta se encuentra dentro del período inicial de carencia y aún no está habilitada para operar.'
+                    : 'Esta credencial no se encuentra activa para acceder a descuentos en este momento. El afiliado debe comunicarse con la mutual.'
                   : 'No encontramos un registro activo con esos datos.'}
               </p>
               <div className="mt-6">
@@ -359,11 +381,10 @@ export function EscanearCredencial({ sucursalId, nombreSucursal }: Props) {
             <button
               type="button"
               onClick={toggleLinterna}
-              className={`flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-semibold transition-all active:scale-[0.98] ${
-                linternaActiva
-                  ? 'border-yellow-400 bg-yellow-400/20 text-yellow-300'
-                  : 'border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10'
-              }`}
+              className={`flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-semibold transition-all active:scale-[0.98] ${linternaActiva
+                ? 'border-yellow-400 bg-yellow-400/20 text-yellow-300'
+                : 'border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10'
+                }`}
             >
               <svg
                 className="h-4 w-4"

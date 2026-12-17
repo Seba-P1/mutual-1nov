@@ -4,7 +4,14 @@ import { redirect, notFound } from 'next/navigation';
 
 import type { UsuarioActual, UsuarioRolResuelto, Zona } from '@/types/dominio';
 import type { Database } from '@/types/db.types';
-import { RUTA_LOGIN, RUTAS_ZONA } from '@/lib/config';
+import {
+  requiereMfaPorRoles,
+  ROLES_POR_ZONA,
+  RUTA_LOGIN,
+  RUTA_MFA,
+  RUTAS_ZONA,
+} from '@/lib/config';
+import { verificarNivelAal2 } from '@/lib/auth/mfa';
 import { crearClienteServidor } from '@/lib/supabase/server';
 
 // ---------------------------------------------------------------------------
@@ -61,6 +68,7 @@ async function resolverUsuario(): Promise<UsuarioActual | null> {
     rol: r.rol,
     comercio_id: r.comercio_id,
     sucursal_id: r.sucursal_id,
+    empresa_id: r.empresa_id ?? null,
     activo: r.activo,
   }));
 
@@ -104,28 +112,19 @@ export async function requireUsuario(): Promise<UsuarioActual> {
 export async function requireZona(zona: Zona): Promise<UsuarioActual> {
   const usuario = await requireUsuario();
 
-  const rolesUsuario = usuario.roles.map((r) => r.rol);
-
-  const ROLES_POR_ZONA: Record<Exclude<Zona, 'publico'>, string[]> = {
-    afiliado: ['afiliado'],
-    comercio: ['admin_comercio', 'vendedor'],
-    panel: [
-      'admin_plataforma',
-      'super_admin',
-      'secretaria',
-      'tesoreria',
-      'admin_operaciones',
-      'admin_contable',
-      'operador',
-      'auditor',
-    ],
-  };
-
   if (zona === 'publico') return usuario;
 
+  const rolesUsuario = usuario.roles.map((r) => r.rol);
   const rolesPermitidos = ROLES_POR_ZONA[zona];
   if (!rolesUsuario.some((r) => rolesPermitidos.includes(r))) {
     redirect(RUTAS_ZONA.publico);
+  }
+
+  if (zona === 'panel' || zona === 'empresa') {
+    const { aal2 } = await verificarNivelAal2();
+    if (!aal2) {
+      redirect(RUTA_MFA);
+    }
   }
 
   return usuario;
@@ -134,9 +133,17 @@ export async function requireZona(zona: Zona): Promise<UsuarioActual> {
 /**
  * Requires the user to have a specific capability. Returns 404 (not
  * "forbidden") to avoid revealing the existence of protected resources.
+ * Staff accounts and company admins must also hold a verified MFA (AAL2) session.
  */
 export async function requireCapacidad(capacidad: string): Promise<UsuarioActual> {
   const usuario = await requireUsuario();
+
+  if (requiereMfaPorRoles(usuario.roles.map((r) => r.rol))) {
+    const { aal2 } = await verificarNivelAal2();
+    if (!aal2) {
+      redirect(RUTA_MFA);
+    }
+  }
 
   if (!tieneCapacidad(usuario, capacidad)) {
     notFound();

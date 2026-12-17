@@ -104,6 +104,13 @@ export async function obtenerIpCliente(): Promise<string> {
   return '127.0.0.1';
 }
 
+export const CONFIG_RATE_LIMIT_LOGIN: RateLimitConfig = {
+  maxIntentos: 5,
+  ventanaSegundos: 15 * 60, // 15 minutos
+};
+
+export const UMBRAL_CAPTCHA_LOGIN = 3;
+
 /**
  * Reset memory store (useful for test isolation).
  */

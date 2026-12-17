@@ -1,7 +1,8 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import Link from 'next/link';
+import { TurnstileWidget } from '@/components/seguridad/TurnstileWidget';
 import { registrarSolicitudComercioAction, type EstadoFormComercio } from './actions';
 
 interface RubroOption {
@@ -17,14 +18,19 @@ interface Props {
 const estadoInicial: EstadoFormComercio = {};
 
 export function FormularioComercio({ rubros }: Props) {
+  const [resetCaptcha, setResetCaptcha] = useState(0);
   const [estado, formAction, isPending] = useActionState(
-    registrarSolicitudComercioAction,
+    async (prev: EstadoFormComercio, fd: FormData) => {
+      const res = await registrarSolicitudComercioAction(prev, fd);
+      setResetCaptcha((n) => n + 1);
+      return res;
+    },
     estadoInicial,
   );
 
   if (estado.ok) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 text-center backdrop-blur-xl sm:p-10 dark:border-emerald-800/40 dark:bg-emerald-950/30">
+      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-8 text-center sm:p-10 dark:border-emerald-800/40 dark:bg-emerald-950/30">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
           <svg
             className="h-7 w-7"
@@ -411,6 +417,9 @@ export function FormularioComercio({ rubros }: Props) {
           </p>
         )}
       </div>
+
+      {/* Verificación anti-robots */}
+      <TurnstileWidget resetKey={resetCaptcha} />
 
       {/* Botón de envío */}
       <div className="pt-4">

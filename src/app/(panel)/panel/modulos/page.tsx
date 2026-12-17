@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { requireUsuario } from '@/lib/auth/guardas';
+import { requireCapacidad } from '@/lib/auth/guardas';
 import { rpcModulosActivos } from '@/lib/rpc/modulos';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ interface ModuloInfo {
 }
 
 export default async function ModulosPage() {
-  await requireUsuario();
+  await requireCapacidad('config.ver');
   const modulosRes = await rpcModulosActivos();
   const modulos = modulosRes.ok ? modulosRes.dato : null;
 
@@ -155,25 +155,22 @@ export default async function ModulosPage() {
         {catalogoModulos.map((mod) => (
           <div
             key={mod.clave}
-            className={`flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-xl transition-all ${
-              mod.activo
-                ? 'border-emerald-200/90 bg-emerald-50/40 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-950/20'
-                : 'border-neutral-200/80 bg-white/70 shadow-sm dark:border-white/10 dark:bg-neutral-900/70'
-            }`}
+            className={`flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-xl transition-all ${mod.activo
+              ? 'border-emerald-200/90 bg-emerald-50/40 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-950/20'
+              : 'border-neutral-200/80 bg-white/70 shadow-sm dark:border-white/10 dark:bg-neutral-900/70'
+              }`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                    mod.activo
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${mod.activo
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'
+                    }`}
                 >
                   <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      mod.activo ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
-                    }`}
+                    className={`h-1.5 w-1.5 rounded-full ${mod.activo ? 'bg-emerald-500 animate-pulse' : 'bg-neutral-400'
+                      }`}
                   />
                   {mod.activo ? 'Activo' : 'Apagado'}
                 </span>

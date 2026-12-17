@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
-import { GlassCard } from '@/components/ui/GlassCard';
+import { Card } from '@/components/ui/Card';
 
 export const metadata: Metadata = {
   title: 'Galería de Diseño — Mutual Unidad 1° de Noviembre',
@@ -23,8 +23,8 @@ export default function DisenoPage() {
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
             Especificación oficial de la plataforma digital de la Mutual Unidad 1° de Noviembre.
-            Diseñado bajo la directiva de estética líquida oscura y oro cálido, contraste WCAG AA,
-            tipografía Inter variable con cifras tabulares y cero emojis.
+            Diseñado bajo la directiva de paleta azul marino institucional y oro cálido, contraste
+            WCAG AA, tipografía Inter variable con cifras tabulares y cero emojis.
           </p>
         </div>
 
@@ -41,7 +41,7 @@ export default function DisenoPage() {
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {/* Brand Navy */}
-            <GlassCard className="p-5 space-y-3">
+            <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 Brand Navy (Azul Institucional)
               </h3>
@@ -64,10 +64,10 @@ export default function DisenoPage() {
                   </div>
                 ))}
               </div>
-            </GlassCard>
+            </Card>
 
             {/* Accent Gold */}
-            <GlassCard className="p-5 space-y-3">
+            <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 Warm Gold (Acento Mutual)
               </h3>
@@ -90,10 +90,10 @@ export default function DisenoPage() {
                   </div>
                 ))}
               </div>
-            </GlassCard>
+            </Card>
 
             {/* Semantic Colors */}
-            <GlassCard className="p-5 space-y-3">
+            <Card className="p-5 space-y-3">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 Semántica y Estados
               </h3>
@@ -111,7 +111,7 @@ export default function DisenoPage() {
                   <span className="font-mono text-[11px]">#dc2626</span>
                 </div>
               </div>
-            </GlassCard>
+            </Card>
           </div>
         </section>
 
@@ -128,7 +128,7 @@ export default function DisenoPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <GlassCard className="p-6 space-y-4">
+            <Card className="p-6 space-y-4">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 Jerarquía Tipográfica
               </h3>
@@ -153,9 +153,9 @@ export default function DisenoPage() {
                   <p className="text-xs text-neutral-400">text-sm / leading-relaxed</p>
                 </div>
               </div>
-            </GlassCard>
+            </Card>
 
-            <GlassCard className="p-6 space-y-4">
+            <Card className="p-6 space-y-4">
               <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
                 Alineación Financiera (Tabular Numbers)
               </h3>
@@ -185,7 +185,7 @@ export default function DisenoPage() {
                   </span>
                 </div>
               </div>
-            </GlassCard>
+            </Card>
           </div>
         </section>
 
@@ -200,7 +200,7 @@ export default function DisenoPage() {
             </p>
           </div>
 
-          <GlassCard className="p-6 space-y-6">
+          <Card className="p-6 space-y-6">
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary">Botón Principal</Button>
               <Button variant="accent">Acento Gold</Button>
@@ -233,7 +233,7 @@ export default function DisenoPage() {
                 Con Ícono SVG
               </Button>
             </div>
-          </GlassCard>
+          </Card>
         </section>
 
         {/* Section 4: Badges */}
@@ -247,7 +247,7 @@ export default function DisenoPage() {
             </p>
           </div>
 
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant="brand" withDot>
                 Mutual 1° Nov
@@ -264,7 +264,7 @@ export default function DisenoPage() {
               </Badge>
               <Badge variant="neutral">Bahía Blanca</Badge>
             </div>
-          </GlassCard>
+          </Card>
         </section>
 
         {/* Section 5: Accessible Inputs */}
@@ -279,30 +279,30 @@ export default function DisenoPage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-            <GlassCard className="p-5">
+            <Card className="p-5">
               <Input
                 label="DNI del Afiliado"
                 placeholder="Ej. 34567890"
                 helperText="Sin puntos ni espacios."
               />
-            </GlassCard>
+            </Card>
 
-            <GlassCard className="p-5">
+            <Card className="p-5">
               <Input
                 label="Búsqueda con Limpieza"
                 defaultValue="Hogar y electrodomésticos"
                 onClear={() => {}}
                 helperText="Incluye botón para limpiar texto."
               />
-            </GlassCard>
+            </Card>
 
-            <GlassCard className="p-5">
+            <Card className="p-5">
               <Input
                 label="Estado con Error"
                 defaultValue="34.567.890"
                 error="Ingresá solo números, sin puntos."
               />
-            </GlassCard>
+            </Card>
           </div>
         </section>
 
@@ -318,7 +318,7 @@ export default function DisenoPage() {
             </p>
           </div>
 
-          <GlassCard className="p-6">
+          <Card className="p-6">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 text-center">
               {[
                 {
@@ -356,7 +356,7 @@ export default function DisenoPage() {
                 </div>
               ))}
             </div>
-          </GlassCard>
+          </Card>
         </section>
       </div>
     </div>

@@ -2,22 +2,51 @@
 
 import { useActionState, useState } from 'react';
 
+import { TurnstileWidget } from '@/components/seguridad/TurnstileWidget';
 import { loginConDni, loginConEmail, type EstadoLogin } from './actions';
 
 type ModoLogin = 'dni' | 'email';
 
 const estadoInicial: EstadoLogin = {};
 
-export function LoginForm() {
+interface LoginFormProps {
+  captchaInicialDni?: boolean;
+  captchaInicialEmail?: boolean;
+}
+
+export function LoginForm({
+  captchaInicialDni = false,
+  captchaInicialEmail = false,
+}: LoginFormProps) {
   const [modo, setModo] = useState<ModoLogin>('dni');
-  const [estadoDni, accionDni, pendienteDni] = useActionState(loginConDni, estadoInicial);
-  const [estadoEmail, accionEmail, pendienteEmail] = useActionState(loginConEmail, estadoInicial);
+  const [resetDni, setResetDni] = useState(0);
+  const [resetEmail, setResetEmail] = useState(0);
+
+  const [estadoDni, accionDni, pendienteDni] = useActionState(
+    async (prev: EstadoLogin, fd: FormData) => {
+      const res = await loginConDni(prev, fd);
+      setResetDni((n) => n + 1);
+      return res;
+    },
+    { ...estadoInicial, requiereCaptcha: captchaInicialDni },
+  );
+
+  const [estadoEmail, accionEmail, pendienteEmail] = useActionState(
+    async (prev: EstadoLogin, fd: FormData) => {
+      const res = await loginConEmail(prev, fd);
+      setResetEmail((n) => n + 1);
+      return res;
+    },
+    { ...estadoInicial, requiereCaptcha: captchaInicialEmail },
+  );
 
   const pendiente = pendienteDni || pendienteEmail;
   const error = modo === 'dni' ? estadoDni.error : estadoEmail.error;
+  const mostrarCaptchaDni = estadoDni.requiereCaptcha ?? captchaInicialDni;
+  const mostrarCaptchaEmail = estadoEmail.requiereCaptcha ?? captchaInicialEmail;
 
   return (
-    <div className="rounded-3xl border border-neutral-200/80 bg-white/95 p-6 sm:p-8 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/95">
+    <div className="rounded-3xl border border-neutral-200/80 bg-white/95 p-6 sm:p-8 shadow-xl dark:border-white/10 dark:bg-neutral-900/95">
       {/* Mode tabs */}
       <div className="mb-8 flex gap-1 rounded-2xl bg-neutral-100 p-1.5 dark:bg-neutral-800/80 border border-neutral-200/60 dark:border-white/5">
         <button
@@ -96,6 +125,7 @@ export function LoginForm() {
               className="h-12 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-500"
             />
           </div>
+          {mostrarCaptchaDni && <TurnstileWidget resetKey={resetDni} />}
           <button
             type="submit"
             disabled={pendiente}
@@ -144,6 +174,7 @@ export function LoginForm() {
               className="h-12 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-500"
             />
           </div>
+          {mostrarCaptchaEmail && <TurnstileWidget resetKey={resetEmail} />}
           <button
             type="submit"
             disabled={pendiente}

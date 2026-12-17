@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-brand-50: #f0f4ff;
   --color-brand-100: #dce4f8;
@@ -23,6 +25,7 @@
   --color-accent-700: #9b670a;
   --color-accent-800: #7a5110;
   --color-accent-900: #644313;
+  --color-accent-950: #422b08;
 }
 
 /* ===================================================================
@@ -150,32 +153,58 @@
   --duration-slow: 400ms;
 }
 
-/* ---- Dark mode overrides ---- */
+/* ---- Dark mode overrides (soporta clase .dark explícita y modo sistema sin .light) ---- */
+:root.dark {
+  --background: #080f22;
+  --foreground: #f1f5f9;
+  --surface-primary: #142550;
+  --surface-secondary: #0d1a3a;
+  --surface-elevated: #0d1a3a;
+  --surface-glass: #0d1a3a;
+  --surface-glass-border: rgba(255, 255, 255, 0.12);
+  --surface-glass-hover: #142550;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --text-brand: #8aa7e4;
+  --text-accent: #f8d76e;
+
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --border-glass: rgba(255, 255, 255, 0.12);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+  --shadow-glass: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not(.light) {
     --background: #080f22;
     --foreground: #f1f5f9;
     --surface-primary: #142550;
     --surface-secondary: #0d1a3a;
-    --surface-elevated: rgba(20, 37, 80, 0.9);
-    --surface-glass: rgba(255, 255, 255, 0.05);
-    --surface-glass-border: rgba(255, 255, 255, 0.1);
-    --surface-glass-hover: rgba(255, 255, 255, 0.08);
+    --surface-elevated: #0d1a3a;
+    --surface-glass: #0d1a3a;
+    --surface-glass-border: rgba(255, 255, 255, 0.12);
+    --surface-glass-hover: #142550;
 
     --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-tertiary: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
     --text-brand: #8aa7e4;
     --text-accent: #f8d76e;
 
-    --border-default: rgba(255, 255, 255, 0.08);
-    --border-hover: rgba(255, 255, 255, 0.15);
-    --border-glass: rgba(255, 255, 255, 0.08);
+    --border-default: rgba(255, 255, 255, 0.12);
+    --border-hover: rgba(255, 255, 255, 0.22);
+    --border-glass: rgba(255, 255, 255, 0.12);
 
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
-    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5);
+    --shadow-glass: 0 4px 12px rgba(0, 0, 0, 0.4);
   }
 }
 

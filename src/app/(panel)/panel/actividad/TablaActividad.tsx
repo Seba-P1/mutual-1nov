@@ -104,7 +104,7 @@ export function TablaActividad({ escaneos, total }: Props) {
       </div>
 
       {/* Tabla con liquid glass */}
-      <div className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
+      <div className="overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 shadow-sm dark:border-white/10 dark:bg-neutral-900/70">
         {filtrados.length === 0 ? (
           <div className="p-12 text-center text-sm text-neutral-500">
             No hay registros de validación para el filtro seleccionado.

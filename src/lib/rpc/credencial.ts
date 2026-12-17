@@ -15,6 +15,7 @@ const identificacionEncontradaSchema = z.object({
   apellido: z.string().optional(),
   foto_path: z.string().nullable().optional(),
   estado: z.string(),
+  habilitado_desde: z.string().optional(),
   descuento_contado_bps: z.number().int().optional(),
   descuento_contado_detalle: z.string().nullable().optional(),
 });
@@ -29,6 +30,22 @@ const resultadoIdentificacionSchema = z.discriminatedUnion('encontrado', [
 ]);
 
 export type ResultadoIdentificacion = z.infer<typeof resultadoIdentificacionSchema>;
+
+const miHabilitacionSchema = z.object({
+  estado: z.enum(['activo', 'en_espera', 'suspendido', 'baja']),
+  habilitado_desde: z.string(),
+  fecha_alta: z.string(),
+});
+
+export type ResultadoHabilitacion = z.infer<typeof miHabilitacionSchema>;
+
+/**
+ * Returns the authenticated affiliate's effective enablement status,
+ * including the 3-month waiting period (`en_espera`) from `fecha_alta`.
+ */
+export async function miHabilitacion(): Promise<Resultado<ResultadoHabilitacion>> {
+  return callRpc('rpc_mi_habilitacion', {}, miHabilitacionSchema);
+}
 
 /**
  * Identifies an affiliate at a merchant location either by QR affiliate ID or DNI.

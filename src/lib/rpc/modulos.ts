@@ -30,7 +30,8 @@ export async function rpcModulosActivos(
 export async function rpcSetModuloComercio(params: {
   p_comercio: string;
   p_modulo: string;
-  p_activo: boolean;
+  p_habilitado: boolean;
+  p_motivo?: string;
 }): Promise<Resultado<null>> {
   return callRpcVoid('rpc_set_modulo_comercio', params);
 }

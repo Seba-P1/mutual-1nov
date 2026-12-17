@@ -43,7 +43,7 @@ export default async function AdherirComercioPage() {
           {/* Left Column: Commercial Proposition */}
           <div className="lg:col-span-5 space-y-8">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 backdrop-blur-sm dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
+              <span className="inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-pulse" />
                 Red de Comercios
               </span>
@@ -57,7 +57,7 @@ export default async function AdherirComercioPage() {
             </div>
 
             {/* Commercial Highlights */}
-            <div className="space-y-4 rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-white/[0.02]">
+            <div className="space-y-4 rounded-2xl border border-neutral-200/80 bg-white/70 p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.02]">
               <h3 className="text-xs font-bold tracking-wider text-neutral-400 uppercase dark:text-neutral-500">
                 Beneficios para tu comercio
               </h3>
@@ -154,7 +154,7 @@ export default async function AdherirComercioPage() {
 
           {/* Right Column: Form Card */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-xl sm:p-8 dark:border-white/10 dark:bg-white/[0.03]">
+            <div className="rounded-3xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-white/[0.03]">
               <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Solicitud de Adhesión Comercial
               </h2>

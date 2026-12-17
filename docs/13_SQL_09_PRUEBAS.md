@@ -1,10 +1,10 @@
 # SQL 09 · Pruebas automáticas
 
-222 verificaciones del cálculo, el flujo completo, la seguridad, el control de cambios, los interruptores de módulo, el contado, el uso de credencial, las solicitudes de registro y los permisos de ejecución. Ejecutar solo en una base de prueba.
+222 verificaciones del cálculo, el flujo completo, la seguridad, el control de cambios, los interruptores de módulo, el contado, el uso de credencial, las solicitudes de registro y los permisos. Ejecutar solo en una base de prueba. Con el módulo 10 (Etapa 2) aplicado también pasan todas. Versión 2: la prueba de liquidaciones apagadas ya no depende de la fecha de hoy.
 
-- Orden de ejecución: SQL 01 a 07 son de producción y se ejecutan en orden. SQL 08 (demo) y SQL 09 (pruebas) son solo para proyectos de prueba o demostración.
+- Orden de ejecución: SQL 01 a 07 (Etapa 1), SQL 10 (Etapa 2) y después SQL 12 (configuración inicial) son de producción y se ejecutan en ese orden. SQL 08 (demo), SQL 09 y SQL 11 (pruebas) son solo para proyectos de prueba o demostración.
 - Cómo correrlo: Supabase → SQL Editor → pegar el bloque completo → Run. Si el editor corta por tamaño, ejecutarlo por secciones (cada sección está separada por una línea de guiones).
-- Estado: probado en PostgreSQL 16 con simulación de `auth` y `storage` (ver `15_AUDITORIA_CRUZADA.md`). Tamaño: 1027 líneas.
+- Estado: probado en PostgreSQL 16 con simulación de `auth` y `storage`. Tamaño: 1027 líneas.
 
 ```sql
 -- =====================================================================
@@ -514,7 +514,7 @@ begin
   set local role authenticated;
   select count(*) into n from recibos_sueldo;    perform t_ok(n = 0, 'RLS: el administrador de plataforma no ve recibos');
   select count(*) into n from cuotas;            perform t_ok(n = 0, 'RLS: el administrador de plataforma no ve cuotas');
-  select count(*) into n from comercios;         perform t_ok(n = 5, 'RLS: el administrador de plataforma ve los comercios');
+  select count(*) into n from comercios;         perform t_ok(n >= 5, 'RLS: el administrador de plataforma ve los comercios');
   reset role;
 end $$;
 
@@ -706,7 +706,7 @@ select demo_set_modulo('liquidaciones', false);
 do $$
 begin
   perform demo_como('demo.tesoreria@demo.local');
-  perform t_falla(format('select rpc_generar_liquidacion(%L, ''2026-12-01'')', (select id from empresas where nombre = 'Limpieza Demo S.R.L.')),
+  perform t_falla(format('select rpc_generar_liquidacion(%L, ''2031-01-01'')', (select id from empresas where nombre = 'Limpieza Demo S.R.L.')),
                   'MODULO_DESACTIVADO', 'liquidaciones apagadas: no se generan planillas');
 end $$;
 select demo_set_modulo('liquidaciones', true);

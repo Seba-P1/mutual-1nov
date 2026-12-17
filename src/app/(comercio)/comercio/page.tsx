@@ -53,7 +53,7 @@ export default async function ComercioPage() {
           {/* Main Action: Escanear */}
           <Link
             href="/comercio/escanear"
-            className="group relative overflow-hidden rounded-2xl border border-brand-200/90 bg-gradient-to-br from-brand-50/80 via-white to-brand-50/40 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-brand-400 hover:shadow-md dark:border-brand-800/40 dark:from-brand-950/30 dark:via-neutral-900 dark:to-neutral-900"
+            className="group relative overflow-hidden rounded-2xl border border-brand-200/90 bg-gradient-to-br from-brand-50/80 via-white to-brand-50/40 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-brand-400 hover:shadow-md dark:border-brand-800/40 dark:from-brand-950/30 dark:via-neutral-900 dark:to-neutral-900"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
               <svg
@@ -82,7 +82,7 @@ export default async function ComercioPage() {
           {/* Directorio de Comercios */}
           <Link
             href="/directorio"
-            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
+            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-300">
               <svg
@@ -107,10 +107,63 @@ export default async function ComercioPage() {
             </p>
           </Link>
 
+          {/* Cotizar */}
+          <Link
+            href="/comercio/cotizar"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h2 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Cotizar Financiación
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Cargá productos con el afiliado presente y enviá solicitudes a la mutual.
+            </p>
+          </Link>
+
+          {/* Para Retirar */}
+          <Link
+            href="/comercio/retiros"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h2 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Para Retirar y Entregas
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Validá el DNI al retirar, adjuntá factura obligatoria o cerrá órdenes por monto.
+            </p>
+          </Link>
+
+          {/* Historial */}
+          <Link
+            href="/comercio/historial"
+            className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+          >
+            <h2 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+              Historial
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Consultá escaneos de credenciales y operaciones realizadas en tus sucursales.
+            </p>
+          </Link>
+
+          {usuario.capacidades.includes('comercio.gestionar_vendedores') && (
+            <Link
+              href="/comercio/equipo"
+              className="group rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs transition-colors hover:border-brand-500 dark:border-white/12 dark:bg-brand-900"
+            >
+              <h2 className="text-base font-bold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-300">
+                Equipo y Sucursales
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                Administrá vendedores y permisos por sucursal de tu comercio.
+              </p>
+            </Link>
+          )}
+
           {/* Soporte de la Mutual */}
           <Link
             href="/contacto"
-            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
+            className="group rounded-2xl border border-neutral-200/80 bg-white/80 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.03]"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-300">
               <svg

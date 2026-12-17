@@ -13,13 +13,16 @@ export function BuscadorDirectorio({ valorInicial }: Props) {
   const [isPending, startTransition] = useTransition();
   const [valor, setValor] = useState(valorInicial ?? '');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ultimoEnviadoRef = useRef((valorInicial ?? '').trim());
 
   const navegar = useCallback(
     (texto: string) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const limpio = texto.trim();
+      ultimoEnviadoRef.current = limpio;
 
-      if (texto.trim()) {
-        params.set('busqueda', texto.trim());
+      const params = new URLSearchParams(searchParams.toString());
+      if (limpio) {
+        params.set('busqueda', limpio);
       } else {
         params.delete('busqueda');
       }
@@ -32,8 +35,9 @@ export function BuscadorDirectorio({ valorInicial }: Props) {
     [searchParams, router],
   );
 
-  /* Auto-search with debounce (400ms after last keystroke) */
+  /* Auto-search only when the typed text actually differs from the last committed query */
   useEffect(() => {
+    if (valor.trim() === ultimoEnviadoRef.current) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       navegar(valor);

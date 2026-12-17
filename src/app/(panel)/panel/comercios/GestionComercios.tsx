@@ -14,6 +14,7 @@ import type {
   SucursalItem,
 } from '@/lib/queries/comercios';
 import {
+  activarAccesoComercioPanelAction,
   actualizarPerfilComercioAction,
   cambiarPublicacionComercioAction,
   cambiarEstadoComercioAction,
@@ -64,6 +65,19 @@ export function GestionComercios({
   // Modal para agregar o editar sucursal
   const [modalSucursalAbierto, setModalSucursalAbierto] = useState(false);
   const [sucursalParaEditar, setSucursalParaEditar] = useState<SucursalItem | null>(null);
+
+  // Activación directa de administrador de comercio
+  const [contactoDni, setContactoDni] = useState('');
+  const [contactoNombre, setContactoNombre] = useState('');
+  const [contactoApellido, setContactoApellido] = useState('');
+  const [contactoTelefono, setContactoTelefono] = useState(
+    comercioSeleccionado?.whatsapp ?? comercioSeleccionado?.telefono ?? '',
+  );
+  const [infoAccesoComercio, setInfoAccesoComercio] = useState<{
+    dni: string;
+    claveTemporal: string;
+    whatsappUrl: string;
+  } | null>(null);
 
   // Filtros de búsqueda
   const [busqueda, setBusqueda] = useState(filtros.busqueda ?? '');
@@ -217,52 +231,58 @@ export function GestionComercios({
           </p>
         </div>
 
-        {/* Pestañas de Vista */}
-        <div className="flex rounded-xl border border-neutral-200/80 bg-neutral-100/80 p-1 dark:border-white/10 dark:bg-neutral-800/80">
-          <button
-            type="button"
-            onClick={() => {
-              setTabActiva('lista');
-              if (comercioActivo) cerrarEditor();
-            }}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-              tabActiva === 'lista'
-                ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-            }`}
+        {/* Pestañas y accesos rápidos */}
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/panel/comercios/facturacion"
+            className="rounded-xl border border-brand-300 bg-brand-50 px-3.5 py-2 text-xs font-bold text-brand-800 hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/60 dark:text-brand-200"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 10h16M4 14h16M4 18h16"
-              />
-            </svg>
-            <span>Lista de Comercios ({total})</span>
-          </button>
-
-          {comercioSeleccionado && (
+            Control de Facturación ↗
+          </Link>
+          <div className="flex rounded-xl border border-neutral-200/80 bg-neutral-100/80 p-1 dark:border-white/10 dark:bg-neutral-800/80">
             <button
               type="button"
-              onClick={() => setTabActiva('editor')}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                tabActiva === 'editor'
-                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-              }`}
+              onClick={() => {
+                setTabActiva('lista');
+                if (comercioActivo) cerrarEditor();
+              }}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'lista'
+                ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                }`}
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  d="M4 6h16M4 10h16M4 14h16M4 18h16"
                 />
               </svg>
-              <span>Editar: {comercioSeleccionado.nombre_fantasia}</span>
+              <span>Lista de Comercios ({total})</span>
             </button>
-          )}
+
+            {comercioSeleccionado && (
+              <button
+                type="button"
+                onClick={() => setTabActiva('editor')}
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'editor'
+                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                  }`}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+                <span>Editar: {comercioSeleccionado.nombre_fantasia}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -270,11 +290,10 @@ export function GestionComercios({
       {mensajeFeedback && (
         <div
           role="alert"
-          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${
-            mensajeFeedback.tipo === 'exito'
-              ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-              : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-          }`}
+          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${mensajeFeedback.tipo === 'exito'
+            ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+            : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+            }`}
         >
           <div className="flex items-center gap-2">
             {mensajeFeedback.tipo === 'exito' ? (
@@ -580,7 +599,7 @@ export function GestionComercios({
                           <td className="p-4">
                             {descPct ? (
                               <span className="inline-flex items-center rounded-lg bg-brand-50 px-2.5 py-1 text-[11px] font-bold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300 font-tabular">
-                                {descPct}% OFF
+                                {descPct}% de descuento
                               </span>
                             ) : (
                               <span className="text-[11px] text-neutral-400">—</span>
@@ -598,16 +617,14 @@ export function GestionComercios({
                                   ? 'Clic para ocultar del directorio'
                                   : 'Clic para publicar en el directorio'
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
-                                c.perfil_publico
-                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                  : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
-                              }`}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${c.perfil_publico
+                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
+                                }`}
                             >
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
-                                }`}
+                                className={`h-1.5 w-1.5 rounded-full ${c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
+                                  }`}
                               />
                               <span>{c.perfil_publico ? 'Publicado' : 'Oculto'}</span>
                             </button>
@@ -621,13 +638,12 @@ export function GestionComercios({
                                 handleCambiarEstado(c.id, e.target.value as EstadoComercio)
                               }
                               disabled={isPending}
-                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${
-                                c.estado === 'activo'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
-                                  : c.estado === 'suspendido'
-                                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
-                                    : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
-                              }`}
+                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${c.estado === 'activo'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                                : c.estado === 'suspendido'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
+                                }`}
                             >
                               <option value="activo">Activo</option>
                               <option value="suspendido">Suspendido</option>
@@ -757,6 +773,12 @@ export function GestionComercios({
               </div>
 
               <div className="flex items-center gap-2">
+                <Link
+                  href={`/panel/comercios/${comercioSeleccionado.id}/galeria`}
+                  className="rounded-xl border border-brand-300 px-3.5 py-2 text-xs font-bold text-brand-800 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-200"
+                >
+                  Galería de Imágenes
+                </Link>
                 <button
                   type="button"
                   onClick={cerrarEditor}
@@ -851,19 +873,26 @@ export function GestionComercios({
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-6">
-                  <input
-                    type="checkbox"
-                    id="es_online"
-                    name="es_online"
-                    defaultChecked={comercioSeleccionado.es_online}
-                    className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  <label
-                    htmlFor="es_online"
-                    className="text-xs font-medium text-neutral-700 dark:text-neutral-300"
-                  >
-                    Es tienda o catálogo 100% online
+                <div className="flex flex-wrap items-center gap-6 pt-6">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                    <input
+                      type="checkbox"
+                      id="es_online"
+                      name="es_online"
+                      defaultChecked={comercioSeleccionado.es_online}
+                      className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    <span>Es tienda o catálogo 100% online</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                    <input
+                      type="checkbox"
+                      id="acepta_ordenes_consumo"
+                      name="acepta_ordenes_consumo"
+                      defaultChecked={comercioSeleccionado.acepta_ordenes_consumo}
+                      className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
+                    />
+                    <span>Acepta órdenes de compra por monto</span>
                   </label>
                 </div>
               </div>
@@ -1252,6 +1281,123 @@ export function GestionComercios({
               </button>
             </div>
           </form>
+
+          {/* Bloque 7: Activación directa del administrador del comercio */}
+          <div className="rounded-2xl border border-neutral-200/80 bg-white/70 p-6 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70 space-y-4">
+            <div>
+              <h3 className="text-sm font-extrabold text-neutral-900 dark:text-white">
+                7. Acceso al Portal del Comercio
+              </h3>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                Habilitá el ingreso del titular o responsable del comercio sin solicitud previa.
+                Deberá cambiar su clave temporal en el primer ingreso.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-4">
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
+                  DNI Responsable *
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={contactoDni}
+                  onChange={(e) => setContactoDni(e.target.value)}
+                  placeholder="Ej: 30123456"
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white font-tabular"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
+                  Nombre *
+                </label>
+                <input
+                  type="text"
+                  value={contactoNombre}
+                  onChange={(e) => setContactoNombre(e.target.value)}
+                  placeholder="Nombre"
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
+                  Apellido *
+                </label>
+                <input
+                  type="text"
+                  value={contactoApellido}
+                  onChange={(e) => setContactoApellido(e.target.value)}
+                  placeholder="Apellido"
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
+                  WhatsApp *
+                </label>
+                <input
+                  type="text"
+                  value={contactoTelefono}
+                  onChange={(e) => setContactoTelefono(e.target.value)}
+                  placeholder="2914123456"
+                  className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white font-tabular"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => {
+                  setInfoAccesoComercio(null);
+                  startTransition(async () => {
+                    const res = await activarAccesoComercioPanelAction({
+                      comercioId: comercioSeleccionado.id,
+                      contactoDni,
+                      contactoNombre,
+                      contactoApellido,
+                      contactoTelefono,
+                    });
+                    if (res.ok && res.claveTemporal && res.whatsappUrl) {
+                      setInfoAccesoComercio({
+                        dni: contactoDni.replace(/\D/g, ''),
+                        claveTemporal: res.claveTemporal,
+                        whatsappUrl: res.whatsappUrl,
+                      });
+                      setMensajeFeedback({ tipo: 'exito', texto: res.mensaje });
+                    } else {
+                      setMensajeFeedback({ tipo: 'error', texto: res.mensaje });
+                    }
+                  });
+                }}
+                className="rounded-xl bg-brand-700 px-5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-brand-800 disabled:opacity-50"
+              >
+                {isPending ? 'Activando...' : 'Activar acceso de comercio'}
+              </button>
+            </div>
+
+            {infoAccesoComercio && (
+              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                <div className="space-y-1">
+                  <p className="font-bold">Acceso habilitado</p>
+                  <p className="font-tabular">
+                    Usuario (DNI): <strong>{infoAccesoComercio.dni}</strong> · Clave temporal:{' '}
+                    <strong>{infoAccesoComercio.claveTemporal}</strong>
+                  </p>
+                </div>
+                <a
+                  href={infoAccesoComercio.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-9 items-center justify-center rounded-xl bg-emerald-600 px-4 font-bold text-white shadow-sm hover:bg-emerald-700"
+                >
+                  Enviar por WhatsApp
+                </a>
+              </div>
+            )}
+          </div>
 
           {/* Modal de Sucursal */}
           {modalSucursalAbierto && (

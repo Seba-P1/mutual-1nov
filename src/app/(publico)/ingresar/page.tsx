@@ -2,6 +2,12 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import {
+  CONFIG_RATE_LIMIT_LOGIN,
+  obtenerIpCliente,
+  UMBRAL_CAPTCHA_LOGIN,
+} from '@/lib/seguridad/rate-limit';
+import { consultarRateLimitPersistente } from '@/lib/seguridad/rate-limit-persistente';
 import { LoginForm } from './LoginForm';
 
 export const metadata: Metadata = {
@@ -9,7 +15,22 @@ export const metadata: Metadata = {
   description: 'Ingresá a tu cuenta de la Mutual Unidad 1° de Noviembre.',
 };
 
-export default function IngresarPage() {
+export default async function IngresarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ motivo?: string }>;
+}) {
+  const { motivo } = await searchParams;
+  const ip = await obtenerIpCliente();
+  const [rlDni, rlEmail] = await Promise.all([
+    consultarRateLimitPersistente(`login_dni:${ip}`, CONFIG_RATE_LIMIT_LOGIN),
+    consultarRateLimitPersistente(`login_email:${ip}`, CONFIG_RATE_LIMIT_LOGIN),
+  ]);
+
+  const captchaInicialDni = rlDni.intentosActuales >= UMBRAL_CAPTCHA_LOGIN || !rlDni.permitido;
+  const captchaInicialEmail =
+    rlEmail.intentosActuales >= UMBRAL_CAPTCHA_LOGIN || !rlEmail.permitido;
+
   return (
     <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center py-12 px-4 sm:px-6">
       <div className="w-full max-w-md space-y-8">
@@ -39,10 +60,26 @@ export default function IngresarPage() {
           </p>
         </div>
 
-        <LoginForm />
+        {motivo === 'mfa_reiniciado' && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+            Autenticador reiniciado con código de recuperación. Ingresá nuevamente para vincular un
+            nuevo dispositivo.
+          </div>
+        )}
+
+        {motivo === 'inactividad' && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+            Tu sesión en el panel venció por inactividad. Ingresá nuevamente para continuar.
+          </div>
+        )}
+
+        <LoginForm
+          captchaInicialDni={captchaInicialDni}
+          captchaInicialEmail={captchaInicialEmail}
+        />
 
         {/* Member and merchant application links */}
-        <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 text-center text-xs text-neutral-600 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
+        <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 text-center text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
           <p className="font-medium">
             ¿Todavía no sos afiliado?{' '}
             <Link

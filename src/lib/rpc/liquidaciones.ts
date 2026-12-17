@@ -1,7 +1,11 @@
 import 'server-only';
 
+import { z } from 'zod';
+
 import type { Resultado } from '@/types/dominio';
 import { callRpc, callRpcVoid, jsonSchema } from './base';
+
+const uuidSchema = z.string().uuid();
 
 // ---------------------------------------------------------------------------
 // Payroll receipts
@@ -10,6 +14,7 @@ import { callRpc, callRpcVoid, jsonSchema } from './base';
 export async function rpcVerificarRecibo(params: {
   p_recibo: string;
   p_sueldo_neto_centavos: number;
+  p_otros_descuentos_centavos?: number;
 }): Promise<Resultado<null>> {
   return callRpcVoid('rpc_verificar_recibo', params);
 }
@@ -29,7 +34,7 @@ export async function rpcGenerarLiquidacion(params: {
   p_empresa: string;
   p_mes: string;
 }): Promise<Resultado<string>> {
-  return callRpc('rpc_generar_liquidacion', params, jsonSchema as never);
+  return callRpc('rpc_generar_liquidacion', params, uuidSchema);
 }
 
 export async function rpcEnviarLiquidacion(params: {
@@ -40,8 +45,9 @@ export async function rpcEnviarLiquidacion(params: {
 
 export async function rpcRegistrarDeposito(params: {
   p_liquidacion: string;
-  p_importe_centavos: number;
-  p_comprobante_path: string;
+  p_fecha: string;
+  p_monto_centavos: number;
+  p_comprobante_path?: string | null;
 }): Promise<Resultado<null>> {
   return callRpcVoid('rpc_registrar_deposito', params);
 }

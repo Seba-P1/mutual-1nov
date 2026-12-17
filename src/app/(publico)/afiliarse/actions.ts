@@ -2,7 +2,9 @@
 
 import { z } from 'zod';
 import { crearSolicitudAfiliacion } from '@/lib/rpc/solicitudes';
-import { obtenerIpCliente, verificarRateLimit } from '@/lib/seguridad/rate-limit';
+import { obtenerIpCliente } from '@/lib/seguridad/rate-limit';
+import { verificarYRegistrarRateLimitPersistente } from '@/lib/seguridad/rate-limit-persistente';
+import { verificarTurnstile } from '@/lib/seguridad/turnstile';
 
 const CONFIG_RATE_LIMIT_FORM = {
   maxIntentos: 5,
@@ -46,12 +48,26 @@ export async function registrarSolicitudAfiliacion(
   formData: FormData,
 ): Promise<EstadoFormAfiliacion> {
   const ip = await obtenerIpCliente();
-  const rl = verificarRateLimit(`solicitud_afiliado:${ip}`, CONFIG_RATE_LIMIT_FORM);
+  const rl = await verificarYRegistrarRateLimitPersistente(
+    `solicitud_afiliado:${ip}`,
+    CONFIG_RATE_LIMIT_FORM,
+  );
   if (!rl.permitido) {
-    const minutos = Math.ceil(rl.reintentarEnSegundos / 60);
+    const minutos = Math.max(1, Math.ceil(rl.reintentarEnSegundos / 60));
     return {
       ok: false,
       mensaje: `Demasiadas solicitudes enviadas desde esta conexión. Por favor, aguardá ${minutos} minuto${minutos !== 1 ? 's' : ''}.`,
+    };
+  }
+
+  const captcha = await verificarTurnstile({
+    token: formData.get('cf-turnstile-response')?.toString(),
+    ip,
+  });
+  if (!captcha.valido) {
+    return {
+      ok: false,
+      mensaje: captcha.mensaje ?? 'Completá la verificación anti-robots antes de continuar.',
     };
   }
   const datosCrudos = {

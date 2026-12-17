@@ -30,7 +30,7 @@ export default function PrivacidadPage() {
         </div>
 
         {/* Content Card */}
-        <article className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/80 p-8 shadow-sm backdrop-blur-xl sm:p-12 dark:border-white/10 dark:bg-white/[0.03]">
+        <article className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white/80 p-8 shadow-sm sm:p-12 dark:border-white/10 dark:bg-white/[0.03]">
           <div className="border-b border-neutral-100 pb-6 dark:border-white/5">
             <span className="inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
               Versión vigente: v1 — Octubre 2026

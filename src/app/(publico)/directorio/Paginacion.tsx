@@ -47,7 +47,7 @@ export function Paginacion({ paginaActual, totalPaginas }: Props) {
       {paginaActual > 1 ? (
         <Link
           href={crearUrlPagina(paginaActual - 1)}
-          className="flex h-11 items-center gap-1 rounded-xl border border-neutral-200 bg-white/70 px-3.5 text-sm font-medium text-neutral-700 backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
+          className="flex h-11 items-center gap-1 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100 dark:border-white/15 dark:bg-brand-900 dark:text-neutral-200 dark:hover:bg-brand-800"
           aria-label="Página anterior"
         >
           <svg
@@ -107,7 +107,7 @@ export function Paginacion({ paginaActual, totalPaginas }: Props) {
             <Link
               key={pagina}
               href={crearUrlPagina(pagina)}
-              className="flex h-11 min-w-[2.75rem] items-center justify-center rounded-xl border border-neutral-200 bg-white/70 px-3 text-sm font-medium text-neutral-700 backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10 font-tabular"
+              className="flex h-11 min-w-[2.75rem] items-center justify-center rounded-xl border border-neutral-200 bg-white px-3 text-sm font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100 dark:border-white/15 dark:bg-brand-900 dark:text-neutral-200 dark:hover:bg-brand-800 font-tabular"
             >
               {pagina}
             </Link>
@@ -119,7 +119,7 @@ export function Paginacion({ paginaActual, totalPaginas }: Props) {
       {paginaActual < totalPaginas ? (
         <Link
           href={crearUrlPagina(paginaActual + 1)}
-          className="flex h-11 items-center gap-1 rounded-xl border border-neutral-200 bg-white/70 px-3.5 text-sm font-medium text-neutral-700 backdrop-blur-md transition-all hover:bg-neutral-100 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:text-neutral-300 dark:hover:bg-white/10"
+          className="flex h-11 items-center gap-1 rounded-xl border border-neutral-200 bg-white px-3.5 text-sm font-medium text-neutral-700 transition-colors duration-150 hover:bg-neutral-100 dark:border-white/15 dark:bg-brand-900 dark:text-neutral-200 dark:hover:bg-brand-800"
           aria-label="Página siguiente"
         >
           <span className="hidden sm:inline">Siguiente</span>

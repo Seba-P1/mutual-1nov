@@ -15,13 +15,18 @@ export function ComercioNav({ usuario }: ComercioNavProps) {
   const pathname = usePathname();
 
   const esEscanear = pathname.startsWith('/comercio/escanear');
+  const esCotizar = pathname.startsWith('/comercio/cotizar');
+  const esRetiros = pathname.startsWith('/comercio/retiros');
+  const esHistorial = pathname.startsWith('/comercio/historial');
+  const esEquipo = pathname.startsWith('/comercio/equipo');
   const esDirectorio = pathname.startsWith('/directorio');
   const esInicio = pathname === '/comercio';
+  const puedeEquipo = usuario.capacidades.includes('comercio.gestionar_vendedores');
 
   return (
     <>
       {/* Header Desktop & Tablet */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
+      <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/70 dark:border-white/10 dark:bg-neutral-900/70">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           {/* Logo / Marca */}
           <Link
@@ -92,8 +97,54 @@ export function ComercioNav({ usuario }: ComercioNavProps) {
                   d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
                 />
               </svg>
-              <span>Panel Vendedor</span>
+              <span>Panel</span>
             </Link>
+
+            <Link
+              href="/comercio/cotizar"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esCotizar
+                  ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Cotizar</span>
+            </Link>
+
+            <Link
+              href="/comercio/retiros"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esRetiros
+                  ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Retiros</span>
+            </Link>
+
+            <Link
+              href="/comercio/historial"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esHistorial
+                  ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Historial</span>
+            </Link>
+
+            {puedeEquipo && (
+              <Link
+                href="/comercio/equipo"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                  esEquipo
+                    ? 'bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white'
+                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+                }`}
+              >
+                <span>Equipo</span>
+              </Link>
+            )}
 
             <Link
               href="/directorio"
@@ -144,7 +195,7 @@ export function ComercioNav({ usuario }: ComercioNavProps) {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navegación móvil del comercio"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/80 bg-white/90 backdrop-blur-xl md:hidden dark:border-white/10 dark:bg-neutral-900/90 pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/80 bg-white/90 md:hidden dark:border-white/10 dark:bg-neutral-900/90 pb-[env(safe-area-inset-bottom)]"
       >
         <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center px-4">
           {/* 1. Inicio */}

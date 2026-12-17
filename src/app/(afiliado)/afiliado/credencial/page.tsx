@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 
 import { requireUsuario } from '@/lib/auth/guardas';
 import { consultarAfiliadoPorPerfilId } from '@/lib/queries/afiliados';
+import { miHabilitacion } from '@/lib/rpc/credencial';
+import { firmarFotoAfiliado } from '@/lib/storage/firmas';
 import { CredencialDigital } from './CredencialDigital';
 
 export const metadata: Metadata = {
@@ -13,11 +15,18 @@ export const metadata: Metadata = {
 
 export default async function CredencialPage() {
   const usuario = await requireUsuario();
-  const afiliado = await consultarAfiliadoPorPerfilId(usuario.id);
+  const [afiliado, habilitacionRes] = await Promise.all([
+    consultarAfiliadoPorPerfilId(usuario.id),
+    miHabilitacion(),
+  ]);
 
   if (!afiliado) {
     notFound();
   }
+
+  const fotoFirmada = afiliado.foto_path ? await firmarFotoAfiliado(afiliado.foto_path) : null;
+  const estadoHabilitacion = habilitacionRes.ok ? habilitacionRes.dato.estado : afiliado.estado;
+  const habilitadoDesde = habilitacionRes.ok ? habilitacionRes.dato.habilitado_desde : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-neutral-50 via-white to-neutral-50/50 py-8 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
@@ -49,8 +58,9 @@ export default async function CredencialPage() {
           apellido={afiliado.apellido}
           nroAfiliado={afiliado.nro_afiliado}
           dni={afiliado.dni}
-          fotoPath={afiliado.foto_path}
-          estado={afiliado.estado}
+          fotoPath={fotoFirmada}
+          estado={estadoHabilitacion}
+          habilitadoDesde={habilitadoDesde}
         />
       </div>
     </div>

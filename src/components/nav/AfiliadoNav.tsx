@@ -15,13 +15,16 @@ export function AfiliadoNav({ usuario }: AfiliadoNavProps) {
   const pathname = usePathname();
 
   const esCredencial = pathname.startsWith('/afiliado/credencial');
+  const esActividad = pathname.startsWith('/afiliado/actividad');
+  const esAvisos = pathname.startsWith('/afiliado/avisos');
+  const esPerfil = pathname.startsWith('/afiliado/perfil');
   const esDirectorio = pathname.startsWith('/directorio');
   const esInicio = pathname === '/afiliado';
 
   return (
     <>
       {/* Barra Superior / Header Desktop & Tablet */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70">
+      <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/70 dark:border-white/10 dark:bg-neutral-900/70">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           {/* Logo / Marca */}
           <Link
@@ -96,6 +99,39 @@ export function AfiliadoNav({ usuario }: AfiliadoNavProps) {
             </Link>
 
             <Link
+              href="/afiliado/actividad"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esActividad
+                  ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Actividad</span>
+            </Link>
+
+            <Link
+              href="/afiliado/avisos"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esAvisos
+                  ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Avisos</span>
+            </Link>
+
+            <Link
+              href="/afiliado/perfil"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
+                esPerfil
+                  ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300'
+                  : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
+              }`}
+            >
+              <span>Perfil</span>
+            </Link>
+
+            <Link
               href="/afiliado"
               className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
                 esInicio
@@ -148,7 +184,7 @@ export function AfiliadoNav({ usuario }: AfiliadoNavProps) {
       {/* Barra de Navegación Inferior (Mobile Bottom Nav) */}
       <nav
         aria-label="Navegación móvil del afiliado"
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/80 bg-white/90 backdrop-blur-xl md:hidden dark:border-white/10 dark:bg-neutral-900/90 pb-[env(safe-area-inset-bottom)]"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-200/80 bg-white/90 md:hidden dark:border-white/10 dark:bg-neutral-900/90 pb-[env(safe-area-inset-bottom)]"
       >
         <div className="mx-auto grid h-16 max-w-md grid-cols-3 items-center px-4">
           {/* 1. Credencial QR (Botón Destacado) */}

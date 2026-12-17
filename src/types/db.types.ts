@@ -108,7 +108,10 @@ export interface Database {
         Row: {
           id: string;
           nombre: string;
+          razon_social: string | null;
           cuit: string | null;
+          domicilio: string | null;
+          localidad: string | null;
           cierre_dia: number;
           deposito_dia: number | null;
           contacto_nombre: string | null;
@@ -123,7 +126,10 @@ export interface Database {
         Insert: {
           id?: string;
           nombre: string;
+          razon_social?: string | null;
           cuit?: string | null;
+          domicilio?: string | null;
+          localidad?: string | null;
           cierre_dia: number;
           deposito_dia?: number | null;
           contacto_nombre?: string | null;
@@ -135,7 +141,10 @@ export interface Database {
         };
         Update: {
           nombre?: string;
+          razon_social?: string | null;
           cuit?: string | null;
+          domicilio?: string | null;
+          localidad?: string | null;
           cierre_dia?: number;
           deposito_dia?: number | null;
           contacto_nombre?: string | null;
@@ -152,15 +161,20 @@ export interface Database {
           perfil_id: string | null;
           nro_afiliado: string | null;
           dni: string;
+          cuil: string | null;
           nombre: string;
           apellido: string;
+          domicilio: string | null;
+          localidad: string | null;
           telefono_whatsapp: string | null;
           email: string | null;
           fecha_nacimiento: string | null;
           empresa_id: string | null;
           estado: EstadoAfiliado;
           fecha_alta: string;
+          fecha_baja: string | null;
           foto_path: string | null;
+          ficha_afiliacion_path: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -169,28 +183,39 @@ export interface Database {
           perfil_id?: string | null;
           nro_afiliado?: string | null;
           dni: string;
+          cuil?: string | null;
           nombre: string;
           apellido: string;
+          domicilio?: string | null;
+          localidad?: string | null;
           telefono_whatsapp?: string | null;
           email?: string | null;
           fecha_nacimiento?: string | null;
           empresa_id?: string | null;
           estado?: EstadoAfiliado;
           fecha_alta?: string;
+          fecha_baja?: string | null;
           foto_path?: string | null;
+          ficha_afiliacion_path?: string | null;
         };
         Update: {
           perfil_id?: string | null;
           nro_afiliado?: string | null;
           dni?: string;
+          cuil?: string | null;
           nombre?: string;
           apellido?: string;
+          domicilio?: string | null;
+          localidad?: string | null;
           telefono_whatsapp?: string | null;
           email?: string | null;
           fecha_nacimiento?: string | null;
           empresa_id?: string | null;
           estado?: EstadoAfiliado;
+          fecha_alta?: string;
+          fecha_baja?: string | null;
           foto_path?: string | null;
+          ficha_afiliacion_path?: string | null;
         };
       };
       grupo_familiar: {
@@ -311,6 +336,7 @@ export interface Database {
           financiacion_texto: string | null;
           mostrar_financiacion: boolean;
           imagen_principal_path: string | null;
+          acepta_ordenes_consumo: boolean;
           origen_datos: 'manual' | 'sitio_anterior' | 'solicitud';
           url_origen: string | null;
           created_at: string;
@@ -341,6 +367,7 @@ export interface Database {
           financiacion_texto?: string | null;
           mostrar_financiacion?: boolean;
           imagen_principal_path?: string | null;
+          acepta_ordenes_consumo?: boolean;
           origen_datos?: 'manual' | 'sitio_anterior' | 'solicitud';
           url_origen?: string | null;
         };
@@ -368,6 +395,7 @@ export interface Database {
           financiacion_texto?: string | null;
           mostrar_financiacion?: boolean;
           imagen_principal_path?: string | null;
+          acepta_ordenes_consumo?: boolean;
           origen_datos?: 'manual' | 'sitio_anterior' | 'solicitud';
           url_origen?: string | null;
         };
@@ -428,6 +456,7 @@ export interface Database {
           rol: string;
           comercio_id: string | null;
           sucursal_id: string | null;
+          empresa_id: string | null;
           activo: boolean;
           created_at: string;
         };
@@ -437,6 +466,7 @@ export interface Database {
           rol: string;
           comercio_id?: string | null;
           sucursal_id?: string | null;
+          empresa_id?: string | null;
           activo?: boolean;
         };
         Update: { activo?: boolean };
@@ -582,6 +612,12 @@ export interface Database {
           factura_importe_centavos: number | null;
           retirado_por: string | null;
           creado_por: string | null;
+          tipo: 'financiada' | 'orden_consumo' | 'cuota_social';
+          origen: 'comercio' | 'mutual' | 'migracion' | 'sistema';
+          monto_utilizado_centavos: number | null;
+          ticket_numero: string | null;
+          ticket_path: string | null;
+          referencia_externa: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -751,6 +787,10 @@ export interface Database {
           cuerpo: string | null;
           leida: boolean;
           enlace: string | null;
+          whatsapp_estado: 'no_aplica' | 'pendiente' | 'enviada' | 'error';
+          whatsapp_enviado_en: string | null;
+          whatsapp_error: string | null;
+          whatsapp_intentos: number;
           created_at: string;
         };
         Insert: {
@@ -961,6 +1001,84 @@ export interface Database {
         };
         Update: { alt?: string | null; descripcion?: string | null; orden?: number };
       };
+      mutual_datos: {
+        Row: {
+          id: number;
+          razon_social: string | null;
+          cuit: string | null;
+          domicilio: string | null;
+          localidad: string | null;
+          matricula_inaes: string | null;
+          telefono: string | null;
+          email: string | null;
+          representante_nombre: string | null;
+          representante_cargo: string | null;
+          representante_dni: string | null;
+          banco: string | null;
+          cuenta_corriente: string | null;
+          cbu: string | null;
+          sitio_web: string | null;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: {
+          razon_social?: string | null;
+          cuit?: string | null;
+          domicilio?: string | null;
+          localidad?: string | null;
+          matricula_inaes?: string | null;
+          telefono?: string | null;
+          email?: string | null;
+          representante_nombre?: string | null;
+          representante_cargo?: string | null;
+          representante_dni?: string | null;
+          banco?: string | null;
+          cuenta_corriente?: string | null;
+          cbu?: string | null;
+          sitio_web?: string | null;
+        };
+      };
+      empresa_alias: {
+        Row: {
+          id: string;
+          alias: string;
+          alias_normalizado: string;
+          empresa_id: string;
+          created_at: string;
+        };
+        Insert: { id?: string; alias: string; alias_normalizado: string; empresa_id: string };
+        Update: { alias?: string };
+      };
+      operacion_documentos: {
+        Row: {
+          id: string;
+          operacion_id: string;
+          codigo: 'autorizacion_compra' | 'mutuo_asociado' | 'debito_empresa';
+          plantilla_id: string;
+          plantilla_hash: string | null;
+          contenido: string;
+          estado: 'generado' | 'anulado';
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+      };
+      cuota_social_reparto: {
+        Row: {
+          cuota_id: string;
+          inaes_centavos: number;
+          mutual_centavos: number;
+          base_centavos: number;
+        };
+        Insert: never;
+        Update: never;
+      };
+      rate_limit_eventos: {
+        Row: { id: number; clave: string; created_at: string };
+        Insert: { clave: string };
+        Update: never;
+      };
     };
     Functions: {
       rpc_modulos_activos: {
@@ -1047,9 +1165,10 @@ export interface Database {
       rpc_confirmar_entrega: {
         Args: {
           p_operacion: string;
-          p_factura_numero: string;
-          p_factura_importe_centavos: number;
-          p_factura_path: string;
+          p_factura_numero?: string | null;
+          p_factura_fecha?: string | null;
+          p_factura_importe?: number | null;
+          p_archivo_path?: string | null;
         };
         Returns: Json;
       };
@@ -1120,7 +1239,7 @@ export interface Database {
           p_comercio?: string;
           p_sucursal?: string;
         };
-        Returns: Json;
+        Returns: string;
       };
       rpc_quitar_rol: {
         Args: { p_id: string };
@@ -1131,7 +1250,12 @@ export interface Database {
         Returns: void;
       };
       rpc_set_modulo_comercio: {
-        Args: { p_comercio: string; p_modulo: string; p_activo: boolean };
+        Args: {
+          p_comercio: string;
+          p_modulo: string;
+          p_habilitado: boolean;
+          p_motivo?: string;
+        };
         Returns: void;
       };
       rpc_registrar_compra_contado: {
@@ -1150,18 +1274,19 @@ export interface Database {
       rpc_crear_operacion_mutual: {
         Args: {
           p_afiliado: string;
+          p_sucursal: string;
           p_items: Json;
-          p_plan: string;
-          p_cuotas: number;
+          p_presupuesto_path?: string | null;
         };
-        Returns: Json;
+        Returns: string;
       };
       rpc_solicitar_en_oficina: {
         Args: {
           p_operacion: string;
           p_plan: string;
           p_cuotas: number;
-          p_anticipo_centavos?: number;
+          p_anticipo?: number;
+          p_promo?: string | null;
         };
         Returns: Json;
       };
@@ -1185,6 +1310,98 @@ export interface Database {
       rpc_rechazar_solicitud: {
         Args: { p_tipo: string; p_id: string; p_motivo: string };
         Returns: void;
+      };
+      rpc_crear_orden_consumo: {
+        Args: { p_afiliado: string; p_sucursal: string; p_monto_centavos: number };
+        Returns: string;
+      };
+      rpc_registrar_uso_orden: {
+        Args: {
+          p_operacion: string;
+          p_monto_final_centavos: number;
+          p_ticket_numero?: string | null;
+          p_ticket_path?: string | null;
+          p_factura_numero?: string | null;
+          p_factura_fecha?: string | null;
+          p_factura_importe?: number | null;
+          p_archivo_path?: string | null;
+        };
+        Returns: Json;
+      };
+      rpc_importar_compromisos_previos: {
+        Args: { p_filas: Json; p_confirmar?: boolean };
+        Returns: Json;
+      };
+      rpc_simular_plan: {
+        Args: {
+          p_plan: string;
+          p_precio_centavos: number;
+          p_cuotas: number;
+          p_anticipo?: number;
+        };
+        Returns: Json;
+      };
+      rpc_mi_habilitacion: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      rpc_solicitar_en_comercio: {
+        Args: {
+          p_operacion: string;
+          p_plan: string;
+          p_cuotas: number;
+          p_anticipo?: number;
+          p_promo?: string | null;
+        };
+        Returns: Json;
+      };
+      rpc_responder_contraoferta_en_oficina: {
+        Args: { p_operacion: string; p_acepta: boolean };
+        Returns: Json;
+      };
+      rpc_asignar_rol_empresa: {
+        Args: { p_usuario: string; p_empresa: string };
+        Returns: string;
+      };
+      rpc_generar_cuotas_sociales: {
+        Args: { p_empresa: string; p_mes: string };
+        Returns: number;
+      };
+      rpc_distribucion_cuota_social: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
+      rpc_empresa_liquidaciones: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      rpc_empresa_liquidacion_detalle: {
+        Args: { p_liquidacion: string };
+        Returns: Json;
+      };
+      rpc_empresa_convenios: {
+        Args: { p_liquidacion: string };
+        Returns: Json;
+      };
+      rpc_resolver_empresas: {
+        Args: { p_nombres: Json };
+        Returns: Json;
+      };
+      rpc_agregar_alias_empresa: {
+        Args: { p_empresa: string; p_alias: string };
+        Returns: string;
+      };
+      rpc_generar_documentos: {
+        Args: { p_operacion: string };
+        Returns: Json;
+      };
+      rpc_facturacion_comercios: {
+        Args: { p_desde: string; p_hasta: string };
+        Returns: Json;
+      };
+      rpc_facturacion_detalle: {
+        Args: { p_comercio: string; p_desde: string; p_hasta: string };
+        Returns: Json;
       };
     };
     Enums: {

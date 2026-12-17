@@ -10,6 +10,12 @@ const archivos = [
   ['docs/11_SQL_07_MODULOS.md', 'supabase/migrations/007_modulos.sql'],
   ['docs/12_SQL_08_DEMO.md', 'supabase/demo/008_demo.sql'],
   ['docs/13_SQL_09_PRUEBAS.md', 'supabase/demo/009_pruebas.sql'],
+  ['docs/28_SQL_10_ETAPA_2.md', 'supabase/migrations/008_etapa2.sql'],
+  ['docs/33_SQL_13_ETAPA_3.md', 'supabase/migrations/009_etapa3.sql'],
+  ['docs/32_SQL_12_CONFIGURACION_INICIAL.md', 'supabase/seed/012_config_inicial.sql'],
+  ['docs/38_SQL_15_DATOS_DE_LA_MUTUAL.md', 'supabase/seed/015_datos_mutual.sql'],
+  ['docs/29_SQL_11_PRUEBAS_ETAPA_2.md', 'supabase/demo/011_pruebas_etapa2.sql'],
+  ['docs/34_SQL_14_PRUEBAS_ETAPA_3.md', 'supabase/demo/014_pruebas_etapa3.sql'],
 ];
 
 function extraerSql(documento, origen) {

@@ -150,3 +150,143 @@ Gravedad estimada: **A** alta, **M** media, **B** baja.
 | 3 | M | **Volver a correr el SQL de comercios pisa las correcciones manuales** (actualiza por slug) | Correrlo una vez; después, corregir desde el panel |
 | 4 | M | **No hay política de conservación de las solicitudes rechazadas** (guardan DNI y teléfono) | Definir un plazo con el asesor legal y programar el borrado |
 | 5 | B | **El slug de un comercio no cambia si se renombra** | Es lo esperado (la dirección web se mantiene estable) |
+
+---
+
+## 10. Revisión de la Etapa 2 (módulo SQL 10)
+
+**Método:** se agregaron al módulo 10 las órdenes de compra por monto, la importación de compromisos anteriores, la cola de WhatsApp, avisos al afiliado y el simulador de planes, con 48 verificaciones nuevas (total: 270). Además se volvieron a correr las 222 verificaciones anteriores con el módulo 10 aplicado, para detectar regresiones.
+
+### Hallazgos encontrados al diseñar y probar, ya corregidos
+
+| # | Gravedad | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | **Alta** | **Hueco de diseño: sin los compromisos anteriores el control del 20% se calcula como si nadie debiera nada de antes.** El día de la salida se aprobarían compras que superan el tope | Importación de compromisos vigentes como operaciones pagadas con sus cuotas; entran en el control de capacidad y en las planillas. Probado: una compra que pasaría sin esa importación se rechaza con ella |
+| 2 | **Alta** | **Una orden de compra por monto se podía cerrar con la entrega común**, salteando el control del monto gastado y el recálculo de las cuotas | La entrega común rechaza las órdenes (`MUTUAL_USAR_ORDEN`); solo `rpc_registrar_uso_orden` puede cerrarlas, y valida primero que no se exceda lo autorizado. Probado |
+| 3 | Media | **Error en la importación:** la lectura de filas con ordenamiento y definición de columnas no es válida en PostgreSQL | Lectura reescrita. Lo detectó una prueba, antes de llegar a nadie |
+| 4 | Media | **El comercio interno de migración sumaba una fila visible en los listados** y rompía una prueba anterior | Queda en estado «baja», no público; la interfaz lo oculta por su slug. Documentado en 04 |
+| 5 | Media | **El afiliado no recibía avisos** cuando se verificaba o rechazaba su recibo, ni cuando su solicitud vencía | Tres avisos nuevos; los de rechazo y vencimiento salen también por WhatsApp. Probado |
+| 6 | Media | **Las funciones creadas por el módulo 10 podían quedar ejecutables por todos**, como el defecto del módulo 07 | El módulo termina con el cierre de permisos. Verificado con una prueba que lista todas las funciones ejecutables |
+| 7 | Baja | Con el recálculo, el cálculo de la orden debía usar las condiciones **aceptadas**, no las vigentes del plan | Se calcula con la misma versión del plan y la fecha de la solicitud. **Verificado el resultado con el plan sin cambios; no hay prueba automática con un cambio de plan entre la solicitud y el uso** (queda en la lista de riesgos) |
+
+### Riesgos abiertos de la Etapa 2
+
+| # | Gravedad | Riesgo | Qué hacer |
+|---|---|---|---|
+| 1 | A | **Los datos de los compromisos anteriores salen del Excel**: si el Excel tiene errores, el control del 20% los hereda | Validación por fila, total por empresa y muestra manual (documento 26, sección 6) |
+| 2 | A | **La salida a producción depende de decisiones y trámites de la mutual** (fórmula de interés, firma digital, asesor legal, INAES) | Lista de decisiones y de lo legal en `23` y `27`; no activar dinero real sin eso |
+| 3 | A | **El envío de WhatsApp no existe todavía** (la base solo deja la cola) | Prompt E2-B; trámite de WhatsApp oficial desde ya |
+| 4 | M | **Las reglas de las órdenes por monto son provisorias** (tope o exacto, recálculo, ticket) | Valores por defecto configurables; confirmar con la mutual antes de la Ola 4 |
+| 5 | M | **Sin función de reintegros ni de traspaso de cuotas entre empresas** | Procedimientos manuales en `27`, sección 3; pedir el cambio si se vuelve frecuente |
+| 6 | M | **Recálculo de una orden con un anticipo mayor o igual al monto gastado, o con un monto gastado menor al mínimo del plan**: la base puede rechazarlo y no está cubierto por una prueba automática | Agregar la prueba en la Ola 0 y mostrar el motivo en la pantalla; la secretaría resuelve |
+| 6b | M | **No hay prueba automática de un cambio de plan entre la solicitud y el uso de una orden** | Agregarla en la Ola 0 antes de activar las órdenes |
+| 7 | M | **Las pantallas de la Etapa 2 no existen**; el estado de «listo» es solo de la base | Prompts `25` con evidencia obligatoria y las pruebas del documento 26 |
+| 8 | B | La aprobación «un clic» es solo de interfaz | Es lo deseado: la base no aprueba sola |
+
+---
+
+## 11. Revisión de la versión 2 de la Etapa 2 (reunión con Claudio)
+
+**Método:** se agregaron al módulo 10 el período de gracia, la factura obligatoria, la solicitud desde el comercio, el aviso al comercio y la aceptación de la contraoferta en la oficina, con 21 verificaciones nuevas. Total: **291** (222 anteriores más 69 de la Etapa 2). Las 222 anteriores se volvieron a correr con el módulo nuevo aplicado.
+
+### Hallazgos encontrados al probar, ya corregidos
+
+| # | Gravedad | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | **Alta** | **Regresión evitada:** una primera versión de la creación de cotizaciones reemplazaba a la última versión de la función y **eliminaba el control de que el módulo de financiación esté encendido**. La suite anterior lo detectó | Se usa la última versión de cada función que se reemplaza. Verificado con las 222 pruebas |
+| 2 | Media | **Error de tipos** en la consulta de habilitación del afiliado (se mezclaba el estado de la base con un texto) | Corregido; probado |
+| 3 | Media | Una prueba anterior dependía de **la fecha de hoy**: fallaba solo en diciembre | La prueba ya no depende de la fecha |
+| 4 | Baja | Al probar la contraoferta, la segunda propuesta del mismo afiliado era rechazada por capacidad | **Es el comportamiento correcto** (la primera ya reservó el cupo); se reordenó la prueba |
+
+### Riesgos nuevos o que se reafirman
+
+| # | Gravedad | Riesgo | Qué hacer |
+|---|---|---|---|
+| 1 | **A** | **Costo financiero muy alto** del esquema informado (hasta cerca de 11% mensual efectivo) y **salto entre tramos** | Validación del asesor legal antes del piloto (documento 30, H-01) |
+| 2 | **A** | **Las cuentas activadas desde el panel no pueden ingresar** (error de la Etapa 1) | Prompt G1 del documento 31, antes que cualquier otra cosa |
+| 3 | **A** | **Importar el padrón sin la fecha de alta real** dejaría a todos en período de espera | Prompt G2; la fila sin fecha se rechaza salvo confirmación expresa |
+| 4 | M | **Con anticipo habilitado**, la factura por el valor del producto difiere de lo financiado | Definir cómo se factura antes de habilitar el anticipo (hoy está apagado) |
+| 5 | M | **Sin la cuota social en la planilla**, la secretaría seguirá sumando a mano | Etapa 3 |
+| 6 | M | **El comercio que solicita en nombre del afiliado** reduce la intervención del afiliado hasta la firma | La firma del convenio en la mutual es el acto que lo obliga; el convenio debe decirlo claramente (asesor legal) |
+| 7 | M | **Las compras en efectivo no se registran:** no hay control de uso de la credencial para descuentos | Decisión de la mutual (Q-08); el registro de escaneos puede apagarse |
+| 8 | B | Los avisos al comercio son solo dentro de la aplicación y por WhatsApp si se activa | Ver documento 27 |
+
+---
+
+## 12. Revisión de la Etapa 3 (módulo SQL 13)
+
+**Método:** se agregaron cuota social, portal de empresas, roles nuevos, documentos y reportes de facturación, con 77 verificaciones nuevas (después ampliadas a 95; ver la sección 13). Total vigente: **386** (222 + 69 + 95). Las suites anteriores se volvieron a correr con el módulo 13 aplicado.
+
+### Decisiones de diseño con riesgo y cómo se cubrieron
+
+| # | Decisión | Riesgo | Cobertura |
+|---|---|---|---|
+| 1 | **La cuota social se modela como cuotas de una operación interna** y no como un cambio en la planilla | Que ensucie las listas de operaciones y los reportes; que se cierre y no se pueda seguir generando | Se excluye de facturación y documentos; la reapertura el mes siguiente está probada; la interfaz debe filtrarla |
+| 2 | **Una empresa accede solo por funciones**, sin acceso directo a las tablas | Que una empresa vea datos de otra | Probado: otra empresa, un vendedor y un afiliado reciben «sin permiso»; los borradores no se ven |
+| 3 | **El portal entrega datos mínimos** | Que se filtre un producto o un comercio | Probado: la respuesta no contiene productos, comercios ni sucursales |
+| 4 | **La comisión aprueba y no propone** | Que una sola persona controle los dos pasos | Probado: tesorería propone y la comisión aprueba |
+| 5 | **La cuota social queda apagada por defecto** | Que cambie el comportamiento al aplicar la migración | Verificado con las 291 pruebas anteriores |
+
+### Hallazgos encontrados al probar
+
+| # | Gravedad | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | El compromiso mensual del 20% **habría incluido la cuota social** sin que nadie lo decidiera | La función se reemplazó: excluye la cuota social salvo el parámetro. Probado en los dos sentidos |
+| 2 | Media | **El reporte de distribución sumaba la otra empresa:** generar la planilla de una empresa genera su cuota social, así que el total del mes incluye ambas | Era una expectativa errónea de la prueba, no un error del reporte; se aclaró en el documento 35 |
+| 3 | Baja | La lista cerrada de variables de las plantillas **no admitía los datos nuevos** (CUIL, domicilio, mutual) | Se amplió la lista; probado que una variable inventada se rechaza |
+
+### Riesgos abiertos de la Etapa 3
+
+| # | Gravedad | Riesgo | Qué hacer |
+|---|---|---|---|
+| 1 | **A** | **El reparto de la cuota social está implementado como se entendió** ($30 al INAES de la segunda parte) y no tiene respaldo escrito | Que el contador lo confirme antes de activar |
+| 2 | **A** | **Datos personales hacia las empresas** (DNI, CUIL y descuentos) | Aviso de privacidad ampliado y convenio con cada empresa |
+| 3 | M | **El contenido de los tres documentos no existe** hasta recibir los PDF | Mecanismo listo; no cargar textos de ejemplo en producción |
+| 4 | M | **No hay prorrateo del primer mes** de la cuota social | Pedirlo si la mutual lo necesita |
+| 5 | M | **El portal no permite informar depósitos** | Versión posterior |
+| 6 | M | **No probado en un Supabase real** (subida de archivos y roles de acceso) | Primero en el proyecto de prueba (documento 37) |
+| 7 | B | Las operaciones internas pueden aparecer en las listas | Filtro obligatorio en los prompts E3-D |
+
+---
+
+## 13. Revisión con los archivos de la mutual (SQL 13 versión 2 y SQL 15)
+
+**Método:** se leyeron los tres documentos y los dos Excel; se reprodujo el caso real de los documentos (Jordan Milagros, $386.000 en 3 cuotas) y se comprobó que el sistema da los mismos importes y escribe los mismos textos. Total de verificaciones: **386** (222 + 69 + 95).
+
+### Hallazgos sobre los documentos de la mutual (ver el documento 39)
+
+| # | Gravedad | Hallazgo | Qué hacer |
+|---|---|---|---|
+| 1 | **Alta** | **El contrato de mutuo dice tasas distintas de las que describió Claudio** (3%, 5% y 7% hasta 3, 6 y 12 cuotas; el ejemplo del propio contrato es 3% por 3 meses) | Mantener el plan configurable; que el contrato y el plan digan lo mismo |
+| 2 | **Alta** | **El contrato dice que el cargo se calcula «sobre los saldos de capital»**, pero la mutual calcula interés simple sobre todo el capital: unos $11.400 más en el ejemplo (3%) | Asesor legal: corregir el texto o el cálculo |
+| 3 | **Alta** | **«84% nominal anual»** corresponde solo al tramo del 7%; el del 3% es 36% | Asesor legal |
+| 4 | Media | El mutuo habla del 20% del **haber neto** y el débito de la **remuneración bruta** | Unificar |
+| 5 | Media | **Cláusulas que el sistema no cumple:** cancelación anticipada con descuento, desvinculación, mora con punitorio | Decidir si se construyen |
+| 6 | Media | Aprobación «por la Comisión Directiva» | Definir quién aprueba formalmente |
+| 7 | Baja | Erratas en los textos (documento 39, sección 2.2) | El asesor las corrige antes de aprobar |
+
+### Hallazgos sobre los datos
+
+| # | Gravedad | Hallazgo | Qué hacer |
+|---|---|---|---|
+| 1 | **Alta** | **10 afiliados activos no tienen fecha de ingreso válida** | Completarla antes de importar |
+| 2 | Media | **5 empresas con afiliados activos no figuran** en el archivo de empresas (27 afiliados) y 10 nombres aparecen escritos distinto | Alias y datos de las cinco |
+| 3 | Media | **Ningún día de cierre** de empresa en el archivo | Provisorio en 25 y marcado |
+| 4 | Media | La cuota social actual: **$5.000 en la planilla, $6.000 según Claudio** | Confirmar |
+| 5 | Baja | 1 DNI repetido, 1 sin condición, 2 sin CUIL | Corregir |
+
+### Hallazgos al construir
+
+| # | Gravedad | Hallazgo | Corrección |
+|---|---|---|---|
+| 1 | Media | **Un error de sintaxis** en la función que arma las variables de los documentos (comas finales) y el **límite de 100 argumentos** de la función que arma el objeto | Se dividió en tres partes; las pruebas lo detectaron |
+| 2 | Media | **El importador necesita reconocer nombres de empresa escritos distinto**; sin eso, 90 afiliados quedarían sin empresa | Tabla de alias y reconocimiento por nombre normalizado |
+
+### Riesgos abiertos
+
+| # | Gravedad | Riesgo | Qué hacer |
+|---|---|---|---|
+| 1 | **A** | **Aprobar los textos sin revisar las contradicciones** | No aprobar las plantillas hasta que el asesor las revise |
+| 2 | **A** | **El interés sigue sin confirmar** | Es configurable; se cierra al final con la mutual y el asesor |
+| 3 | M | La separación de «Apellido y Nombre» falla con apellidos compuestos | Revisión en la vista previa del importador |
+| 4 | M | El formato real de la planilla que se envía a las empresas no se vio | Pedir un Excel real |

@@ -1,0 +1,189 @@
+{
+ "generado": "14/12/2026 11:12 UTC",
+ "archivos": {
+  "00_INDICE.md": {
+   "md5": "8cac2f2cfdc15fe4c3a204484847647b",
+   "bytes": 11907
+  },
+  "01_PLAN_FUNCIONAL_V1.md": {
+   "md5": "0ffe0aa133ce8bfa4333692b857a8b68",
+   "bytes": 24937
+  },
+  "02_MOTOR_DE_CONFIGURACION.md": {
+   "md5": "3a86a5becfc8d3132e478b99b16765a3",
+   "bytes": 28075
+  },
+  "03_UX_Y_PANTALLAS.md": {
+   "md5": "f408b7f965adbf2680c37fce9758f6a4",
+   "bytes": 25404
+  },
+  "04_PERMISOS_Y_MODELO_DE_DATOS.md": {
+   "md5": "40e34f21b7760af50f44deeaff02694b",
+   "bytes": 35318
+  },
+  "05_SQL_01_BASE.md": {
+   "md5": "895747b30d77b47121b3aa080389ce63",
+   "bytes": 19502
+  },
+  "06_SQL_02_CONFIGURACION.md": {
+   "md5": "8c136a0decc9e8bd994864c3dd3c3273",
+   "bytes": 34743
+  },
+  "07_SQL_03_OPERACIONES.md": {
+   "md5": "8a9b225bd1482283457a9db9e3d17266",
+   "bytes": 17072
+  },
+  "08_SQL_04_MOTOR.md": {
+   "md5": "cc483290ed4d65dec1c322c0e916d5a5",
+   "bytes": 34009
+  },
+  "09_SQL_05_FLUJO_RPC.md": {
+   "md5": "9f94c9bd6585060f3f5ebfa436107f4e",
+   "bytes": 42605
+  },
+  "10_SQL_06_SEGURIDAD.md": {
+   "md5": "802424152dd78b2220ca163aebbe0a4f",
+   "bytes": 28071
+  },
+  "11_SQL_07_MODULOS.md": {
+   "md5": "7bcd38012870bbd88c4f373f4f58f965",
+   "bytes": 56759
+  },
+  "12_SQL_08_DEMO.md": {
+   "md5": "a09d167021bbd67ad01d839c392361a7",
+   "bytes": 20198
+  },
+  "13_SQL_09_PRUEBAS.md": {
+   "md5": "b2299dbff7fe1a3567182919cb9b7001",
+   "bytes": 71460
+  },
+  "14_PROMPTS_ANTIGRAVITY.md": {
+   "md5": "f19ca6c8e97cce77670e188fab647958",
+   "bytes": 34821
+  },
+  "15_AUDITORIA_CRUZADA.md": {
+   "md5": "243695a21d6d0413776c5dffc798b620",
+   "bytes": 30458
+  },
+  "16_ANALISIS_Y_PLAN_COMERCIAL.md": {
+   "md5": "37c8489bf3825b1f0f6b2b72f6c84b95",
+   "bytes": 17516
+  },
+  "17_GUIA_PROMPTS_STITCH.md": {
+   "md5": "762f8dbb19194aeab1acb952d85f4ded",
+   "bytes": 26286
+  },
+  "18_ARRANQUE_ETAPA_1.md": {
+   "md5": "b817cdcedf967e245b043b277466b9cb",
+   "bytes": 21128
+  },
+  "18a_comercios_hogar_referencia.json": {
+   "md5": "bb802ef1336f03cf81d4692fa2ec42f2",
+   "bytes": 17237
+  },
+  "18b_generar_sql_comercios.py": {
+   "md5": "c7e4ee735eee8db8772ba7cf8b428369",
+   "bytes": 6642
+  },
+  "18c_comercios_hogar_seed.sql": {
+   "md5": "fc343419b5d874a8a1050b8c22dec40a",
+   "bytes": 29423
+  },
+  "18d_imagenes_hogar_manifest.json": {
+   "md5": "411f1a2890abd1b57ee832b08ea89cca",
+   "bytes": 4464
+  },
+  "19_ARQUITECTURA_DEL_PROYECTO.md": {
+   "md5": "2afbc60ad3c8d651701a06913c4a34c6",
+   "bytes": 31961
+  },
+  "19a_crear_estructura.mjs": {
+   "md5": "7059710916bc50a040d85a5e6dd65718",
+   "bytes": 26708
+  },
+  "22_CORRECCIONES_Y_CONTINUACION_ETAPA_1.md": {
+   "md5": "ea3c0e84e870a41d2dcb44c4c402f3df",
+   "bytes": 26478
+  },
+  "22a_verificar_datos_comercios.sql": {
+   "md5": "8e3a168e58c127aff2eec729b0edf5cc",
+   "bytes": 2530
+  },
+  "23_ETAPA_2_ARRANQUE.md": {
+   "md5": "fafb5486a0f3960554e1ff110ed4c8e3",
+   "bytes": 18408
+  },
+  "24_ETAPA_2_ESPECIFICACION_FUNCIONAL.md": {
+   "md5": "3634064e2e5271501aa97d51bbc73de0",
+   "bytes": 36896
+  },
+  "25_ETAPA_2_PROMPTS_ANTIGRAVITY.md": {
+   "md5": "eeb2dcd28783710284d9911b9dab2ad8",
+   "bytes": 20012
+  },
+  "26_ETAPA_2_PRUEBAS_Y_ACEPTACION.md": {
+   "md5": "cb02168a943d095af511935c49e8598a",
+   "bytes": 20634
+  },
+  "27_ETAPA_2_OPERACION_Y_LEGAL.md": {
+   "md5": "688b7163a90169d3c1003468f238352c",
+   "bytes": 19263
+  },
+  "28_SQL_10_ETAPA_2.md": {
+   "md5": "3139a78f113734392ea5b95c7457a4c2",
+   "bytes": 52539
+  },
+  "29_SQL_11_PRUEBAS_ETAPA_2.md": {
+   "md5": "7674c5bed917a653b4dbb3be0cd60c9f",
+   "bytes": 35206
+  },
+  "30_REUNION_CLAUDIO_ANALISIS_Y_PLAN.md": {
+   "md5": "b51958a9dec3468a8bd0c9b6eca67c1d",
+   "bytes": 36001
+  },
+  "31_CORRECCIONES_ETAPA_1_V2.md": {
+   "md5": "d8eeffec7804438b12cf0501d6c7209e",
+   "bytes": 12997
+  },
+  "32_SQL_12_CONFIGURACION_INICIAL.md": {
+   "md5": "792058a06520489bf02d529e5d30550f",
+   "bytes": 5186
+  },
+  "33_SQL_13_ETAPA_3.md": {
+   "md5": "056f24e3e4da19bd5618bde4e461b5c1",
+   "bytes": 52470
+  },
+  "34_SQL_14_PRUEBAS_ETAPA_3.md": {
+   "md5": "e0f073fdd1986dc06330597501beab90",
+   "bytes": 44024
+  },
+  "35_ETAPA_3_ESPECIFICACION_Y_ARRANQUE.md": {
+   "md5": "2c85e102880b236e8a698a38a00a6f29",
+   "bytes": 14140
+  },
+  "36_ETAPA_3_PROMPTS_ANTIGRAVITY.md": {
+   "md5": "eaacc363aa9e48ed52e4f9ac85b817f2",
+   "bytes": 14772
+  },
+  "37_GUIA_DESCARGA_Y_EJECUCION.md": {
+   "md5": "db213e966576b35a4990a8eb32a9ca7c",
+   "bytes": 14686
+  },
+  "37a_extraer_sql.mjs": {
+   "md5": "a1dd97c59a9f0b0d28996169e23ae660",
+   "bytes": 1623
+  },
+  "37b_verificar_descargas.mjs": {
+   "md5": "e072af40e51f877253846a2fa5be95b6",
+   "bytes": 1903
+  },
+  "38_SQL_15_DATOS_DE_LA_MUTUAL.md": {
+   "md5": "c3ce72594a21d3baafb9cd7dc1620264",
+   "bytes": 13731
+  },
+  "39_ARCHIVOS_DE_LA_MUTUAL_ANALISIS.md": {
+   "md5": "bc05f3a9d1763506f44fa4dbbce7a8b6",
+   "bytes": 12824
+  }
+ }
+}

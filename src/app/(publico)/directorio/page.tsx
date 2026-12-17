@@ -44,7 +44,7 @@ export default async function DirectorioPage({ searchParams }: Props) {
       <div className="container-page">
         {/* Asymmetric Section Header (taste-skill anti-center directive) */}
         <div className="mb-10 max-w-3xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 backdrop-blur-sm dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-brand-50/70 px-3 py-1 text-xs font-semibold text-brand-700 dark:border-brand-800/40 dark:bg-brand-950/40 dark:text-brand-300">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-600 animate-pulse" />
             Red de Beneficios
           </div>
@@ -52,8 +52,8 @@ export default async function DirectorioPage({ searchParams }: Props) {
             Comercios Adheridos
           </h1>
           <p className="mt-3 text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-neutral-400">
-            Descubrí todos los locales donde contás con beneficios, descuentos exclusivos y
-            financiación con tu credencial de afiliado.
+            Descubrí todos los locales donde contás con beneficios y descuentos exclusivos en
+            efectivo con tu credencial de afiliado.
           </p>
         </div>
 
@@ -107,7 +107,7 @@ export default async function DirectorioPage({ searchParams }: Props) {
           </>
         ) : (
           /* High Agency Empty State (Anti-Slop) */
-          <div className="mx-auto my-12 max-w-md rounded-3xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center backdrop-blur-sm dark:border-neutral-800 dark:bg-white/[0.02]">
+          <div className="mx-auto my-12 max-w-md rounded-3xl border border-dashed border-neutral-300 bg-white/50 p-8 text-center dark:border-neutral-800 dark:bg-white/[0.02]">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400">
               <svg
                 className="h-7 w-7"

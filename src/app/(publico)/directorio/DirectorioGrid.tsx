@@ -9,9 +9,9 @@ interface Props {
 
 export function DirectorioGrid({ comercios }: Props) {
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {comercios.map((comercio) => (
-        <ComercioCard key={comercio.id} comercio={comercio} />
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {comercios.map((comercio, idx) => (
+        <ComercioCard key={comercio.id} comercio={comercio} priority={idx < 3} />
       ))}
     </div>
   );

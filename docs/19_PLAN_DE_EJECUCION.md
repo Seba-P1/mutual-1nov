@@ -2,8 +2,9 @@
 
 This is the implementation checklist for the complete platform. It does not replace
 the business, UX, permissions, SQL, or architecture documents in `docs/01` through
-`docs/19_base.md`; those documents remain the source of truth. `19_base.md` defines the
-folder, dependency, and contract architecture; this document defines the delivery order.
+`docs/39`; those documents remain the source of truth. **Priority:** newer documents
+override older ones (`docs/30_REUNION_CLAUDIO_ANALISIS_Y_PLAN.md` and
+`docs/31_CORRECCIONES_ETAPA_1_V2.md` take precedence over earlier specs).
 
 ## How to use this plan
 
@@ -13,234 +14,114 @@ folder, dependency, and contract architecture; this document defines the deliver
    `rpc_modulos_activos()` and the database remains the final authority.
 4. Record an explicit decision when a task depends on a business rule that is still
    open. Do not invent the rule in the application.
+5. No row may be marked `[x]` without concrete verification evidence in the `Evidencia` column.
 
 ## Delivery order
 
 | Phase | Outcome | Canonical references |
 |---|---|---|
 | Foundation | Repository, database contract, access control, design system | P0-P3 |
-| Stage 1 | Public directory, approved registration, QR credential, basic panel | `18_ARRANQUE_ETAPA_1.md` |
-| Stage 2 | Financing, delivery, settlements, operational panel | P4-P10 |
+| Stage 1 | Public directory, approved registration, QR credential, basic panel | `18_ARRANQUE_ETAPA_1.md`, `22`, `31` |
+| Stage 1 Fixes | Auth/activation fix, roles, importer with `fecha_alta`, credential states, public texts, security | `31_CORRECCIONES_ETAPA_1_V2.md` (G0-G6) |
+| Stage 2 | Financing, delivery, settlements, operational panel | `23`–`28` (E2-A..E2-K) |
+| Stage 3 | Social fee, employer portal, 3 documents, extended roster, reports | `33`–`36` (E3-A..E3-H) |
 | Cross-cutting | Edge functions, mobile/PWA, demo mode, launch controls | P11-P14 |
 
 ## 0. Governance and prerequisites
 
-- [ ] Confirm the legal entity, privacy notice, consent text, retention policy, and
-      legal review under Argentine personal-data rules.
-- [ ] Resolve the open commercial decisions in `docs/00_INDICE.md` and `docs/16`:
-      interest formula, salary-capacity basis, digital authorization, purchase orders,
-      merchant agreements, source data, and two separate change approvers.
-- [ ] Create isolated Supabase projects for production, development, and database tests.
-- [ ] Define environment ownership, secret rotation, least-privilege dashboard access,
-      backups, restore ownership, and incident contacts.
-- [ ] Establish a reviewed release process: pull request, test evidence, security audit,
-      migration plan, rollback plan, and change log.
-- [ ] Prepare anonymized examples for the member roster and existing merchant data.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [ ] | Confirmar razón social, aviso de privacidad, consentimiento, retención y revisión legal (Ley 25.326 / INAES). | Pendiente revisión legal (`docs/27`, `docs/30`) |
+| [ ] | Resolver decisiones comerciales abiertas (costo financiero, base 20% + cuota social, facturación, 3 convenios, cierre/depósito de 33 empresas). | Pendiente respuestas de la mutual (`docs/30`, `docs/37` §8) |
+| [x] | Proyecto Supabase de desarrollo/producción activo (`lycqjitmgmcexdfxdixe.supabase.co`) con SQL 01–07. | Verificado vía REST API (`roles: 8`, `comercios: 134`, `rubros: 18`) |
+| [ ] | Definir backups, rotación de secretos, responsables y proceso de release revisado. | Pendiente |
+| [ ] | Recibir archivos reales de la mutual (padrón con `fecha_alta`, cierres de empresas, compromisos previos, 3 PDF de convenios, Excel real). | Faltan `38`, `39` y archivos reales (`docs/37` §8) |
 
-## 1. Foundation
+## 1. Foundation & Stage 1 Corrections (`docs/19`, `docs/22`, `docs/31`)
 
-### P0 — repository preparation
+### P0 — Repository preparation & G0 (Docs sync)
 
-- [x] Strict Next.js App Router, Tailwind, linting, formatting, unit tests, and the
-      `verificar` quality gate.
-- [x] Environment variable template and secret checks.
-- [x] Presentation-only currency and date formatting, plus the complete `MUTUAL_*`
-      error dictionary.
-- [x] Required directory structure and project documentation copy.
-- [ ] Replace CSP `unsafe-inline` with a nonce-based policy before authenticated flows.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | Next.js App Router, Tailwind v4, TypeScript estricto, ESLint, Prettier, Vitest y pipeline `pnpm verificar`. | `package.json`, `vitest.config.ts`, `tsconfig.json` |
+| [x] | Plantilla de variables de entorno y chequeo de secretos (`pnpm security:check`). | `.env.example`, `scripts/verificar-seguridad.mjs` |
+| [x] | Formateo moneda/fecha y diccionario completo `MUTUAL_*`. | `src/lib/formato.ts`, `src/lib/errores.ts`, `tests/unit/formato.test.ts`, `tests/unit/errores.test.ts` |
+| [x] | Reorganización de `docs/` planos, actualización de `AGENTS.md` (precedencia 30/31 y Server Actions vs Edge Functions) y extracción SQL `008`/`009`/`012`. | `docs/`, `AGENTS.md`, `scripts/verificar-migraciones.mjs` |
+| [x] | Reemplazar `script-src 'unsafe-inline'` de la CSP por nonce (F5 / G6). | `src/middleware.ts` (`'nonce-'` + `'strict-dynamic'` + `challenges.cloudflare.com`, `img-src` restringido sin `https:`), `tests/unit/seguridad-g6.test.ts` |
 
-### P1 — database contract and data access
+### P1 — Database contract and data access
 
-- [x] Copy production SQL as `001` through `007` without changing it.
-- [x] Copy demo and database-test SQL as `008` and `009`, outside migrations.
-- [x] Document application order, type generation, and hourly expiration scheduling.
-- [ ] Generate and commit `src/lib/db.types.ts` from the applied Supabase project
-      using `SUPABASE_PROJECT_REF=<project-ref> pnpm supabase:types`.
-- [ ] Implement typed browser, server-cookie, and server-only admin clients.
-- [ ] Implement one zod-validated wrapper for every documented `rpc_*` function;
-      centralize error translation and prohibit direct operational-table writes.
-- [ ] Configure and verify the hourly `fn_vencer_operaciones()` job.
-- [ ] Run the SQL test suite in the isolated project and retain evidence of all 222
-      successful checks.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | SQL de producción Etapa 1 (`001`–`007`) copiados y verificados contra docs (`pnpm migrations:check`). | `supabase/migrations/001_base.sql` .. `007_modulos.sql` |
+| [x] | SQL de producción Etapa 2 (`008_etapa2.sql`) y Etapa 3 (`009_etapa3.sql`) + `012_config_inicial.sql` extraídos en el repositorio. | `supabase/migrations/008_etapa2.sql`, `009_etapa3.sql`, `supabase/seed/012_config_inicial.sql` (pendiente ejecutar en Supabase) |
+| [x] | Ejecutar SQL `28` (`008`), `33` (`009`), `32` (`012`) y `38` (`015`) + `010_rate_limit_persistente.sql` en Supabase y verificar conteos/cálculos. | Ejecutado en `lycqjitmgmcexdfxdixe`: `55 tablas / 55 RLS / 60 RPC / 44 capacidades / 11 roles / 33 empresas / 10 alias / 3 plantillas / CUIT 33-71481153-9`; 8 cuotas = `$1.400.000` (pendiente `pnpm supabase:types`) |
+| [x] | Clientes Supabase browser, server-cookie y server-only admin implementados. | `src/lib/supabase/browser.ts`, `server.ts`, `admin.ts`, `middleware.ts` |
+| [x] | Wrappers RPC validados con Zod para Etapas 1, 2 y 3 implementados (`credencial`, `modulos`, `solicitudes`, `operaciones`, `configuracion`, `liquidaciones`, `seguridad`, `ordenes`, `compromisos`, `cuotaSocial`, `empresas`, `documentos`, `facturacion`, `usuarios`). | `src/lib/rpc/*.ts`, `tests/unit/rpc-contratos.test.ts`, `tests/unit/errores.test.ts` (`pnpm test`: 12 files / 54 tests) |
+| [~] | Edge Functions (`otp-enviar`, `whatsapp-despachar`, `autorizacion-pdf`, `vencer-operaciones`, `orden-qr`, `orden-verificar`) y documentación de despliegue/`pg_cron` implementadas. | `supabase/functions/`, `supabase/functions/README.md` (pendiente `supabase functions deploy`, secretos y cron en proyecto) |
+| [ ] | Correr baterías SQL `13`, `29`, `34` en proyecto de prueba (222 + 69 + 95 OK). | Pendiente (el usuario eligió trabajar directo sobre producción) |
 
-### P2 — authentication, roles, and route protection
+### P2 & G1/G4/G6 — Authentication, roles, route protection & security
 
-- [ ] Implement DNI/password entry for affiliates and merchant users using synthetic
-      internal emails without displaying or persisting those emails.
-- [ ] Implement staff email/password/TOTP with mandatory second factor and eight-hour
-      inactivity reauthentication.
-- [ ] Resolve roles and redirect users to affiliate, merchant, or staff areas; provide
-      a selector for multiple roles.
-- [ ] Protect route groups in middleware and server-side page/route checks.
-- [ ] Expose permissions by capability, not role-name checks in components.
-- [ ] Clean session, local storage, and service-worker cache on sign-out.
-- [ ] Add generic rate-limited sign-in failures that never reveal DNI existence.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | **G1:** Unificar correo sintético (`lib/auth/identidad.ts` con `@interno.mutual.local`), sincronizar `app_metadata.roles`, cambio de clave obligatorio en primer ingreso y activación desde `/panel/afiliados` y `/panel/comercios`. | `src/lib/auth/identidad.ts`, `activacion.ts`, `/cambiar-clave`, `tests/unit/identidad.test.ts` |
+| [x] | **G6 / F5:** MFA (TOTP AAL2) obligatorio para personal en `/panel` con códigos de recuperación. | `src/app/mfa/`, `src/lib/auth/mfa.ts`, `mfa-codigos.ts`, `guardas.ts`, `src/middleware.ts`, `tests/unit/seguridad-g6.test.ts` |
+| [x] | Redirección por zona, guardas server-side y `SelectorZona` implementados con `ROLES_POR_ZONA` centralizado y alineado con BD (`G4`). | `src/lib/config/index.ts`, `src/middleware.ts`, `src/lib/auth/guardas.ts`, `tests/unit/roles-permisos.test.ts` |
+| [x] | **G4:** Centralizar `ROLES_POR_ZONA`, exigir `actividad.ver` en `/panel/actividad`, `config.ver` en `/panel/modulos`, resolver `/panel/auditoria`, exigir capacidad en `verificarCredencialQrAction`, URLs firmadas para fotos privadas y auditar `'use server'`. | `actividad/page.tsx`, `modulos/page.tsx`, `auditoria/page.tsx`, `escanear/actions.ts`, `src/lib/storage/firmas.ts`, `tests/unit/use-server-exports.test.ts` |
+| [x] | Limpieza de sesión y caché de Service Worker al cerrar sesión. | `src/components/nav/BotonCerrarSesion.tsx`, `public/sw.js` |
+| [x] | **G6 / F5:** Reemplazar rate limit en memoria por persistente, separar DNI vs email (solo fallidos) y agregar CAPTCHA Turnstile en formularios públicos e ingreso. | `supabase/migrations/010_rate_limit_persistente.sql` (pendiente correr en Supabase), `rate-limit-persistente.ts`, `turnstile.ts`, `TurnstileWidget.tsx`, `tests/unit/seguridad-g6.test.ts` |
 
-### P3 — design system and PWA shell
+### P3 & F2 — Design system and PWA shell
 
-- [ ] Define accessible CSS tokens, light/dark modes, spacing, typography, radii, and
-      status colors from `docs/03`.
-- [ ] Build small reusable primitives: buttons, fields, cards, touch rows, installments,
-      status badges, alerts, dialogs, paginated tables, date filters, and skeletons.
-- [ ] Enforce labels, visible focus, AA contrast, and 48 px minimum touch targets.
-- [ ] Build role layouts: affiliate bottom navigation, merchant bottom navigation, and
-      staff sidebar with global search.
-- [ ] Add the development-only `/diseno` component gallery.
-- [ ] Add PWA manifest and a shell-only service worker that never caches database or
-      Edge Function responses.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | **F2:** Tokens `@theme`, `@custom-variant dark`, `SelectorTema` (Claro/Oscuro/Sistema), eliminación de `GlassCard`/blur, `PublicHeader` sólido con foco atrapado y `verificar:tokens`. | `src/app/globals.css`, `src/components/ui/SelectorTema.tsx`, `Card.tsx`, `PublicHeader.tsx`, `scripts/verificar-tokens.mjs` (`pnpm verificar:tokens`: 22 tokens / 189 archivos) |
 
-## 2. Stage 1 — identity and merchants
+### E1-A — Merchant extraction and import
 
-### E1-A — merchant extraction and import
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | Extractor reproducible ejecutado (134 comercios, 18 rubros), imágenes WebP y seed SQL generados y cargados en Supabase. | `scripts/extraccion/extractor.mjs`, `supabase/seed/comercios_seed.sql`, Supabase (`comercios: 134`, `rubros: 18`) |
+| [x] | **F1:** Unificación de imágenes en Supabase Storage (`logos-comercios`, `134/134` subidas sin errores), `remotePatterns`, `ImagenComercio` con fallback e auditoría de duplicados (`0` duplicados). | `scripts/db/subir-imagenes.mjs`, `src/lib/formato.ts`, `next.config.ts`, `src/components/ui/ImagenComercio.tsx` |
 
-- [ ] Build a reproducible Node extractor for all public merchant categories.
-- [ ] Match the Hogar reference data exactly, preserve source text, and report missing
-      contacts, images, discounts, and potential duplicates.
-- [ ] Download and optimize images; produce validated JSON, seed SQL, and Storage
-      manifest without overwriting manual corrections.
-- [ ] Load development data and verify the public directory view.
+### E1-B & G5 — Public site
 
-### E1-B — public site
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | **F3/F4 + E1-B:** Portada `/` completa (buscador, 18 rubros, 3 pasos, 6 comercios destacados diarios, CTA comercios, 5 FAQs, pie Bahía Blanca), directorio con filtros/paginación/loading y fichas de comercios con galería. | `src/app/(publico)/page.tsx`, `directorio/`, `institucional/`, `contacto/`, `privacidad/` (`pnpm build`: `/` dinámica + todas las rutas en verde) |
+| [x] | **G5:** Quitar `"financiación"`, `"créditos"`, `"Promociones"` y `"% OFF"`, mostrar descuento real en `/directorio/[id]`, quitar porcentajes hardcodeados de portada. | `tests/unit/textos-publicos.test.ts` (verificado en `pnpm verificar`) |
 
-- [ ] Build public home, directory, merchant profile, organization, contact, privacy,
-      affiliation, and merchant-adhesion entry points.
-- [ ] Read only the anonymous directory and category views; never private tables.
-- [ ] Add search, category filtering, 24-item pagination, optimized images, metadata,
-      sitemap, and LocalBusiness structured data.
-- [ ] Exclude financing, installments, interest, and promotions until their module is
-      explicitly enabled.
-- [ ] Meet the mobile performance budget from `docs/03`.
+### E1-C — Approved registration
 
-### E1-C — approved registration
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [~] | Formularios públicos `/afiliarse` y `/adherir-comercio` + cola `/panel/solicitudes` implementados con anti-enumeración y regla `admin_plataforma`. | `src/app/(publico)/afiliarse/`, `adherir-comercio/`, `src/app/(panel)/panel/solicitudes/` |
+| [x] | Agregar CAPTCHA Turnstile + rate limit persistente (`G6`) y corregir activación (`G1`). | `afiliarse/`, `adherir-comercio/`, `solicitudes/`, `tests/unit/seguridad-g6.test.ts` (`pnpm verificar`: 10 files / 42 tests + build) |
 
-- [ ] Implement affiliate and merchant application forms with only necessary fields,
-      consent, zod validation, CAPTCHA, IP rate limits, and generic responses.
-- [ ] Build the server function that creates requests without logging DNI or phone data.
-- [ ] Build staff request queues, detail views, approval/rejection, photo upload, and
-      controlled account activation.
-- [ ] Ensure platform administrators cannot access affiliate applications.
+### E1-D & G3 — QR credential and scanning
 
-### E1-D — QR credential and scanning
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | Emisión y verificación HMAC-SHA256 con expiración de 120s, `timingSafeEqual`, escáner cámara + DNI fallback y registro en `uso_credencial`. | `src/lib/credencial/token.ts`, `tests/unit/credencial-qr.test.ts`, `src/app/(comercio)/comercio/escanear/` |
+| [x] | **G3 (Parte A y B):** Corregida vista de credencial cuando `estado !== 'activo'` y soporte de período de espera (`rpc_mi_habilitacion()`, estado `en_espera` de 3 meses). | `src/lib/rpc/credencial.ts`, `CredencialDigital.tsx`, `afiliado/page.tsx`, `EscanearCredencial.tsx`, `tests/unit/credencial-qr.test.ts` |
 
-- [ ] Implement credential issuance and verification Edge Functions with short-lived
-      signed tokens, authorization checks, and no DNI exposure to merchants.
-- [ ] Build the affiliate credential view with renewal counter and high-brightness mode.
-- [ ] Build the merchant scanner, manual DNI fallback, identity result, and invalid
-      credential states.
-- [ ] Register credential usage and show only name, photo, status, and cash discount.
+### E1-E, G2 & F6 — Staff, affiliate and merchant panels
 
-### E1-E — basic staff panel
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [~] | `/panel`, `/panel/afiliados`, `/panel/comercios`, `/panel/solicitudes`, `/panel/actividad`, `/panel/modulos` implementados. | `src/app/(panel)/panel/` |
+| [x] | **G2:** Mapear `fecha_alta` en importador (regla de seguridad si falta), soportar `.xlsx` server-side, quitar estado `'inactivo'`, sumar campos y reporte descargable. | `src/lib/importador/padron.ts`, `padron-servidor.ts`, `afiliados/actions.ts`, `GestionAfiliados.tsx`, `tests/unit/importador-padron.test.ts` |
+| [x] | **F6:** Pantallas faltantes de Etapa 1 implementadas y compiladas: `/afiliado/{actividad,avisos,perfil}`, `/comercio/{retiros,historial,equipo}`, `/panel/{usuarios,rubros,empresas,auditoria,comercios/[id]/galeria}` (pendiente capturas en vivo a 1366×768, 1024×768, 768×1024 y 390×844 / E2E Playwright en celular real). | `pnpm verificar` (54 tests en verde + `next build` 52 rutas) |
 
-- [ ] Build dashboards for affiliates, merchants, content, roles, activity, audits, and
-      module-status read-only view.
-- [ ] Add roster and merchant imports with mapping, preview, row-level errors, and
-      explicit confirmation.
-- [ ] Enforce field-level privacy: platform administration cannot access salaries,
-      receipts, or cash-purchase amounts.
-- [ ] Add audited publishing controls and the merchant-content warning that financing
-      cannot be advertised.
+## 2. Stage 2 — Financial workflow (`docs/23`–`28`)
 
-## 3. Stage 2 — financial workflow
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | **E2-A a E2-K:** Contratos RPC, diccionario `MUTUAL_*`, `/afiliado/compras`, `/comercio/cotizar`, `/panel/recibos`, `/panel/aprobaciones`, `/panel/presupuestos/nuevo`, `/panel/ordenes/nueva`, `/panel/operaciones/[id]`, `/panel/liquidaciones` (+ export XLSX/CSV/PDF), `/panel/afiliados/compromisos`, `/panel/configuracion`, `/panel/reportes` y 6 Edge Functions en `supabase/functions/`. Interruptores de Etapa 2 permanecen apagados hasta definición comercial. | `pnpm verificar` (`12 files / 54 passed`, `next build` en verde, `0` leaks en `.next/static`) + `supabase/functions/README.md` |
 
-### P4 — public site completion
+## 3. Stage 3 — Social fee, employer portal & reports (`docs/33`–`36`)
 
-- [ ] Complete public content migration, directory behavior, approved registration
-      links, and SEO according to the Stage 1 implementation.
-
-### P5 — affiliate application
-
-- [ ] Build home, quotations, plan simulation, counteroffers, authorization signing,
-      QR credential, installments, receipt upload, profile/family, notifications,
-      purchases, and credential activity.
-- [ ] Display only server/RPC results for quotas, total, CFT, capacity, and dates.
-- [ ] Gate every financial, cash-purchase, and settlement-related element by active
-      modules.
-
-### P6 — merchant application
-
-- [ ] Build scanner/identity, pending deliveries, quotations, withdrawal validation,
-      invoice/delivery, history, team management, and conditionally enabled cash sales.
-- [ ] Prevent merchants from seeing DNI, salary, limit, debt, or installments.
-- [ ] Handle camera denial, poor connectivity, retries, and disabled monetary actions
-      while offline.
-
-### P7 — approvals and operations panel
-
-- [ ] Build dashboard, approval queue, receipt verification, operations list and
-      timeline, paper signatures, annulments, office budgets, and staff notices.
-- [ ] Add 25-row pagination, server-side filtering, exports matching the filters, and
-      capability-based access.
-
-### P8 — people and merchant management
-
-- [ ] Build affiliate/merchant records, controlled imports, photo handling, account
-      activation, branches, effective inherited conditions, and public merchant profiles.
-- [ ] Keep salary and receipt data behind explicit capabilities.
-
-### P9 — payments and settlements
-
-- [ ] Build merchant-payment dashboard, payment evidence, invoice resolution, monthly
-      settlement generation, sending, deposit registration, reconciliation, exports,
-      carryovers, and cent-exact checks.
-
-### P10 — configuration and double control
-
-- [ ] Build parameters, plans, promotions, control rules, calendar, templates, pending
-      change review, roles/capabilities, audit, modules, exceptions by merchant, and
-      credential activity.
-- [ ] Ensure no person approves their own critical change and approved plan versions are
-      cloned rather than edited.
-
-## 4. Cross-cutting server and mobile work
-
-### P11 — Edge Functions
-
-- [ ] Implement OTP delivery, credential QR, credential verification, signed-photo
-      access, operation expiration, affiliate activation, order QR/verification, and
-      authorization PDF generation.
-- [ ] Keep all service keys and signing secrets in server/Edge Function environments.
-- [ ] Validate every input, authorize the caller, rate-limit abuse, and omit OTPs and
-      personal data from logs.
-
-### P12 — mobile/PWA capabilities
-
-- [ ] Add install guidance, photo capture/compression, QR scanning with flashlight and
-      manual fallback, push/inside-app/WhatsApp notifications, connectivity feedback,
-      safe retries, and mobile application chrome.
-- [ ] Never queue money or state-changing actions offline.
-
-### P13 — demonstration mode
-
-- [ ] Create fictional Auth users and load demo scenarios only in the demo project.
-- [ ] Add an unavoidable demo banner controlled by a non-production-only setting.
-- [ ] Add the guided demonstration, stage toggles, configuration comparison, and reset
-      script; never market interest-free financing.
-
-## 5. Release and operations
-
-### P14 — security, quality, and production launch
-
-- [ ] Add Playwright E2E coverage for all demo scenarios, permissions, and the full
-      financial reconciliation flow.
-- [ ] Perform repository-wide security review and close every critical/high finding.
-- [ ] Enforce strict CSP/HSTS/CORS, upload-size limits, rate limits, and safe error
-      monitoring without personal data.
-- [ ] Enable automated backups and document a tested restore procedure.
-- [ ] Verify scheduled expiration and OTP-delivery monitoring with alerts.
-- [ ] Complete legal approval, business authorization acceptance, real-data validation,
-      3-5-merchant pilot, one-to-two-company pilot, two parallel settlement cycles,
-      paper contingency, confidentiality agreements, and demo-data removal.
-
-## Module exit criteria
-
-- [ ] Types, lint, unit tests, E2E tests relevant to the module, and production build
-      pass through `pnpm verificar`.
-- [ ] Database operations use typed RPC wrappers; no client money calculations or direct
-      operational writes exist.
-- [ ] New inputs are zod-validated and the interface maps every `MUTUAL_*` result to
-      safe user copy.
-- [ ] Permissions, module switches, accessibility, performance, and double-submit
-      protection are reviewed.
-- [ ] The security auditor records no open critical or high finding.
-- [ ] The files changed, verification evidence, and deliberately deferred work are
-      recorded before the next module begins.
+| Estado | Tarea | Evidencia |
+|---|---|---|
+| [x] | **E3-A a E3-H:** Roles nuevos (`comision`, `gestor_comercios`, `empresa`), `/empresa` y `/empresa/[liquidacionId]` + export Excel/PDF, importador `BALANCE 2025` (`rpc_resolver_empresas`, `rpc_agregar_alias_empresa`, `ficha_afiliacion_path`, `cuil`, `domicilio`, `localidad`), `/panel/cuota-social`, editor/generador/PDF 3-en-1 de documentos legales (`autorizacion_compra`, `mutuo_asociado`, `debito_empresa`), `mutual_datos`, `/panel/comercios/facturacion` y pruebas unitarias de matriz/plantillas. Interruptor `cuota_social.activa` permanece `false`. | `pnpm verificar` (`roles-permisos.test.ts`, `importador-padron.test.ts`, `plantillas-documentos.test.ts`, `next build` en verde) |

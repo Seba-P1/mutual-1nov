@@ -3,11 +3,18 @@
 import { useActionState, useState } from 'react';
 
 import { TurnstileWidget } from '@/components/seguridad/TurnstileWidget';
-import { loginConDni, loginConEmail, type EstadoLogin } from './actions';
+import {
+  loginConDni,
+  loginConEmail,
+  solicitarRecuperacionClave,
+  type EstadoLogin,
+  type EstadoRecuperacion,
+} from './actions';
 
 type ModoLogin = 'dni' | 'empresa' | 'email';
 
 const estadoInicial: EstadoLogin = {};
+const estadoRecuperacionInicial: EstadoRecuperacion = {};
 
 interface LoginFormProps {
   captchaInicialDni?: boolean;
@@ -19,6 +26,7 @@ export function LoginForm({
   captchaInicialEmail = false,
 }: LoginFormProps) {
   const [modo, setModo] = useState<ModoLogin>('dni');
+  const [modoRecuperar, setModoRecuperar] = useState(false);
   const [resetDni, setResetDni] = useState(0);
   const [resetEmail, setResetEmail] = useState(0);
 
@@ -40,8 +48,18 @@ export function LoginForm({
     { ...estadoInicial, requiereCaptcha: captchaInicialEmail },
   );
 
-  const pendiente = pendienteDni || pendienteEmail;
-  const error = modo === 'email' ? estadoEmail.error : estadoDni.error;
+  const [estadoRecuperacion, accionRecuperacion, pendienteRecuperacion] = useActionState(
+    solicitarRecuperacionClave,
+    estadoRecuperacionInicial,
+  );
+
+  const pendiente = pendienteDni || pendienteEmail || pendienteRecuperacion;
+  const error =
+    modo === 'email'
+      ? modoRecuperar
+        ? estadoRecuperacion.error
+        : estadoEmail.error
+      : estadoDni.error;
   const mostrarCaptchaDni = estadoDni.requiereCaptcha ?? captchaInicialDni;
   const mostrarCaptchaEmail = estadoEmail.requiereCaptcha ?? captchaInicialEmail;
 
@@ -83,7 +101,10 @@ export function LoginForm({
           type="button"
           role="tab"
           aria-selected={modo === 'email'}
-          onClick={() => setModo('email')}
+          onClick={() => {
+            setModo('email');
+            setModoRecuperar(false);
+          }}
           className={`rounded-xl px-2 py-2.5 text-[11px] sm:px-3 sm:text-xs leading-tight transition-all cursor-pointer ${
             modo === 'email'
               ? 'bg-white font-bold text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-white'
@@ -164,11 +185,14 @@ export function LoginForm({
                 ? 'Ingresar como empresa'
                 : 'Ingresar'}
           </button>
+          <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
+            ¿Olvidaste tu clave? Solicitá un blanqueo en la oficina de la Mutual.
+          </p>
         </form>
       )}
 
-      {/* Email login form (staff) */}
-      {modo === 'email' && (
+      {/* Email login form (staff) and inline password recovery */}
+      {modo === 'email' && !modoRecuperar && (
         <form action={accionEmail} className="space-y-5">
           <div>
             <label
@@ -213,6 +237,73 @@ export function LoginForm({
           >
             {pendienteEmail ? 'Ingresando…' : 'Ingresar'}
           </button>
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setModoRecuperar(true)}
+              className="text-xs font-semibold text-neutral-600 underline underline-offset-4 transition-colors hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white cursor-pointer"
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+        </form>
+      )}
+
+      {modo === 'email' && modoRecuperar && (
+        <form action={accionRecuperacion} className="space-y-5">
+          <div className="space-y-1 text-center">
+            <h2 className="text-sm font-bold text-neutral-900 dark:text-white">
+              Recuperar contraseña
+            </h2>
+            <p className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">
+              Ingresá tu correo de la comisión y te enviamos un enlace para crear una clave nueva.
+            </p>
+          </div>
+
+          {estadoRecuperacion.ok && (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium leading-5 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200"
+            >
+              {estadoRecuperacion.ok}
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="recuperar-email"
+              className="mb-2 block text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300"
+            >
+              Correo electrónico
+            </label>
+            <input
+              id="recuperar-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              placeholder="tu-usuario@gmail.com"
+              className="h-12 w-full rounded-full border border-neutral-300 bg-white px-5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-all focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-800 dark:text-white dark:placeholder:text-neutral-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={pendiente}
+            className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white shadow-md transition-all hover:bg-brand-800 active:scale-[0.98] disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700 cursor-pointer"
+          >
+            {pendienteRecuperacion ? 'Enviando…' : 'Enviar enlace de recuperación'}
+          </button>
+
+          <div className="text-center">
+            <button
+              type="button"
+              onClick={() => setModoRecuperar(false)}
+              className="text-xs font-semibold text-neutral-600 underline underline-offset-4 transition-colors hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white cursor-pointer"
+            >
+              Volver a ingresar
+            </button>
+          </div>
         </form>
       )}
     </div>

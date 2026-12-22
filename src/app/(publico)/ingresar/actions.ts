@@ -1,6 +1,8 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { z } from 'zod';
 
 import { emailSinteticoPorDni } from '@/lib/auth/identidad';
 import { obtenerZonaDefaultPorRoles, RUTA_CAMBIAR_CLAVE } from '@/lib/config';
@@ -184,6 +186,75 @@ export async function loginConEmail(
   } = await supabase.auth.getUser();
 
   redirect(resolverDestinoPostLogin(user?.app_metadata));
+}
+
+export type EstadoRecuperacion = {
+  error?: string;
+  ok?: string;
+};
+
+const emailRecuperacionSchema = z.string().trim().email('Ingresá un correo electrónico válido.');
+
+const CONFIG_RATE_LIMIT_RECUPERACION = {
+  maxIntentos: 5,
+  ventanaSegundos: 15 * 60,
+};
+
+/**
+ * Requests a Supabase Auth password recovery email for staff/email accounts.
+ * Always returns the same confirmation text when the request succeeds to avoid user enumeration.
+ */
+export async function solicitarRecuperacionClave(
+  _estadoPrevio: EstadoRecuperacion,
+  formData: FormData,
+): Promise<EstadoRecuperacion> {
+  const emailRaw = formData.get('email')?.toString() ?? '';
+  const validacion = emailRecuperacionSchema.safeParse(emailRaw);
+
+  if (!validacion.success) {
+    return {
+      error: validacion.error.issues[0]?.message ?? 'Ingresá un correo electrónico válido.',
+    };
+  }
+
+  const ip = await obtenerIpCliente();
+  const claveRl = `recuperar_clave:${ip}`;
+  const rl = await registrarEventoRateLimitPersistente(claveRl, CONFIG_RATE_LIMIT_RECUPERACION);
+
+  if (!rl.permitido) {
+    const minutos = Math.max(1, Math.ceil(rl.reintentarEnSegundos / 60));
+    return {
+      error: `Hiciste varias solicitudes seguidas. Esperá ${minutos} minuto${minutos !== 1 ? 's' : ''} y volvé a intentar.`,
+    };
+  }
+
+  const hdrs = await headers();
+  const host = hdrs.get('x-forwarded-host') ?? hdrs.get('host') ?? 'localhost:3000';
+  const proto =
+    hdrs.get('x-forwarded-proto') ??
+    (host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'http' : 'https');
+  const redirectTo = `${proto}://${host}/api/auth/callback?next=/cambiar-clave`;
+
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.auth.resetPasswordForEmail(validacion.data, { redirectTo });
+
+  if (error) {
+    const msg = error.message.toLowerCase();
+    if (msg.includes('rate') || error.status === 429) {
+      return {
+        error:
+          'Se alcanzó el límite temporal de envíos de correo. Esperá unos minutos antes de reintentar.',
+      };
+    }
+    return {
+      error:
+        'No pudimos enviar el correo de recuperación en este momento. Verificá que el correo esté habilitado o pedile ayuda al administrador.',
+    };
+  }
+
+  return {
+    ok: 'Si ese correo está registrado en el sistema, te enviamos un enlace para restablecer tu contraseña. Revisá tu bandeja de entrada y spam.',
+  };
 }
 
 /**

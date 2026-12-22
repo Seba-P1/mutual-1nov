@@ -173,7 +173,7 @@ export default async function LandingHomePage() {
                     )}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-white/15 bg-gradient-to-t from-black/95 via-black/80 to-black/65 backdrop-blur-[2px]"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 border-t border-white/15 bg-gradient-to-t from-black/95 via-black/82 to-black/68 backdrop-blur-[2px]"
                     />
                     <div className="relative z-10 flex h-full flex-col justify-end p-4">
                       <h3 className="text-sm font-bold leading-snug text-white transition-colors duration-150 group-hover:text-accent-300">

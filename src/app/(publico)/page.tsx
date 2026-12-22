@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -40,28 +43,6 @@ const PREGUNTAS_FRECUENTES = [
       'Podés acercarte a General Paz 319, Bahía Blanca (lunes a viernes de 9:00 a 17:00) o comunicarte a través de la sección Contacto.',
   },
 ];
-
-function iconoPorRubro(slug: string): string {
-  if (slug.includes('hogar') || slug.includes('mueble')) {
-    return 'M3 10l9-7 9 7v10a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V10z';
-  }
-  if (slug.includes('auto') || slug.includes('moto')) {
-    return 'M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13m-14 0v4a1 1 0 001 1h1m12-5v4a1 1 0 01-1 1h-1M5 13h14';
-  }
-  if (slug.includes('salud') || slug.includes('optica') || slug.includes('farmacia')) {
-    return 'M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z';
-  }
-  if (slug.includes('gastro')) {
-    return 'M3 3h18M5 7h14l-1.5 11a2 2 0 01-2 1.7H8.5a2 2 0 01-2-1.7L5 7z';
-  }
-  if (slug.includes('educ') || slug.includes('librer')) {
-    return 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253';
-  }
-  if (slug.includes('indument') || slug.includes('deport')) {
-    return 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z';
-  }
-  return 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5';
-}
 
 export default async function LandingHomePage() {
   const resumen = await consultarResumenPortada();
@@ -137,7 +118,7 @@ export default async function LandingHomePage() {
         </div>
       </section>
 
-      {/* 2. TODOS LOS RUBROS CON ÍCONO Y CANTIDAD */}
+      {/* 2. TODOS LOS RUBROS CON IMAGEN VERTICAL Y OVERLAY */}
       {resumen.rubros.length > 0 && (
         <section className="py-14 lg:py-16">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-8">
@@ -152,46 +133,60 @@ export default async function LandingHomePage() {
               </div>
               <Link
                 href="/directorio"
-                className="text-sm font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800 dark:text-brand-400"
+                className="text-sm font-semibold text-neutral-800 underline underline-offset-4 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white"
               >
                 Ver directorio completo
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-              {resumen.rubros.map((rubro) => (
-                <Link
-                  key={rubro.slug}
-                  href={`/directorio?rubro=${rubro.slug}`}
-                  className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-4 transition-colors duration-150 hover:border-brand-500 dark:border-white/12 dark:bg-brand-900 dark:hover:border-brand-400"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-800 dark:text-brand-200">
-                    <svg
-                      className="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d={iconoPorRubro(rubro.slug)}
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {resumen.rubros.map((rubro) => {
+                const tieneImagen = fs.existsSync(
+                  path.join(process.cwd(), 'public', 'imagenes', 'rubros', `${rubro.slug}.jpg`),
+                );
+                const inicial = rubro.nombre.trim().charAt(0).toUpperCase();
+
+                return (
+                  <Link
+                    key={rubro.slug}
+                    href={`/directorio?rubro=${rubro.slug}`}
+                    className="group relative block aspect-[3/4] overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-900 transition-colors duration-200 hover:border-accent-400 dark:border-white/10 dark:hover:border-accent-400"
+                  >
+                    {tieneImagen ? (
+                      <Image
+                        src={`/imagenes/rubros/${rubro.slug}.jpg`}
+                        alt={rubro.nombre}
+                        fill
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 18vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                    </svg>
-                  </div>
-                  <div className="mt-3">
-                    <h3 className="text-sm font-semibold text-neutral-900 group-hover:text-brand-700 dark:text-white dark:group-hover:text-accent-300">
-                      {rubro.nombre}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-neutral-600 font-tabular dark:text-neutral-400">
-                      {rubro.cantidadComercios}{' '}
-                      {rubro.cantidadComercios === 1 ? 'comercio' : 'comercios'}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(244,196,48,0.16),transparent_55%),linear-gradient(160deg,#27272a_0%,#18181b_55%,#0f0f11_100%)]"
+                      >
+                        <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:24px_24px]" />
+                        <span className="absolute right-4 top-3 select-none text-6xl font-black tracking-tighter text-white/15 transition-transform duration-300 group-hover:scale-110 group-hover:text-accent-400/25">
+                          {inicial}
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 border-t border-white/15 bg-gradient-to-t from-black/95 via-black/80 to-black/65 backdrop-blur-[2px]"
+                    />
+                    <div className="relative z-10 flex h-full flex-col justify-end p-4">
+                      <h3 className="text-sm font-bold leading-snug text-white transition-colors duration-150 group-hover:text-accent-300">
+                        {rubro.nombre}
+                      </h3>
+                      <p className="mt-1 text-xs font-medium text-neutral-300 font-tabular">
+                        {rubro.cantidadComercios}{' '}
+                        {rubro.cantidadComercios === 1 ? 'comercio' : 'comercios'}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>

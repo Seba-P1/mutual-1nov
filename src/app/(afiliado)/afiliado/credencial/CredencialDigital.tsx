@@ -197,10 +197,11 @@ export function CredencialDigital({
 
   return (
     <div
-      className={`mx-auto max-w-sm rounded-3xl p-6 transition-all duration-300 ${brilloMaximo
-        ? 'bg-white text-neutral-900 shadow-2xl ring-4 ring-brand-500/30'
-        : 'border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50/50 shadow-xl backdrop-blur-md dark:border-white/10 dark:from-neutral-900 dark:to-neutral-950'
-        }`}
+      className={`mx-auto max-w-sm rounded-3xl p-6 transition-all duration-300 ${
+        brilloMaximo
+          ? 'bg-white text-neutral-900 shadow-2xl ring-4 ring-brand-500/30'
+          : 'border border-neutral-200/80 bg-gradient-to-b from-white to-neutral-50/50 shadow-xl backdrop-blur-md dark:border-white/10 dark:from-neutral-900 dark:to-neutral-950'
+      }`}
     >
       <div className="relative overflow-hidden">
         {/* Glow sutil institucional */}
@@ -228,20 +229,22 @@ export function CredencialDigital({
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${esActivo
-              ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-400'
-              : estado === 'suspendido' || esEnEspera
-                ? 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950/40 dark:text-amber-300'
-                : 'bg-rose-50 text-rose-800 ring-rose-600/20 dark:bg-rose-950/40 dark:text-rose-300'
-              }`}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
+              esActivo
+                ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/40 dark:text-emerald-400'
+                : estado === 'suspendido' || esEnEspera
+                  ? 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-950/40 dark:text-amber-300'
+                  : 'bg-rose-50 text-rose-800 ring-rose-600/20 dark:bg-rose-950/40 dark:text-rose-300'
+            }`}
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${esActivo
-                ? 'bg-emerald-500 animate-pulse'
-                : estado === 'suspendido' || esEnEspera
-                  ? 'bg-amber-500'
-                  : 'bg-rose-500'
-                }`}
+              className={`h-1.5 w-1.5 rounded-full ${
+                esActivo
+                  ? 'bg-emerald-500 animate-pulse'
+                  : estado === 'suspendido' || esEnEspera
+                    ? 'bg-amber-500'
+                    : 'bg-rose-500'
+              }`}
             />
             {textoEstado}
           </span>
@@ -287,10 +290,11 @@ export function CredencialDigital({
           {!esActivo ? (
             <div className="flex h-60 w-60 flex-col items-center justify-center text-center p-4">
               <div
-                className={`mb-3 rounded-full p-3 ${estado === 'suspendido' || esEnEspera
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'bg-rose-100 text-rose-700'
-                  }`}
+                className={`mb-3 rounded-full p-3 ${
+                  estado === 'suspendido' || esEnEspera
+                    ? 'bg-amber-100 text-amber-700'
+                    : 'bg-rose-100 text-rose-700'
+                }`}
               >
                 <svg
                   className="h-7 w-7"
@@ -396,10 +400,11 @@ export function CredencialDigital({
             <button
               type="button"
               onClick={toggleBrillo}
-              className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98] ${brilloMaximo
-                ? 'border-accent-400 bg-accent-50 text-accent-800 dark:bg-accent-950/40 dark:text-accent-300'
-                : 'border-neutral-200 bg-white/70 text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300'
-                }`}
+              className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98] ${
+                brilloMaximo
+                  ? 'border-accent-400 bg-accent-50 text-accent-800 dark:bg-accent-950/40 dark:text-accent-300'
+                  : 'border-neutral-200 bg-white/70 text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300'
+              }`}
             >
               <svg
                 className="h-4 w-4"

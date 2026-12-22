@@ -98,7 +98,9 @@ export function CompromisosClient() {
             </div>
             <div className="rounded-2xl border bg-white p-4 dark:border-white/12 dark:bg-brand-900">
               <span className="text-xs text-neutral-500">Ya importadas</span>
-              <p className="mt-1 text-2xl font-extrabold text-sky-700">{resultado.ya_importadas}</p>
+              <p className="mt-1 text-2xl font-extrabold text-neutral-700 dark:text-neutral-200">
+                {resultado.ya_importadas}
+              </p>
             </div>
             <div className="rounded-2xl border bg-white p-4 dark:border-white/12 dark:bg-brand-900">
               <span className="text-xs text-neutral-500">Con error</span>

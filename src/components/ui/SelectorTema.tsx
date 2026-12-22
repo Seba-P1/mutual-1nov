@@ -1,10 +1,35 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 type PreferenciaTema = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'tema-mutual';
+const TEMA_EVENT = 'mutual-tema-change';
+
+function leerPreferenciaCliente(): PreferenciaTema {
+  if (typeof window === 'undefined') return 'system';
+  try {
+    const guardado = window.localStorage.getItem(STORAGE_KEY);
+    if (guardado === 'light' || guardado === 'dark' || guardado === 'system') {
+      return guardado;
+    }
+  } catch {
+    // Ignore storage failures
+  }
+  return 'system';
+}
+
+function suscribirPreferencia(onChange: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => onChange();
+  window.addEventListener('storage', handler);
+  window.addEventListener(TEMA_EVENT, handler);
+  return () => {
+    window.removeEventListener('storage', handler);
+    window.removeEventListener(TEMA_EVENT, handler);
+  };
+}
 
 function aplicarTemaAlDom(pref: PreferenciaTema) {
   if (typeof document === 'undefined') return;
@@ -29,13 +54,11 @@ function aplicarTemaAlDom(pref: PreferenciaTema) {
 }
 
 export function SelectorTema({ compacto = false }: { compacto?: boolean | undefined }) {
-  const [preferencia, setPreferencia] = useState<PreferenciaTema>(() => {
-    if (typeof window === 'undefined') return 'system';
-    const guardado = window.localStorage.getItem(STORAGE_KEY);
-    return guardado === 'light' || guardado === 'dark' || guardado === 'system'
-      ? guardado
-      : 'system';
-  });
+  const preferencia = useSyncExternalStore<PreferenciaTema>(
+    suscribirPreferencia,
+    leerPreferenciaCliente,
+    () => 'system',
+  );
 
   useEffect(() => {
     aplicarTemaAlDom(preferencia);
@@ -51,13 +74,13 @@ export function SelectorTema({ compacto = false }: { compacto?: boolean | undefi
   }, [preferencia]);
 
   const seleccionar = (nuevo: PreferenciaTema) => {
-    setPreferencia(nuevo);
     try {
       window.localStorage.setItem(STORAGE_KEY, nuevo);
     } catch {
       // Ignore storage failures
     }
     aplicarTemaAlDom(nuevo);
+    window.dispatchEvent(new Event(TEMA_EVENT));
   };
 
   if (compacto) {

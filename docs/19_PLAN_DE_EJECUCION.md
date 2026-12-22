@@ -33,9 +33,9 @@ override older ones (`docs/30_REUNION_CLAUDIO_ANALISIS_Y_PLAN.md` and
 |---|---|---|
 | [ ] | Confirmar razón social, aviso de privacidad, consentimiento, retención y revisión legal (Ley 25.326 / INAES). | Pendiente revisión legal (`docs/27`, `docs/30`) |
 | [ ] | Resolver decisiones comerciales abiertas (costo financiero, base 20% + cuota social, facturación, 3 convenios, cierre/depósito de 33 empresas). | Pendiente respuestas de la mutual (`docs/30`, `docs/37` §8) |
-| [x] | Proyecto Supabase de desarrollo/producción activo (`lycqjitmgmcexdfxdixe.supabase.co`) con SQL 01–07. | Verificado vía REST API (`roles: 8`, `comercios: 134`, `rubros: 18`) |
+| [x] | Proyecto Supabase activo (`lycqjitmgmcexdfxdixe.supabase.co`) con SQL 01–07, 008, 009, 010, 012 y 015 aplicados. | Verificado (`55 tablas / 55 RLS / 60 RPC / 44 capacidades / 11 roles / 33 empresas / 10 alias / 3 plantillas`) |
 | [ ] | Definir backups, rotación de secretos, responsables y proceso de release revisado. | Pendiente |
-| [ ] | Recibir archivos reales de la mutual (padrón con `fecha_alta`, cierres de empresas, compromisos previos, 3 PDF de convenios, Excel real). | Faltan `38`, `39` y archivos reales (`docs/37` §8) |
+| [~] | Archivos de la mutual recibidos y cargados en `docs/` (`37`, `38`, `39`) y en `supabase/seed/015_datos_mutual.sql` (28 empresas con CUIT, 5 extra del padrón, 3 plantillas en estado `pendiente`). | Faltan: importar el Excel real del padrón (`BALANCE 2025`, 799 filas) vía `/panel/afiliados`, compromisos previos, días reales de cierre, CUIT de Expreso el Vasquito y 5 empresas extra, y matrícula/teléfono/mail en `mutual_datos` (`docs/39`) |
 
 ## 1. Foundation & Stage 1 Corrections (`docs/19`, `docs/22`, `docs/31`)
 
@@ -54,7 +54,7 @@ override older ones (`docs/30_REUNION_CLAUDIO_ANALISIS_Y_PLAN.md` and
 | Estado | Tarea | Evidencia |
 |---|---|---|
 | [x] | SQL de producción Etapa 1 (`001`–`007`) copiados y verificados contra docs (`pnpm migrations:check`). | `supabase/migrations/001_base.sql` .. `007_modulos.sql` |
-| [x] | SQL de producción Etapa 2 (`008_etapa2.sql`) y Etapa 3 (`009_etapa3.sql`) + `012_config_inicial.sql` extraídos en el repositorio. | `supabase/migrations/008_etapa2.sql`, `009_etapa3.sql`, `supabase/seed/012_config_inicial.sql` (pendiente ejecutar en Supabase) |
+| [x] | SQL de producción Etapa 2 (`008_etapa2.sql`) y Etapa 3 (`009_etapa3.sql`) + `012_config_inicial.sql` + `015_datos_mutual.sql` extraídos en el repositorio y ejecutados en Supabase. | `supabase/migrations/008_etapa2.sql`, `009_etapa3.sql`, `supabase/seed/012_config_inicial.sql`, `015_datos_mutual.sql` |
 | [x] | Ejecutar SQL `28` (`008`), `33` (`009`), `32` (`012`) y `38` (`015`) + `010_rate_limit_persistente.sql` en Supabase y verificar conteos/cálculos. | Ejecutado en `lycqjitmgmcexdfxdixe`: `55 tablas / 55 RLS / 60 RPC / 44 capacidades / 11 roles / 33 empresas / 10 alias / 3 plantillas / CUIT 33-71481153-9`; 8 cuotas = `$1.400.000` (pendiente `pnpm supabase:types`) |
 | [x] | Clientes Supabase browser, server-cookie y server-only admin implementados. | `src/lib/supabase/browser.ts`, `server.ts`, `admin.ts`, `middleware.ts` |
 | [x] | Wrappers RPC validados con Zod para Etapas 1, 2 y 3 implementados (`credencial`, `modulos`, `solicitudes`, `operaciones`, `configuracion`, `liquidaciones`, `seguridad`, `ordenes`, `compromisos`, `cuotaSocial`, `empresas`, `documentos`, `facturacion`, `usuarios`). | `src/lib/rpc/*.ts`, `tests/unit/rpc-contratos.test.ts`, `tests/unit/errores.test.ts` (`pnpm test`: 12 files / 54 tests) |

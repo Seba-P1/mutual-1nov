@@ -267,10 +267,11 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold transition-all ${activo
-                          ? 'bg-brand-50 text-brand-700 shadow-sm dark:bg-brand-950/40 dark:text-brand-300'
-                          : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:hover:text-white'
-                          }`}
+                        className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
+                          activo
+                            ? 'bg-brand-50 text-brand-700 shadow-sm dark:bg-brand-950/40 dark:text-brand-300'
+                            : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:hover:text-white'
+                        }`}
                       >
                         <span
                           className={

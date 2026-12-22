@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { obtenerEntornoPublico } from '@/lib/entorno/publico';
+const DEFAULT_TURNSTILE_TEST_KEY = '1x00000000000000000000AA';
 
 declare global {
   interface Window {
@@ -30,7 +30,7 @@ export function TurnstileWidget({ resetKey }: { resetKey?: number }) {
   const [cargandoScript, setCargandoScript] = useState(true);
 
   useEffect(() => {
-    const { NEXT_PUBLIC_TURNSTILE_SITE_KEY: siteKey } = obtenerEntornoPublico();
+    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || DEFAULT_TURNSTILE_TEST_KEY;
     let montado = true;
 
     function renderizar() {

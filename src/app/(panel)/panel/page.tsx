@@ -168,7 +168,7 @@ export default async function PanelPage() {
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-neutral-500">Escaneos Totales</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-200">
               <svg
                 className="h-4 w-4"
                 fill="none"
@@ -268,14 +268,14 @@ export default async function PanelPage() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(tieneCapacidad(usuario, 'solicitudes.afiliacion.gestionar') ||
           tieneCapacidad(usuario, 'solicitudes.comercio.gestionar')) && (
-            <DashboardCard
-              titulo="Solicitudes"
-              descripcion="Revisión, aprobación y alta por WhatsApp de afiliaciones y comercios."
-              href="/panel/solicitudes"
-              destacado={pendientesTotales > 0}
-              contador={pendientesTotales}
-            />
-          )}
+          <DashboardCard
+            titulo="Solicitudes"
+            descripcion="Revisión, aprobación y alta por WhatsApp de afiliaciones y comercios."
+            href="/panel/solicitudes"
+            destacado={pendientesTotales > 0}
+            contador={pendientesTotales}
+          />
+        )}
 
         {tieneCapacidad(usuario, 'actividad.ver') && (
           <DashboardCard
@@ -295,21 +295,21 @@ export default async function PanelPage() {
 
         {(tieneCapacidad(usuario, 'afiliados.ver') ||
           tieneCapacidad(usuario, 'afiliados.editar')) && (
-            <DashboardCard
-              titulo="Afiliados"
-              descripcion="Administrá el padrón de afiliados y asignación de empresas."
-              href="/panel/afiliados"
-            />
-          )}
+          <DashboardCard
+            titulo="Afiliados"
+            descripcion="Administrá el padrón de afiliados y asignación de empresas."
+            href="/panel/afiliados"
+          />
+        )}
 
         {(tieneCapacidad(usuario, 'comercios.ver') ||
           tieneCapacidad(usuario, 'comercios.editar')) && (
-            <DashboardCard
-              titulo="Comercios"
-              descripcion="Gestioná los comercios adheridos, galerías y sucursales."
-              href="/panel/comercios"
-            />
-          )}
+          <DashboardCard
+            titulo="Comercios"
+            descripcion="Gestioná los comercios adheridos, galerías y sucursales."
+            href="/panel/comercios"
+          />
+        )}
 
         {tieneCapacidad(usuario, 'recibos.ver') && (
           <DashboardCard
@@ -392,12 +392,12 @@ export default async function PanelPage() {
 
         {(tieneCapacidad(usuario, 'usuarios.gestionar') ||
           tieneCapacidad(usuario, 'config.roles.editar')) && (
-            <DashboardCard
-              titulo="Usuarios y Roles"
-              descripcion="Gestioná cuentas del personal, empresas y matriz de capacidades."
-              href="/panel/usuarios"
-            />
-          )}
+          <DashboardCard
+            titulo="Usuarios y Roles"
+            descripcion="Gestioná cuentas del personal, empresas y matriz de capacidades."
+            href="/panel/usuarios"
+          />
+        )}
 
         {tieneCapacidad(usuario, 'reportes.ver') && (
           <DashboardCard
@@ -435,10 +435,11 @@ function DashboardCard({
   return (
     <Link
       href={href}
-      className={`group relative overflow-hidden rounded-2xl border p-5 shadow-sm backdrop-blur-xl transition-all active:scale-[0.99] ${destacado
-        ? 'border-amber-300 bg-gradient-to-br from-amber-50/40 via-white to-white hover:border-amber-400 hover:shadow-md dark:border-amber-700/30 dark:from-amber-950/10 dark:to-neutral-900'
-        : 'border-neutral-200/80 bg-white/70 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70'
-        }`}
+      className={`group relative overflow-hidden rounded-2xl border p-5 shadow-sm backdrop-blur-xl transition-all active:scale-[0.99] ${
+        destacado
+          ? 'border-amber-300 bg-gradient-to-br from-amber-50/40 via-white to-white hover:border-amber-400 hover:shadow-md dark:border-amber-700/30 dark:from-amber-950/10 dark:to-neutral-900'
+          : 'border-neutral-200/80 bg-white/70 hover:border-neutral-300 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/70'
+      }`}
     >
       <div className="flex items-center justify-between">
         <h2 className="text-base font-bold text-neutral-900 transition-colors group-hover:text-brand-700 dark:text-white dark:group-hover:text-brand-400">

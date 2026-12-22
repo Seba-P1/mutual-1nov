@@ -760,11 +760,11 @@ export function GestionAfiliados({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 shadow-sm backdrop-blur-xl dark:border-sky-900/30 dark:bg-sky-950/20">
-                  <span className="text-[11px] font-semibold text-sky-800 dark:text-sky-300">
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4 shadow-sm backdrop-blur-xl dark:border-white/12 dark:bg-neutral-800/60">
+                  <span className="text-[11px] font-semibold text-neutral-700 dark:text-neutral-300">
                     Actualizaciones válidas
                   </span>
-                  <p className="mt-2 text-2xl font-extrabold text-sky-900 dark:text-sky-200 font-tabular">
+                  <p className="mt-2 text-2xl font-extrabold text-neutral-900 dark:text-white font-tabular">
                     {filasActualizacionesCount}
                   </p>
                 </div>
@@ -994,7 +994,7 @@ export function GestionAfiliados({
                               className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                 f.esValida && !f.esDuplicadoArchivo
                                   ? f.existeEnBase
-                                    ? 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-300'
+                                    ? 'bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-200'
                                     : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
                                   : 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300'
                               }`}

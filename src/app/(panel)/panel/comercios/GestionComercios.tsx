@@ -246,10 +246,11 @@ export function GestionComercios({
                 setTabActiva('lista');
                 if (comercioActivo) cerrarEditor();
               }}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'lista'
-                ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-                }`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                tabActiva === 'lista'
+                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+              }`}
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -266,10 +267,11 @@ export function GestionComercios({
               <button
                 type="button"
                 onClick={() => setTabActiva('editor')}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'editor'
-                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-                  }`}
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+                  tabActiva === 'editor'
+                    ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                    : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -290,10 +292,11 @@ export function GestionComercios({
       {mensajeFeedback && (
         <div
           role="alert"
-          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${mensajeFeedback.tipo === 'exito'
-            ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-            : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-            }`}
+          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${
+            mensajeFeedback.tipo === 'exito'
+              ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+              : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+          }`}
         >
           <div className="flex items-center gap-2">
             {mensajeFeedback.tipo === 'exito' ? (
@@ -617,14 +620,16 @@ export function GestionComercios({
                                   ? 'Clic para ocultar del directorio'
                                   : 'Clic para publicar en el directorio'
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${c.perfil_publico
-                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
-                                }`}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
+                                c.perfil_publico
+                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                  : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
+                              }`}
                             >
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
-                                  }`}
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
+                                }`}
                               />
                               <span>{c.perfil_publico ? 'Publicado' : 'Oculto'}</span>
                             </button>
@@ -638,12 +643,13 @@ export function GestionComercios({
                                 handleCambiarEstado(c.id, e.target.value as EstadoComercio)
                               }
                               disabled={isPending}
-                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${c.estado === 'activo'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
-                                : c.estado === 'suspendido'
-                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
-                                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
-                                }`}
+                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${
+                                c.estado === 'activo'
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                                  : c.estado === 'suspendido'
+                                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                                    : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
+                              }`}
                             >
                               <option value="activo">Activo</option>
                               <option value="suspendido">Suspendido</option>

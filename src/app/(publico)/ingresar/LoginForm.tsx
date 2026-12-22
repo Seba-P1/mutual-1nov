@@ -5,7 +5,7 @@ import { useActionState, useState } from 'react';
 import { TurnstileWidget } from '@/components/seguridad/TurnstileWidget';
 import { loginConDni, loginConEmail, type EstadoLogin } from './actions';
 
-type ModoLogin = 'dni' | 'email';
+type ModoLogin = 'dni' | 'empresa' | 'email';
 
 const estadoInicial: EstadoLogin = {};
 
@@ -41,18 +41,24 @@ export function LoginForm({
   );
 
   const pendiente = pendienteDni || pendienteEmail;
-  const error = modo === 'dni' ? estadoDni.error : estadoEmail.error;
+  const error = modo === 'email' ? estadoEmail.error : estadoDni.error;
   const mostrarCaptchaDni = estadoDni.requiereCaptcha ?? captchaInicialDni;
   const mostrarCaptchaEmail = estadoEmail.requiereCaptcha ?? captchaInicialEmail;
 
   return (
     <div className="rounded-3xl border border-neutral-200/80 bg-white/95 p-6 sm:p-8 shadow-xl dark:border-white/10 dark:bg-neutral-900/95">
       {/* Mode tabs */}
-      <div className="mb-8 flex gap-1 rounded-2xl bg-neutral-100 p-1.5 dark:bg-neutral-800/80 border border-neutral-200/60 dark:border-white/5">
+      <div
+        role="tablist"
+        aria-label="Tipo de cuenta"
+        className="mb-8 grid grid-cols-3 gap-1 rounded-2xl border border-neutral-200/60 bg-neutral-100 p-1.5 dark:border-white/5 dark:bg-neutral-800/80"
+      >
         <button
           type="button"
+          role="tab"
+          aria-selected={modo === 'dni'}
           onClick={() => setModo('dni')}
-          className={`flex-1 rounded-xl px-4 py-2.5 text-xs sm:text-sm transition-all cursor-pointer ${
+          className={`rounded-xl px-2 py-2.5 text-[11px] sm:px-3 sm:text-xs leading-tight transition-all cursor-pointer ${
             modo === 'dni'
               ? 'bg-white font-bold text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-white'
               : 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
@@ -62,8 +68,23 @@ export function LoginForm({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={modo === 'empresa'}
+          onClick={() => setModo('empresa')}
+          className={`rounded-xl px-2 py-2.5 text-[11px] sm:px-3 sm:text-xs leading-tight transition-all cursor-pointer ${
+            modo === 'empresa'
+              ? 'bg-white font-bold text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-white'
+              : 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+          }`}
+        >
+          Empresa
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === 'email'}
           onClick={() => setModo('email')}
-          className={`flex-1 rounded-xl px-4 py-2.5 text-xs sm:text-sm transition-all cursor-pointer ${
+          className={`rounded-xl px-2 py-2.5 text-[11px] sm:px-3 sm:text-xs leading-tight transition-all cursor-pointer ${
             modo === 'email'
               ? 'bg-white font-bold text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-white'
               : 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
@@ -83,15 +104,21 @@ export function LoginForm({
         </div>
       )}
 
-      {/* DNI login form */}
-      {modo === 'dni' && (
+      {/* DNI login form (affiliates, merchants, and company HR contacts) */}
+      {(modo === 'dni' || modo === 'empresa') && (
         <form action={accionDni} className="space-y-5">
+          {modo === 'empresa' && (
+            <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-5 text-neutral-600 dark:border-white/10 dark:bg-neutral-800/60 dark:text-neutral-300">
+              Ingresá con el DNI y la clave asignada por la Mutual para gestionar liquidaciones y
+              nómina de tu empresa.
+            </p>
+          )}
           <div>
             <label
               htmlFor="login-dni"
               className="mb-2 block text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300"
             >
-              DNI
+              {modo === 'empresa' ? 'DNI del responsable' : 'DNI'}
             </label>
             <input
               id="login-dni"
@@ -131,7 +158,11 @@ export function LoginForm({
             disabled={pendiente}
             className="inline-flex h-12 w-full items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white shadow-md transition-all hover:bg-brand-800 active:scale-[0.98] disabled:opacity-50 dark:bg-brand-600 dark:hover:bg-brand-700 cursor-pointer"
           >
-            {pendienteDni ? 'Ingresando…' : 'Ingresar'}
+            {pendienteDni
+              ? 'Ingresando…'
+              : modo === 'empresa'
+                ? 'Ingresar como empresa'
+                : 'Ingresar'}
           </button>
         </form>
       )}

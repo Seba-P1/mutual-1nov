@@ -21,6 +21,7 @@ import type { ResultadoSimulacion } from '@/types/dominio';
 
 import {
   actualizarReglaControlAction,
+  actualizarTramoPlanAction,
   aprobarCambioConfigAction,
   clonarPlanPendienteAction,
   guardarMutualDatosAction,
@@ -598,17 +599,49 @@ export function ConfiguracionClient({
                         <div className="flex flex-wrap gap-2 pt-1">
                           {pl.tramos
                             .sort((a, b) => a.cuotas_desde - b.cuotas_desde)
-                            .map((t) => (
-                              <span
-                                key={`${t.cuotas_desde}-${t.cuotas_hasta}`}
-                                className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 dark:border-white/10 dark:bg-brand-950 dark:text-neutral-200"
-                              >
-                                {t.cuotas_desde} a {t.cuotas_hasta} cuotas:{' '}
-                                {t.tasa_bps === 0
-                                  ? 'Sin interés'
-                                  : `${(t.tasa_bps / 100).toFixed(0)}% mensual`}
-                              </span>
-                            ))}
+                            .map((t) =>
+                              pl.estado === 'pendiente' && puedeEditarPlanes ? (
+                                <form
+                                  key={`${t.cuotas_desde}-${t.cuotas_hasta}`}
+                                  action={(fd) => exec(() => actualizarTramoPlanAction(fd))}
+                                  className="flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs dark:border-amber-700/50 dark:bg-amber-950/30"
+                                >
+                                  <input type="hidden" name="planId" value={pl.id} />
+                                  <input type="hidden" name="cuotasDesde" value={t.cuotas_desde} />
+                                  <input type="hidden" name="cuotasHasta" value={t.cuotas_hasta} />
+                                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                                    {t.cuotas_desde}–{t.cuotas_hasta} cuotas:
+                                  </span>
+                                  <input
+                                    name="tasaPct"
+                                    defaultValue={(t.tasa_bps / 100).toString()}
+                                    inputMode="decimal"
+                                    aria-label={`Tasa mensual para ${t.cuotas_desde} a ${t.cuotas_hasta} cuotas`}
+                                    className="h-7 w-16 rounded-lg border border-neutral-300 bg-white px-2 text-xs font-bold text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-white font-tabular"
+                                  />
+                                  <span className="text-[11px] text-neutral-600 dark:text-neutral-300">
+                                    %
+                                  </span>
+                                  <button
+                                    type="submit"
+                                    disabled={isPending}
+                                    className="h-7 rounded-lg bg-brand-800 px-2 text-[11px] font-bold text-white hover:bg-brand-900 cursor-pointer"
+                                  >
+                                    Guardar
+                                  </button>
+                                </form>
+                              ) : (
+                                <span
+                                  key={`${t.cuotas_desde}-${t.cuotas_hasta}`}
+                                  className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 dark:border-white/10 dark:bg-brand-950 dark:text-neutral-200"
+                                >
+                                  {t.cuotas_desde} a {t.cuotas_hasta} cuotas:{' '}
+                                  {t.tasa_bps === 0
+                                    ? 'Sin interés'
+                                    : `${(t.tasa_bps / 100).toFixed(0)}% mensual`}
+                                </span>
+                              ),
+                            )}
                         </div>
                       )}
                     </div>
@@ -694,6 +727,52 @@ export function ConfiguracionClient({
 
       {tab === 'plantillas' && (
         <div className="space-y-4">
+          {/* Panel de cláusulas en revisión para la Comisión Directiva */}
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 space-y-3 dark:border-amber-700/40 dark:bg-amber-950/25">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[10px] font-bold uppercase text-amber-950 dark:bg-amber-900/70 dark:text-amber-200">
+                  En revisión · Comisión
+                </span>
+                <h2 className="text-sm font-bold text-neutral-900 dark:text-white">
+                  Cláusulas pendientes de definición
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlantillaSelCodigo('mutuo_asociado');
+                  setCuerpoPlantilla(
+                    plantillas.find((p) => p.codigo === 'mutuo_asociado')?.cuerpo ?? '',
+                  );
+                }}
+                className="h-9 rounded-xl bg-brand-800 px-3.5 text-xs font-bold text-white hover:bg-brand-900 cursor-pointer"
+              >
+                Editar en el Mutuo ↓
+              </button>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 text-xs">
+              <div className="rounded-xl border border-amber-200 bg-white/80 p-3 dark:border-amber-800/40 dark:bg-brand-900">
+                <p className="font-bold text-neutral-900 dark:text-white">
+                  Cancelación anticipada (Cláusula 5ª)
+                </p>
+                <p className="mt-1 text-neutral-600 dark:text-neutral-300">
+                  Hoy se gestiona de forma manual. Cuando la comisión defina el descuento por
+                  servicios no prestados, puede actualizar el texto acá mismo.
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-white/80 p-3 dark:border-amber-800/40 dark:bg-brand-900">
+                <p className="font-bold text-neutral-900 dark:text-white">
+                  Mora y desvinculación laboral (Cláusula 6ª)
+                </p>
+                <p className="mt-1 text-neutral-600 dark:text-neutral-300">
+                  En revisión para confirmar interés punitorio (tasa activa Banco Nación) y criterio
+                  de cobro ante baja laboral.
+                </p>
+              </div>
+            </div>
+          </div>
+
           <div className="rounded-2xl border border-accent-300 bg-accent-50 p-4 text-xs leading-relaxed text-accent-950 dark:border-accent-700/40 dark:bg-accent-950/30 dark:text-accent-200">
             <strong className="font-bold">¿Qué son estas plantillas?</strong> Son los 3 documentos
             oficiales que el sistema completa solo con los datos del afiliado, comercio, monto y

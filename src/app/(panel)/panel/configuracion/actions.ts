@@ -186,6 +186,49 @@ export async function clonarPlanPendienteAction(planId: string): Promise<{
   };
 }
 
+export async function actualizarTramoPlanAction(formData: FormData): Promise<{
+  ok: boolean;
+  mensaje: string;
+}> {
+  await requireCapacidad('config.planes.editar');
+  const planId = String(formData.get('planId') ?? '').trim();
+  const cuotasDesde = Number.parseInt(String(formData.get('cuotasDesde') ?? '0'), 10);
+  const cuotasHasta = Number.parseInt(String(formData.get('cuotasHasta') ?? '0'), 10);
+  const tasaPctRaw = String(formData.get('tasaPct') ?? '0')
+    .trim()
+    .replace(',', '.');
+  const tasaPct = Number.parseFloat(tasaPctRaw);
+
+  if (
+    !planId ||
+    Number.isNaN(cuotasDesde) ||
+    Number.isNaN(cuotasHasta) ||
+    cuotasDesde < 1 ||
+    cuotasHasta < cuotasDesde ||
+    Number.isNaN(tasaPct) ||
+    tasaPct < 0 ||
+    tasaPct > 100
+  ) {
+    return { ok: false, mensaje: 'Ingresá un porcentaje mensual válido entre 0% y 100%.' };
+  }
+
+  const tasaBps = Math.round(tasaPct * 100);
+  const supabase = await crearClienteServidor();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error } = await (supabase.from('plan_tramos') as any)
+    .update({ tasa_bps: tasaBps })
+    .eq('plan_id', planId)
+    .eq('cuotas_desde', cuotasDesde)
+    .eq('cuotas_hasta', cuotasHasta);
+
+  if (error) return { ok: false, mensaje: error.message };
+  revalidatePath('/panel/configuracion');
+  return {
+    ok: true,
+    mensaje: `Tasa actualizada para ${cuotasDesde} a ${cuotasHasta} cuotas: ${tasaPct}% mensual.`,
+  };
+}
+
 export async function actualizarReglaControlAction(formData: FormData): Promise<{
   ok: boolean;
   mensaje: string;

@@ -210,8 +210,8 @@ export default async function DetalleComercioPage({ params }: Props) {
             </div>
           )}
 
-          {/* Benefit notice banner */}
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-accent-200/60 bg-accent-50/70 p-4 text-accent-900 sm:flex-row sm:items-center sm:justify-between dark:border-accent-800/30 dark:bg-accent-950/30 dark:text-accent-200">
+          {/* Benefits panel: financing + cash discount */}
+          <div className="mt-6 rounded-2xl border border-accent-200/60 bg-accent-50/70 p-5 text-accent-900 dark:border-accent-800/30 dark:bg-accent-950/30 dark:text-accent-200">
             <div className="flex items-start gap-3.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-200/60 text-accent-800 dark:bg-accent-900/50 dark:text-accent-300">
                 <svg
@@ -228,28 +228,58 @@ export default async function DetalleComercioPage({ params }: Props) {
                   />
                 </svg>
               </div>
-              <div className="space-y-1">
-                {comercio.descuento_credencial_bps && comercio.descuento_credencial_bps > 0 ? (
-                  <>
-                    <p className="text-sm font-bold">
-                      {(comercio.descuento_credencial_bps / 100).toFixed(0)}% de descuento en
-                      efectivo con tu credencial
-                    </p>
-                    {comercio.descuento_credencial_detalle && (
-                      <p className="text-xs leading-relaxed">
-                        {comercio.descuento_credencial_detalle}
-                      </p>
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <h2 className="text-xs font-bold tracking-wider uppercase opacity-90">
+                  Beneficios
+                </h2>
+
+                <ul className="space-y-2 text-sm leading-relaxed">
+                  {comercio.financiacion_texto && (
+                    <li className="flex items-start gap-2 font-semibold">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-500"
+                      />
+                      <span>{comercio.financiacion_texto}</span>
+                    </li>
+                  )}
+
+                  {comercio.descuento_credencial_bps && comercio.descuento_credencial_bps > 0 && (
+                    <li className="flex items-start gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-600/70"
+                      />
+                      <span>
+                        {comercio.descuento_credencial_detalle ||
+                          `${(comercio.descuento_credencial_bps / 100).toFixed(0)}% de descuento contado efectivo.`}
+                      </span>
+                    </li>
+                  )}
+
+                  {!comercio.financiacion_texto &&
+                    (!comercio.descuento_credencial_bps ||
+                      comercio.descuento_credencial_bps <= 0) && (
+                      <li className="text-xs sm:text-sm">
+                        Consultá en el local o en la oficina de la Mutual los beneficios vigentes
+                        para afiliados.
+                      </li>
                     )}
-                  </>
-                ) : (
-                  <p className="text-xs leading-relaxed sm:text-sm">
-                    <strong className="font-semibold">¿Cómo acceder al beneficio?</strong> Presentá
-                    tu credencial digital de afiliado al abonar en caja.
+                </ul>
+
+                {comercio.condiciones && comercio.condiciones.length > 0 && (
+                  <p className="text-[11px] font-medium opacity-80">
+                    {comercio.condiciones.join(' · ')}
                   </p>
                 )}
-                <p className="text-[11px] font-medium opacity-80">
-                  Beneficio ofrecido por el comercio, no interviene la mutual.
-                </p>
+
+                {!comercio.financiacion_texto &&
+                  comercio.descuento_credencial_bps &&
+                  comercio.descuento_credencial_bps > 0 && (
+                    <p className="text-[11px] font-medium opacity-80">
+                      Descuento contado efectivo ofrecido directamente por el comercio.
+                    </p>
+                  )}
               </div>
             </div>
           </div>

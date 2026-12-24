@@ -15,14 +15,12 @@ function listarArchivosPublicos(dir: string): string[] {
   return resultado;
 }
 
-describe('textos públicos permitidos en Etapa 1 (G5)', () => {
-  it('no menciona financiación, créditos, cuotas, intereses, promociones ni OFF en src/app/(publico)', () => {
+describe('textos públicos permitidos en el directorio y portada', () => {
+  it('no usa lenguaje promocional agresivo (créditos, promociones, OFF, sin interés) en src/app/(publico)', () => {
     const archivos = listarArchivosPublicos(join(process.cwd(), 'src/app/(publico)'));
 
     const prohibidas = [
-      /financiaci[oó]n/i,
       /\bcr[eé]ditos?\b/i,
-      /\bcuotas?\b/i,
       /\bpromoci[oó]n(?:es)?\b/i,
       /\bOFF\b/,
       /\bsin inter[eé]s\b/i,

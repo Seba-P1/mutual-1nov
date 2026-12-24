@@ -52,8 +52,8 @@ export default async function DirectorioPage({ searchParams }: Props) {
             Comercios Adheridos
           </h1>
           <p className="mt-3 text-base leading-relaxed text-neutral-600 sm:text-lg dark:text-neutral-400">
-            Descubrí todos los locales donde contás con beneficios y descuentos exclusivos en
-            efectivo con tu credencial de afiliado.
+            Descubrí todos los locales adheridos con financiación por medio de la Mutual y
+            descuentos en efectivo.
           </p>
         </div>
 

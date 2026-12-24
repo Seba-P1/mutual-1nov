@@ -51,6 +51,13 @@ export function ComercioCard({ comercio, priority = false }: Props) {
                 {comercio.rubro.nombre}
               </span>
             )}
+            {comercio.financiacion_texto && (
+              <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-semibold text-accent-800 dark:bg-accent-950/60 dark:text-accent-300">
+                {/12\s*cuotas/i.test(comercio.financiacion_texto)
+                  ? 'Hasta 12 cuotas'
+                  : 'Orden Mutual'}
+              </span>
+            )}
             {comercio.es_online && (
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                 Tienda online

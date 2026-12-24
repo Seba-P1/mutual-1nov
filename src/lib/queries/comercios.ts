@@ -151,10 +151,34 @@ export async function consultarComerciosPanel(params: {
   }
 
   if (params.busqueda && params.busqueda.trim() !== '') {
-    const q = params.busqueda.trim();
-    query = query.or(
-      `nombre_fantasia.ilike.%${q}%,razon_social.ilike.%${q}%,cuit.ilike.%${q}%,subtitulo.ilike.%${q}%`,
-    );
+    const raw = params.busqueda.trim();
+    const sinEspacios = raw.replace(/\s+/g, '').replace(/[%_,]/g, '');
+    const palabras = raw
+      .split(/\s+/)
+      .map((p) => p.replace(/[%_,]/g, '').trim())
+      .filter((p) => p.length >= 2);
+
+    const terminos = new Set<string>();
+    if (sinEspacios.length >= 2) terminos.add(sinEspacios);
+    if (palabras.length === 1 && palabras[0]) terminos.add(palabras[0]);
+
+    if (terminos.size > 0 && palabras.length > 1) {
+      // Match either full collapsed query ("bahiamusic") or every individual word
+      const compacto = Array.from(terminos)[0];
+      const conds = [
+        `nombre_fantasia.ilike.%${compacto}%`,
+        `razon_social.ilike.%${compacto}%`,
+        `subtitulo.ilike.%${compacto}%`,
+        `cuit.ilike.%${compacto}%`,
+        `descripcion.ilike.%${compacto}%`,
+      ];
+      query = query.or(conds.join(','));
+    } else {
+      const q = (palabras[0] ?? raw).replace(/[%_,]/g, '');
+      query = query.or(
+        `nombre_fantasia.ilike.%${q}%,razon_social.ilike.%${q}%,cuit.ilike.%${q}%,subtitulo.ilike.%${q}%,descripcion.ilike.%${q}%`,
+      );
+    }
   }
 
   query = query.order('nombre_fantasia', { ascending: true }).range(desde, hasta);

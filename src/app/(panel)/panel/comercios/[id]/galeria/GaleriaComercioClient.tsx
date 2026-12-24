@@ -174,11 +174,12 @@ export function GaleriaComercioClient({
             </p>
           </div>
           <div className="flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 p-6 dark:border-white/10 dark:bg-brand-950">
-            <div className="h-28 w-28 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs dark:border-white/10">
+            <div className="relative h-28 w-28 overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs dark:border-white/10">
               <ImagenComercio
                 src={normalizarRutaImagenComercio(logoPath ?? null)}
                 nombre={nombreComercio}
-                className="h-full w-full object-contain"
+                sizes="112px"
+                className="object-contain p-1.5"
               />
             </div>
           </div>

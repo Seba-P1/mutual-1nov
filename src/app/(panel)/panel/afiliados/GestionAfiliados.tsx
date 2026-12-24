@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useTransition, useId } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
 import type {
   ColumnaDetectada,
@@ -96,6 +96,32 @@ export function GestionAfiliados({
     'actualizar_existentes',
   );
   const [confirmarImportAbierto, setConfirmarImportAbierto] = useState(false);
+  const debounceBusquedaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ultimaBusquedaRef = useRef((filtros.busqueda ?? '').trim());
+
+  // Live smart search as you type (300ms debounce)
+  useEffect(() => {
+    const limpia = busqueda.trim();
+    if (limpia === ultimaBusquedaRef.current) return;
+    if (debounceBusquedaRef.current) clearTimeout(debounceBusquedaRef.current);
+    debounceBusquedaRef.current = setTimeout(() => {
+      ultimaBusquedaRef.current = limpia;
+      const params = new URLSearchParams(searchParams.toString());
+      if (limpia) params.set('q', limpia);
+      else params.delete('q');
+      if (empresaFiltro) params.set('empresa', empresaFiltro);
+      else params.delete('empresa');
+      if (estadoFiltro) params.set('estado', estadoFiltro);
+      else params.delete('estado');
+      params.set('pagina', '1');
+      startTransition(() => {
+        router.push(`/panel/afiliados?${params.toString()}`);
+      });
+    }, 300);
+    return () => {
+      if (debounceBusquedaRef.current) clearTimeout(debounceBusquedaRef.current);
+    };
+  }, [busqueda, empresaFiltro, estadoFiltro, searchParams, router]);
 
   function aplicarFiltros() {
     const params = new URLSearchParams(searchParams.toString());

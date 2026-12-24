@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -93,16 +93,39 @@ export function GestionComercios({
   const [publicadoFiltro, setPublicadoFiltro] = useState<string>(
     typeof filtros.publicado === 'boolean' ? String(filtros.publicado) : '',
   );
+  const debounceBusquedaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ultimaBusquedaRef = useRef((filtros.busqueda ?? '').trim());
+
+  // Live smart search as you type (250ms debounce)
+  useEffect(() => {
+    const limpia = busqueda.trim();
+    if (limpia === ultimaBusquedaRef.current) return;
+    if (debounceBusquedaRef.current) clearTimeout(debounceBusquedaRef.current);
+    debounceBusquedaRef.current = setTimeout(() => {
+      ultimaBusquedaRef.current = limpia;
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('pagina', '1');
+      if (limpia) params.set('q', limpia);
+      else params.delete('q');
+      startTransition(() => {
+        router.push(`/panel/comercios?${params.toString()}`);
+      });
+    }, 250);
+    return () => {
+      if (debounceBusquedaRef.current) clearTimeout(debounceBusquedaRef.current);
+    };
+  }, [busqueda, searchParams, router]);
 
   function aplicarFiltros(novosParams: Record<string, string | undefined>) {
     const params = new URLSearchParams(searchParams.toString());
     params.set('pagina', '1');
 
     Object.entries(novosParams).forEach(([k, v]) => {
+      const urlKey = k === 'busqueda' ? 'q' : k;
       if (v !== undefined && v !== '') {
-        params.set(k, v);
+        params.set(urlKey, v);
       } else {
-        params.delete(k);
+        params.delete(urlKey);
       }
     });
 
@@ -253,11 +276,10 @@ export function GestionComercios({
               onClick={() => {
                 if (comercioSeleccionado) cerrarEditor();
               }}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                tabActiva === 'lista'
-                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-              }`}
+              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'lista'
+                ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                }`}
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -273,11 +295,10 @@ export function GestionComercios({
             {comercioSeleccionado && (
               <button
                 type="button"
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
-                  tabActiva === 'editor'
-                    ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
-                    : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
-                }`}
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${tabActiva === 'editor'
+                  ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                  : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
+                  }`}
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path
@@ -298,11 +319,10 @@ export function GestionComercios({
       {mensajeFeedback && (
         <div
           role="alert"
-          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${
-            mensajeFeedback.tipo === 'exito'
-              ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-              : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
-          }`}
+          className={`flex items-center justify-between rounded-xl p-4 text-xs font-semibold ${mensajeFeedback.tipo === 'exito'
+            ? 'border border-emerald-500/20 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+            : 'border border-rose-500/20 bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300'
+            }`}
         >
           <div className="flex items-center gap-2">
             {mensajeFeedback.tipo === 'exito' ? (
@@ -537,9 +557,15 @@ export function GestionComercios({
                             <div className="flex items-center gap-3">
                               {/* Thumbnail / Inicial */}
                               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-100 font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-                                {normalizarRutaImagenComercio(c.imagen_principal_path) ? (
+                                {normalizarRutaImagenComercio(
+                                  c.logo_path ?? c.imagen_principal_path,
+                                ) ? (
                                   <Image
-                                    src={normalizarRutaImagenComercio(c.imagen_principal_path)!}
+                                    src={
+                                      normalizarRutaImagenComercio(
+                                        c.logo_path ?? c.imagen_principal_path,
+                                      )!
+                                    }
                                     alt={c.nombre_fantasia}
                                     width={40}
                                     height={40}
@@ -627,16 +653,14 @@ export function GestionComercios({
                                   ? 'Clic para ocultar del directorio'
                                   : 'Clic para publicar en el directorio'
                               }
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
-                                c.perfil_publico
-                                  ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
-                                  : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
-                              }`}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all ${c.perfil_publico
+                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-400'
+                                }`}
                             >
                               <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
-                                }`}
+                                className={`h-1.5 w-1.5 rounded-full ${c.perfil_publico ? 'bg-emerald-500' : 'bg-neutral-400'
+                                  }`}
                               />
                               <span>{c.perfil_publico ? 'Publicado' : 'Oculto'}</span>
                             </button>
@@ -650,13 +674,12 @@ export function GestionComercios({
                                 handleCambiarEstado(c.id, e.target.value as EstadoComercio)
                               }
                               disabled={isPending}
-                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${
-                                c.estado === 'activo'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
-                                  : c.estado === 'suspendido'
-                                    ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
-                                    : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
-                              }`}
+                              className={`rounded-lg border px-2 py-1 text-[11px] font-bold focus:outline-none ${c.estado === 'activo'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'
+                                : c.estado === 'suspendido'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300'
+                                  : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
+                                }`}
                             >
                               <option value="activo">Activo</option>
                               <option value="suspendido">Suspendido</option>

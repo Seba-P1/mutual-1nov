@@ -120,17 +120,25 @@ export async function consultarDirectorio(params: {
   }
 
   if (params.busqueda && params.busqueda.trim() !== '') {
-    // Split into individual words for smarter matching.
-    // Each word must appear in at least one of: nombre, descripcion, or rubro.
-    const palabras = params.busqueda
-      .trim()
+    const raw = params.busqueda.trim();
+    const sinEspacios = raw.replace(/\s+/g, '').replace(/[%_,]/g, '');
+    const palabras = raw
       .split(/\s+/)
+      .map((p) => p.replace(/[%_,]/g, '').trim())
       .filter((p) => p.length >= 2);
 
-    for (const palabra of palabras.length > 0 ? palabras : [params.busqueda.trim()]) {
-      // Escape PostgREST special chars in LIKE patterns
-      const q = palabra.replace(/[%_]/g, '\\$&');
-      query = query.or(`nombre_fantasia.ilike.%${q}%,descripcion.ilike.%${q}%,rubro.ilike.%${q}%`);
+    if (palabras.length > 1 && sinEspacios.length >= 2) {
+      // Match collapsed phrase ("bahia music" -> "bahiamusic") across name/description/rubro
+      query = query.or(
+        `nombre_fantasia.ilike.%${sinEspacios}%,descripcion.ilike.%${sinEspacios}%,rubro.ilike.%${sinEspacios}%,subtitulo.ilike.%${sinEspacios}%`,
+      );
+    } else {
+      for (const palabra of palabras.length > 0 ? palabras : [raw]) {
+        const q = palabra.replace(/[%_,]/g, '\\$&');
+        query = query.or(
+          `nombre_fantasia.ilike.%${q}%,descripcion.ilike.%${q}%,rubro.ilike.%${q}%,subtitulo.ilike.%${q}%`,
+        );
+      }
     }
   }
 

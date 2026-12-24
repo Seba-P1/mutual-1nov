@@ -43,7 +43,6 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
   const puedeVerConfig = tieneCapacidad(usuario, 'config.ver');
   const puedeVerReportes = tieneCapacidad(usuario, 'reportes.ver');
   const puedeVerActividad = tieneCapacidad(usuario, 'actividad.ver');
-  const puedeVerAuditoria = tieneCapacidad(usuario, 'auditoria.ver');
   const esSuperAdmin = usuario.roles.some((r) => r.rol === 'super_admin' && r.activo);
 
   const iconoLista = (
@@ -172,6 +171,13 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
           mostrar: puedeVerLiquidaciones,
         },
         {
+          nombre: 'Planes y Simulador',
+          href: '/panel/simulador',
+          exact: false,
+          icono: iconoLista,
+          mostrar: puedeVerConfig,
+        },
+        {
           nombre: 'Cuota Social',
           href: '/panel/cuota-social',
           exact: false,
@@ -216,7 +222,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
           href: '/panel/auditoria',
           exact: false,
           icono: iconoLista,
-          mostrar: puedeVerAuditoria,
+          mostrar: esSuperAdmin,
         },
         {
           nombre: 'Etapas Proyecto',
@@ -284,9 +290,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
                       >
                         <span
                           className={
-                            activo
-                              ? 'text-neutral-900 dark:text-accent-400'
-                              : 'text-neutral-400'
+                            activo ? 'text-neutral-900 dark:text-accent-400' : 'text-neutral-400'
                           }
                         >
                           {item.icono}

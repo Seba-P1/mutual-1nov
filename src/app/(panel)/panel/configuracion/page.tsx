@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { requireCapacidad } from '@/lib/auth/guardas';
+import { esSuperAdminActivo } from '@/lib/auth/mfa';
 import { crearClienteServidor } from '@/lib/supabase/server';
 
 import {
@@ -151,6 +152,7 @@ export default async function ConfiguracionPage() {
 
       <ConfiguracionClient
         usuarioId={usuario.id}
+        esSuperAdmin={esSuperAdminActivo(usuario.roles)}
         parametros={parametros}
         pendientes={(pendRes.data ?? []) as CambioPendienteItem[]}
         planes={planes}

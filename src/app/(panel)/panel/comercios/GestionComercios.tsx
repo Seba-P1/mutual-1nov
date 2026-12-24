@@ -21,6 +21,7 @@ import {
   guardarSucursalAction,
   eliminarSucursalAction,
 } from './actions';
+import { GaleriaComercioClient } from './[id]/galeria/GaleriaComercioClient';
 
 interface GestionComerciosProps {
   comercios: ComercioPanelItem[];
@@ -790,12 +791,14 @@ export function GestionComercios({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href={`/panel/comercios/${comercioSeleccionado.id}/galeria`}
-                  className="rounded-xl border border-brand-300 px-3.5 py-2 text-xs font-bold text-brand-800 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-200"
+                  href={`/directorio/${comercioSeleccionado.slug ?? comercioSeleccionado.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl border border-neutral-300 px-3.5 py-2 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-brand-800"
                 >
-                  Galería de Imágenes
+                  Ver página pública ↗
                 </Link>
                 <button
                   type="button"
@@ -1334,10 +1337,29 @@ export function GestionComercios({
           </form>
 
           {/* Bloque 7: Activación directa del administrador del comercio */}
+          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-4 dark:border-white/10 dark:bg-brand-900">
+            <div>
+              <h3 className="text-sm font-extrabold text-neutral-900 dark:text-white">
+                7. Portada (Hero), Logo y Galería WebP
+              </h3>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                Subí la imagen principal para la portada, el logo del comercio y las fotos de
+                galería o publicidad. Todo se convierte automáticamente a WebP liviano.
+              </p>
+            </div>
+            <GaleriaComercioClient
+              comercioId={comercioSeleccionado.id}
+              nombreComercio={comercioSeleccionado.nombre_fantasia}
+              logoPath={comercioSeleccionado.logo_path}
+              imagenPrincipalPath={comercioSeleccionado.imagen_principal_path}
+              imagenes={comercioSeleccionado.imagenes}
+            />
+          </div>
+
           <div className="rounded-2xl border border-neutral-200/80 bg-white/70 p-6 shadow-sm backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70 space-y-4">
             <div>
               <h3 className="text-sm font-extrabold text-neutral-900 dark:text-white">
-                7. Acceso al Portal del Comercio
+                8. Acceso al Portal del Comercio
               </h3>
               <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
                 Habilitá el ingreso del titular o responsable del comercio sin solicitud previa.

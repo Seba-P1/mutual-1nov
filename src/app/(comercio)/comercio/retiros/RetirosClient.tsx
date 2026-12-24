@@ -355,7 +355,7 @@ export function RetirosClient({ iniciales }: { iniciales: PendienteRetiroItem[] 
                   accept="image/*,application/pdf"
                   required
                   onChange={(e) => setFacturaFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-neutral-600 file:mr-3 file:h-11 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:text-xs file:font-semibold file:text-brand-700 dark:text-neutral-300"
+                  className="block w-full text-xs text-neutral-600 dark:text-neutral-300"
                 />
               </div>
             </div>

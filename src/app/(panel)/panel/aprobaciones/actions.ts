@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { requireCapacidad } from '@/lib/auth/guardas';
 import { parsearPesosACentavos } from '@/lib/formato';
+import { rpcGenerarDocumentos } from '@/lib/rpc/documentos';
 import {
   rpcAprobar,
   rpcPreevaluar,
@@ -45,9 +46,23 @@ export async function aprobarOperacionPanelAction(
     ...(motivo?.trim() ? { p_motivo: motivo.trim() } : {}),
   });
   if (!res.ok) return { ok: false, mensaje: res.mensaje };
+
+  // Auto-generate the 3 legal documents right after approval when templates are active
+  let avisoDocs = '';
+  const docsRes = await rpcGenerarDocumentos({ p_operacion: operacionId });
+  if (docsRes.ok) {
+    const faltantes = docsRes.dato.faltantes ?? [];
+    if (faltantes.length === 0) {
+      avisoDocs = ' Documentos PDF listos para descargar e imprimir.';
+    } else {
+      avisoDocs = ' Aprobá las plantillas en Configuración para generar los PDFs automáticamente.';
+    }
+  }
+
   revalidatePath('/panel/aprobaciones');
   revalidatePath('/panel/operaciones');
-  return { ok: true, mensaje: 'Operación aprobada correctamente.' };
+  revalidatePath(`/panel/operaciones/${operacionId}`);
+  return { ok: true, mensaje: `Operación aprobada correctamente.${avisoDocs}` };
 }
 
 export async function rechazarOperacionPanelAction(

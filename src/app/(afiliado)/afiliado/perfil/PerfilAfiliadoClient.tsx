@@ -203,7 +203,7 @@ export function PerfilAfiliadoClient({
               accept="image/jpeg,image/png,image/webp,application/pdf"
               required
               onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs text-neutral-600 file:mr-3 file:h-11 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100 dark:text-neutral-300 dark:file:bg-brand-800 dark:file:text-white"
+              className="block w-full text-xs text-neutral-600 dark:text-neutral-300"
             />
           </div>
 

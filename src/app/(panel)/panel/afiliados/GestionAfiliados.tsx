@@ -1575,7 +1575,7 @@ export function GestionAfiliados({
                   name="archivo"
                   required
                   accept="image/jpeg,image/png,image/webp,application/pdf"
-                  className="flex-1 text-[11px] file:mr-2 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-2.5 file:py-1 file:font-bold"
+                  className="flex-1 text-[11px] text-neutral-600 dark:text-neutral-300"
                 />
                 <button
                   type="submit"

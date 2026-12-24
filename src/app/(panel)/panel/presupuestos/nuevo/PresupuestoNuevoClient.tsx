@@ -200,7 +200,7 @@ export function PresupuestoNuevoClient({
                 type="file"
                 name="archivo"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
-                className="mt-1 block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-2 file:font-bold"
+                className="mt-1 block w-full text-xs text-neutral-600 dark:text-neutral-300"
               />
             </div>
           </div>

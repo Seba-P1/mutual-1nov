@@ -112,16 +112,19 @@ describe('Wrappers RPC de Etapa 2 y Etapa 3', () => {
 
     mockRpc.mockResolvedValueOnce({
       data: {
+        plan: 'GENERAL',
+        version: 1,
+        estado: 'aprobado',
         metodo: 'simple_sobre_lista',
-        tasa_bps: 300,
+        tasa_mensual_bps: 300,
         cuotas_n: 4,
-        precio_lista_centavos: 1000000,
-        anticipo_centavos: 0,
-        monto_financiado_centavos: 1000000,
-        cargos_centavos: 0,
-        total_a_pagar_centavos: 1120000,
-        cuota_estandar_centavos: 280000,
-        cuotas_centavos: [280000, 280000, 280000, 280000],
+        precio_lista: 1000000,
+        anticipo: 0,
+        monto_financiado: 1000000,
+        cargos: 0,
+        total_a_pagar: 1120000,
+        cuota: 280000,
+        cuotas: [280000, 280000, 280000, 280000],
         cft_tea: 0.42,
       },
       error: null,
@@ -132,6 +135,11 @@ describe('Wrappers RPC de Etapa 2 y Etapa 3', () => {
       p_cuotas: 4,
     });
     expect(r2.ok).toBe(true);
+    if (r2.ok) {
+      expect(r2.dato.tasa_bps).toBe(300);
+      expect(r2.dato.total_a_pagar_centavos).toBe(1120000);
+      expect(r2.dato.cuota_estandar_centavos).toBe(280000);
+    }
   });
 
   it('valida wrappers de Etapa 3 (cuota social, empresas, documentos, facturación y rol empresa)', async () => {

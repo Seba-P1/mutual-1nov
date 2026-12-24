@@ -221,7 +221,7 @@ export function OperacionDetalleClient({
               name="archivo"
               required
               accept="image/jpeg,image/png,image/webp,application/pdf"
-              className="block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-brand-100 file:px-3 file:py-1.5 file:font-bold file:text-brand-800"
+              className="block w-full text-xs text-neutral-600 dark:text-neutral-300"
             />
             <button
               type="submit"
@@ -263,7 +263,7 @@ export function OperacionDetalleClient({
                 type="file"
                 name="archivo"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
-                className="flex-1 text-xs"
+                className="flex-1 text-xs text-neutral-600 dark:text-neutral-300"
               />
               <button
                 type="submit"

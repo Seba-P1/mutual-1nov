@@ -39,12 +39,13 @@ interface DirectiorioPublicoRow {
   imagen_principal_path?: string | null;
   financiacion_texto?: string | null;
   imagenes?: Array<{
-    id: string;
-    comercio_id: string;
+    id?: string;
+    comercio_id?: string;
     path: string;
-    alt: string | null;
-    orden: number;
-    created_at: string;
+    alt?: string | null;
+    descripcion?: string | null;
+    orden?: number;
+    created_at?: string;
   }>;
 }
 
@@ -73,13 +74,13 @@ function mapearComercioPublico(row: DirectiorioPublicoRow): ComercioPublico {
       horario: s.horario,
       whatsapp: s.whatsapp ?? null,
     })),
-    imagenes: (row.imagenes ?? []).map((img) => ({
-      id: img.id,
-      comercio_id: row.comercio_id,
+    imagenes: (row.imagenes ?? []).map((img, idx) => ({
+      id: img.id ?? `${row.comercio_id}-img-${idx}`,
+      comercio_id: img.comercio_id ?? row.comercio_id,
       path: normalizarRutaImagenComercio(img.path) ?? img.path,
-      alt: img.alt,
-      orden: img.orden,
-      created_at: img.created_at,
+      alt: img.alt ?? img.descripcion ?? null,
+      orden: img.orden ?? idx,
+      created_at: img.created_at ?? '',
     })),
     descuento_credencial_bps: row.descuento_credencial_bps ?? null,
     descuento_credencial_detalle: row.descuento_credencial_detalle ?? null,
@@ -253,13 +254,13 @@ export async function consultarComercioPublico(
           horario: s.horario,
           whatsapp: s.whatsapp ?? null,
         })),
-        imagenes: (row.imagenes ?? []).map((img) => ({
-          id: img.id,
-          comercio_id: row.comercio_id,
+        imagenes: (row.imagenes ?? []).map((img, idx) => ({
+          id: img.id ?? `${row.comercio_id}-img-${idx}`,
+          comercio_id: img.comercio_id ?? row.comercio_id,
           path: normalizarRutaImagenComercio(img.path) ?? img.path,
-          alt: img.alt,
-          orden: img.orden,
-          created_at: img.created_at,
+          alt: img.alt ?? img.descripcion ?? null,
+          orden: img.orden ?? idx,
+          created_at: img.created_at ?? '',
         })),
         descuento_credencial_bps: row.descuento_credencial_bps ?? null,
         descuento_credencial_detalle: row.descuento_credencial_detalle ?? null,

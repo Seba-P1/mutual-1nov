@@ -19,7 +19,7 @@ export default async function GaleriaComercioPage({ params }: { params: Promise<
   const [comRes, imgRes] = await Promise.all([
     supabase
       .from('comercios')
-      .select('id, nombre_fantasia, imagen_principal_path, slug')
+      .select('id, nombre_fantasia, logo_path, imagen_principal_path, slug')
       .eq('id', id)
       .maybeSingle(),
     supabase
@@ -32,6 +32,7 @@ export default async function GaleriaComercioPage({ params }: { params: Promise<
   const comercio = comRes.data as {
     id: string;
     nombre_fantasia: string;
+    logo_path: string | null;
     imagen_principal_path: string | null;
     slug: string | null;
   } | null;
@@ -43,7 +44,7 @@ export default async function GaleriaComercioPage({ params }: { params: Promise<
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
-            href={`/panel/comercios?comercioId=${comercio.id}`}
+            href={`/panel/comercios?id=${comercio.id}`}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
           >
             ← Volver a {comercio.nombre_fantasia}
@@ -65,6 +66,7 @@ export default async function GaleriaComercioPage({ params }: { params: Promise<
       <GaleriaComercioClient
         comercioId={comercio.id}
         nombreComercio={comercio.nombre_fantasia}
+        logoPath={comercio.logo_path}
         imagenPrincipalPath={comercio.imagen_principal_path}
         imagenes={(imgRes.data ?? []) as ImagenGaleriaItem[]}
       />

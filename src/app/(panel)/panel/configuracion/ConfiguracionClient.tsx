@@ -101,6 +101,7 @@ export interface MutualDatosItem {
 
 interface ConfiguracionClientProps {
   usuarioId: string;
+  esSuperAdmin: boolean;
   parametros: ParametroConfigItem[];
   pendientes: CambioPendienteItem[];
   planes: PlanConfigItem[];
@@ -113,6 +114,7 @@ interface ConfiguracionClientProps {
 
 export function ConfiguracionClient({
   usuarioId,
+  esSuperAdmin,
   parametros,
   pendientes,
   planes,
@@ -380,9 +382,15 @@ export function ConfiguracionClient({
                       Sección: {ETIQUETAS_TABLAS_PENDIENTES[c.tabla] ?? c.tabla} · Motivo:{' '}
                       {c.motivo || 'Sin especificar'}
                     </p>
-                    {esPropio && c.critico && (
-                      <p className="mt-1 text-xs font-semibold text-amber-700">
+                    {esPropio && c.critico && !esSuperAdmin && (
+                      <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
                         Doble control: otra persona autorizada debe aprobar esta propuesta tuya.
+                      </p>
+                    )}
+                    {esPropio && c.critico && esSuperAdmin && (
+                      <p className="mt-1 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                        Como Super Administrador podés aprobar esta propuesta directamente (requiere
+                        la migración 012 aplicada en Supabase).
                       </p>
                     )}
                   </div>
@@ -391,9 +399,9 @@ export function ConfiguracionClient({
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        disabled={isPending || (esPropio && c.critico)}
+                        disabled={isPending || (esPropio && c.critico && !esSuperAdmin)}
                         onClick={() => exec(() => aprobarCambioConfigAction(c.tabla, c.id))}
-                        className="h-9 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-40"
+                        className="h-9 rounded-xl bg-emerald-700 px-3.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-40 cursor-pointer"
                       >
                         Aprobar
                       </button>
@@ -430,9 +438,11 @@ export function ConfiguracionClient({
         <div className="space-y-6">
           <form
             action={(fd) => {
+              setFeedback(null);
               startTransition(async () => {
                 const res = await simularPlanConfigAction(fd);
                 if (!res.ok) {
+                  setSimulacion(null);
                   setFeedback({ tipo: 'error', texto: res.mensaje ?? 'Error al simular.' });
                   return;
                 }
@@ -441,80 +451,184 @@ export function ConfiguracionClient({
             }}
             className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs space-y-4 dark:border-white/12 dark:bg-brand-900"
           >
-            <h2 className="text-base font-bold text-neutral-900 dark:text-white">
-              Simulador de cuotas
-            </h2>
+            <div>
+              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                Simulador de cuotas
+              </h2>
+              <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
+                Calculá cuánto va a pagar un afiliado en total y por cuota antes de aprobar una
+                compra.
+              </p>
+            </div>
             <div className="grid gap-3 sm:grid-cols-4">
-              <select
-                name="plan"
-                className="h-10 rounded-xl border border-neutral-300 px-3 text-sm dark:border-white/15 dark:bg-brand-950"
-              >
-                {Array.from(new Set(planes.map((p) => p.codigo))).map((cod) => (
-                  <option key={cod} value={cod}>
-                    {cod}
-                  </option>
-                ))}
-              </select>
-              <input
-                name="precio"
-                defaultValue="10000"
-                placeholder="Precio ($)"
-                className="h-10 rounded-xl border border-neutral-300 px-3 text-sm dark:border-white/15 dark:bg-brand-950"
-              />
-              <input
-                name="cuotas"
-                type="number"
-                defaultValue={8}
-                min={1}
-                max={24}
-                className="h-10 rounded-xl border border-neutral-300 px-3 text-sm dark:border-white/15 dark:bg-brand-950"
-              />
-              <button
-                type="submit"
-                disabled={isPending}
-                className="h-10 rounded-xl bg-brand-800 px-4 text-xs font-bold text-white"
-              >
-                Simular en BD
-              </button>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                  Plan
+                </label>
+                <select
+                  name="plan"
+                  className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
+                >
+                  {planes
+                    .filter((p) => p.codigo !== 'MIGRACION')
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.codigo === 'GENERAL'
+                          ? `Plan General (${p.estado === 'aprobado' ? 'vigente' : p.estado})`
+                          : `${p.codigo} (versión ${p.version})`}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                  Precio del producto ($)
+                </label>
+                <input
+                  name="precio"
+                  defaultValue="100000"
+                  placeholder="Ej: 100000"
+                  className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100 font-tabular"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                  Cantidad de cuotas
+                </label>
+                <input
+                  name="cuotas"
+                  type="number"
+                  defaultValue={8}
+                  min={1}
+                  max={12}
+                  className="h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100 font-tabular"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="h-10 w-full rounded-xl bg-brand-800 px-4 text-xs font-bold text-white transition-colors hover:bg-brand-900 disabled:opacity-50 dark:bg-brand-700 dark:hover:bg-brand-600 cursor-pointer"
+                >
+                  {isPending ? 'Calculando…' : 'Calcular cuotas'}
+                </button>
+              </div>
             </div>
             {simulacion && (
-              <div className="rounded-xl bg-brand-50 p-4 text-sm dark:bg-brand-950/60">
-                Total a pagar: <strong>{pesos(simulacion.total_a_pagar_centavos)}</strong> · Cuota
-                estándar: <strong>{pesos(simulacion.cuota_estandar_centavos)}</strong> · Tasa:{' '}
-                {(simulacion.tasa_bps / 100).toFixed(2)}%
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 space-y-3 dark:border-emerald-800/40 dark:bg-emerald-950/30">
+                <div className="grid gap-3 sm:grid-cols-4 text-sm">
+                  <div>
+                    <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+                      Precio de lista
+                    </span>
+                    <strong className="text-neutral-900 dark:text-white font-tabular">
+                      {pesos(simulacion.precio_lista_centavos)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+                      Total a pagar ({simulacion.cuotas_n} cuotas)
+                    </span>
+                    <strong className="text-neutral-900 dark:text-white font-tabular">
+                      {pesos(simulacion.total_a_pagar_centavos)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+                      Valor cuota mensual
+                    </span>
+                    <strong className="text-emerald-800 dark:text-emerald-300 font-tabular">
+                      {pesos(simulacion.cuota_estandar_centavos)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="block text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
+                      Tasa mensual / CFT
+                    </span>
+                    <strong className="text-neutral-900 dark:text-white font-tabular">
+                      {(simulacion.tasa_bps / 100).toFixed(2)}% /{' '}
+                      {(simulacion.cft_tea * 100).toFixed(1)}%
+                    </strong>
+                  </div>
+                </div>
+                {simulacion.cuotas_centavos.length > 0 && (
+                  <p className="border-t border-emerald-200 pt-2 text-[11px] text-neutral-700 dark:border-emerald-800/40 dark:text-neutral-300 font-tabular">
+                    Detalle por cuota:{' '}
+                    {simulacion.cuotas_centavos.map((c, i) => `C${i + 1}: ${pesos(c)}`).join(' · ')}
+                  </p>
+                )}
               </div>
             )}
           </form>
 
           <div className="space-y-3">
-            {planes.map((pl) => (
-              <div
-                key={pl.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-white/12 dark:bg-brand-900"
-              >
-                <div>
-                  <p className="font-bold text-neutral-900 dark:text-white">
-                    {pl.codigo} · v{pl.version} ({pl.estado})
-                  </p>
-                  <p className="text-xs text-neutral-500">
-                    Método: {pl.metodo} · Cuotas {pl.cuotas_min} a {pl.cuotas_max} · Tramos:{' '}
-                    {pl.tramos
-                      .map((t) => `${t.cuotas_desde}-${t.cuotas_hasta}: ${t.tasa_bps / 100}%`)
-                      .join(' | ')}
-                  </p>
-                </div>
-                {puedeEditarPlanes && pl.estado === 'aprobado' && (
-                  <button
-                    type="button"
-                    disabled={isPending}
-                    onClick={() => exec(() => clonarPlanPendienteAction(pl.id))}
-                    className="rounded-xl border border-brand-300 px-3 py-1.5 text-xs font-bold text-brand-800 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-200"
+            {planes
+              .filter((pl) => pl.codigo !== 'MIGRACION')
+              .map((pl) => {
+                const metodoLegible =
+                  pl.metodo === 'simple_sobre_lista'
+                    ? 'Interés simple mensual sobre el precio de lista'
+                    : pl.metodo === 'sin_interes'
+                      ? 'Sin interés'
+                      : pl.metodo.replace(/_/g, ' ');
+
+                return (
+                  <div
+                    key={pl.id}
+                    className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-white/12 dark:bg-brand-900"
                   >
-                    Clonar versión pendiente
-                  </button>
-                )}
-              </div>
-            ))}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-base font-bold text-neutral-900 dark:text-white">
+                          {pl.codigo === 'GENERAL'
+                            ? 'Plan General de Financiación'
+                            : `Plan ${pl.codigo}`}
+                        </p>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                          {pl.estado === 'aprobado' ? 'Vigente' : 'Pendiente de aprobación'}
+                        </span>
+                        <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                          Versión {pl.version}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                        {metodoLegible} · De {pl.cuotas_min} a {pl.cuotas_max} cuotas.
+                      </p>
+                      {pl.tramos.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {pl.tramos
+                            .sort((a, b) => a.cuotas_desde - b.cuotas_desde)
+                            .map((t) => (
+                              <span
+                                key={`${t.cuotas_desde}-${t.cuotas_hasta}`}
+                                className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-semibold text-neutral-700 dark:border-white/10 dark:bg-brand-950 dark:text-neutral-200"
+                              >
+                                {t.cuotas_desde} a {t.cuotas_hasta} cuotas:{' '}
+                                {t.tasa_bps === 0
+                                  ? 'Sin interés'
+                                  : `${(t.tasa_bps / 100).toFixed(0)}% mensual`}
+                              </span>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                    {puedeEditarPlanes && pl.estado === 'aprobado' && (
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => exec(() => clonarPlanPendienteAction(pl.id))}
+                        className="rounded-xl border border-neutral-300 px-3.5 py-2 text-xs font-bold text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-brand-800 cursor-pointer"
+                      >
+                        Crear nueva versión para editar
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
+              Nota: existe además un plan interno oculto llamado <em>Operaciones anteriores</em> que
+              usa el sistema solo para importar deudas viejas del Excel. No se ofrece en comercios.
+            </p>
           </div>
         </div>
       )}
@@ -579,80 +693,97 @@ export function ConfiguracionClient({
       )}
 
       {tab === 'plantillas' && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <form
-            action={(fd) => exec(() => proponerPlantillaAction(fd))}
-            className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-4 dark:border-white/12 dark:bg-brand-900"
-          >
-            <input type="hidden" name="tipo" value="autorizacion_descuento" />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
-                Editor de documentos legales
-              </h2>
-              <select
-                name="codigo"
-                value={plantillaSelCodigo}
-                onChange={(e) => {
-                  const cod = e.target.value;
-                  setPlantillaSelCodigo(cod);
-                  setCuerpoPlantilla(plantillas.find((p) => p.codigo === cod)?.cuerpo ?? '');
-                }}
-                className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-bold text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
-              >
-                <option value="autorizacion_compra">Autorización de compra</option>
-                <option value="mutuo_asociado">Mutuo con el asociado</option>
-                <option value="debito_empresa">Planilla de débito de empresa</option>
-              </select>
-            </div>
-
-            <textarea
-              name="cuerpo"
-              rows={14}
-              value={cuerpoPlantilla}
-              onChange={(e) => setCuerpoPlantilla(e.target.value)}
-              disabled={!puedeEditarPlantillas}
-              className="w-full rounded-xl border border-neutral-300 p-3 font-mono text-xs dark:border-white/15 dark:bg-brand-950"
-            />
-
-            {varsInvalidas.length > 0 && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800">
-                Variables desconocidas (rechazadas por el servidor): {varsInvalidas.join(', ')}
-              </div>
-            )}
-
-            <details className="text-xs text-neutral-500">
-              <summary className="cursor-pointer font-bold">
-                Ver variables permitidas ({VARIABLES_AUTORIZACION_PERMITIDAS.length})
-              </summary>
-              <p className="mt-2 font-mono leading-relaxed">
-                {VARIABLES_AUTORIZACION_PERMITIDAS.map((v) => `{{${v}}}`).join(' · ')}
-              </p>
-            </details>
-
-            {puedeEditarPlantillas && (
-              <div className="flex gap-2">
-                <input
-                  name="motivo"
-                  placeholder="Motivo de esta versión"
-                  className="h-10 flex-1 rounded-xl border border-neutral-300 px-3 text-xs dark:border-white/15 dark:bg-brand-950"
-                />
-                <button
-                  type="submit"
-                  disabled={isPending || varsInvalidas.length > 0}
-                  className="h-10 rounded-xl bg-brand-800 px-4 text-xs font-bold text-white disabled:opacity-50"
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-accent-300 bg-accent-50 p-4 text-xs leading-relaxed text-accent-950 dark:border-accent-700/40 dark:bg-accent-950/30 dark:text-accent-200">
+            <strong className="font-bold">¿Qué son estas plantillas?</strong> Son los 3 documentos
+            oficiales que el sistema completa solo con los datos del afiliado, comercio, monto y
+            cuotas cada vez que se aprueba una operación (listos para descargar e imprimir en PDF
+            desde <em>Operaciones → Ficha de Operación</em>):{' '}
+            <strong>1) Autorización de compra</strong>, <strong>2) Mutuo con el asociado</strong> y{' '}
+            <strong>3) Planilla de débito para la empresa</strong>. Cuando los apruebes en{' '}
+            <em>Pendientes</em>, se generan automáticamente al aprobar cada compra.{' '}
+            <em>
+              (Recomendación: que el asesor legal revise el texto antes de empezar a prestar dinero
+              real, por contradicciones detectadas en los Word originales.)
+            </em>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <form
+              action={(fd) => exec(() => proponerPlantillaAction(fd))}
+              className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-4 dark:border-white/12 dark:bg-brand-900"
+            >
+              <input type="hidden" name="tipo" value="autorizacion_descuento" />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                  Editor de documentos legales
+                </h2>
+                <select
+                  name="codigo"
+                  value={plantillaSelCodigo}
+                  onChange={(e) => {
+                    const cod = e.target.value;
+                    setPlantillaSelCodigo(cod);
+                    setCuerpoPlantilla(plantillas.find((p) => p.codigo === cod)?.cuerpo ?? '');
+                  }}
+                  className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-bold text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
                 >
-                  Proponer nueva versión
-                </button>
+                  <option value="autorizacion_compra">Autorización de compra</option>
+                  <option value="mutuo_asociado">Mutuo con el asociado</option>
+                  <option value="debito_empresa">Planilla de débito de empresa</option>
+                </select>
               </div>
-            )}
-          </form>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-3 dark:border-white/12 dark:bg-brand-900">
-            <h3 className="text-sm font-bold">Vista previa con datos de ejemplo</h3>
-            <pre className="max-h-[460px] overflow-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-4 font-sans text-xs leading-relaxed text-neutral-800 dark:bg-brand-950 dark:text-neutral-200">
-              {renderizarVistaPreviaPlantilla(cuerpoPlantilla) ||
-                'Seleccioná una plantilla para previsualizar.'}
-            </pre>
+              <textarea
+                name="cuerpo"
+                rows={14}
+                value={cuerpoPlantilla}
+                onChange={(e) => setCuerpoPlantilla(e.target.value)}
+                disabled={!puedeEditarPlantillas}
+                className="w-full rounded-xl border border-neutral-300 p-3 font-mono text-xs dark:border-white/15 dark:bg-brand-950"
+              />
+
+              {varsInvalidas.length > 0 && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800">
+                  Variables desconocidas (rechazadas por el servidor): {varsInvalidas.join(', ')}
+                </div>
+              )}
+
+              <details className="text-xs text-neutral-500">
+                <summary className="cursor-pointer font-bold">
+                  Ver variables permitidas ({VARIABLES_AUTORIZACION_PERMITIDAS.length})
+                </summary>
+                <p className="mt-2 font-mono leading-relaxed">
+                  {VARIABLES_AUTORIZACION_PERMITIDAS.map((v) => `{{${v}}}`).join(' · ')}
+                </p>
+              </details>
+
+              {puedeEditarPlantillas && (
+                <div className="flex gap-2">
+                  <input
+                    name="motivo"
+                    placeholder="Motivo de esta versión"
+                    className="h-10 flex-1 rounded-xl border border-neutral-300 px-3 text-xs dark:border-white/15 dark:bg-brand-950"
+                  />
+                  <button
+                    type="submit"
+                    disabled={isPending || varsInvalidas.length > 0}
+                    className="h-10 rounded-xl bg-brand-800 px-4 text-xs font-bold text-white disabled:opacity-50"
+                  >
+                    Proponer nueva versión
+                  </button>
+                </div>
+              )}
+            </form>
+
+            <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs space-y-3 dark:border-white/12 dark:bg-brand-900">
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+                Vista previa con datos de ejemplo
+              </h3>
+              <pre className="max-h-[460px] overflow-auto whitespace-pre-wrap rounded-xl bg-neutral-50 p-4 font-sans text-xs leading-relaxed text-neutral-800 dark:bg-brand-950 dark:text-neutral-200">
+                {renderizarVistaPreviaPlantilla(cuerpoPlantilla) ||
+                  'Seleccioná una plantilla para previsualizar.'}
+              </pre>
+            </div>
           </div>
         </div>
       )}

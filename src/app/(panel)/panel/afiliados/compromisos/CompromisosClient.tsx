@@ -73,7 +73,7 @@ export function CompromisosClient() {
             name="archivo"
             required
             accept=".xlsx,.csv,.txt"
-            className="text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-brand-100 file:px-3 file:py-2 file:font-bold file:text-brand-800"
+            className="text-xs text-neutral-600 dark:text-neutral-300"
           />
           <button
             type="submit"

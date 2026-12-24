@@ -5,19 +5,35 @@ import { z } from 'zod';
 import type { Resultado, ResultadoSimulacion } from '@/types/dominio';
 import { callRpc, callRpcVoid, jsonSchema } from './base';
 
-const simulacionPlanSchema: z.ZodType<ResultadoSimulacion> = z.object({
-  metodo: z.string(),
-  tasa_bps: z.number(),
-  cuotas_n: z.number(),
-  precio_lista_centavos: z.number(),
-  anticipo_centavos: z.number(),
-  monto_financiado_centavos: z.number(),
-  cargos_centavos: z.number(),
-  total_a_pagar_centavos: z.number(),
-  cuota_estandar_centavos: z.number(),
-  cuotas_centavos: z.array(z.number()),
-  cft_tea: z.number(),
-});
+const simulacionPlanRawSchema = z
+  .object({
+    metodo: z.string(),
+    tasa_mensual_bps: z.number(),
+    cuotas_n: z.number(),
+    precio_lista: z.number(),
+    anticipo: z.number(),
+    monto_financiado: z.number(),
+    cargos: z.number(),
+    total_a_pagar: z.number(),
+    cuota: z.number(),
+    cuotas: z.array(z.number()),
+    cft_tea: z.number(),
+  })
+  .transform((raw): ResultadoSimulacion => ({
+    metodo: raw.metodo,
+    tasa_bps: raw.tasa_mensual_bps,
+    cuotas_n: raw.cuotas_n,
+    precio_lista_centavos: raw.precio_lista,
+    anticipo_centavos: raw.anticipo,
+    monto_financiado_centavos: raw.monto_financiado,
+    cargos_centavos: raw.cargos,
+    total_a_pagar_centavos: raw.total_a_pagar,
+    cuota_estandar_centavos: raw.cuota,
+    cuotas_centavos: raw.cuotas,
+    cft_tea: raw.cft_tea,
+  }));
+
+const simulacionPlanSchema: z.ZodType<ResultadoSimulacion> = simulacionPlanRawSchema;
 
 // ---------------------------------------------------------------------------
 // Configuration: parameters, plans simulator and double-control approval

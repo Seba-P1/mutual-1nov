@@ -86,17 +86,17 @@ export async function simularPlanConfigAction(formData: FormData): Promise<{
   resultado?: ResultadoSimulacion;
 }> {
   await requireCapacidad('config.ver');
-  const codigo = String(formData.get('plan') ?? '').trim();
+  const planId = String(formData.get('plan') ?? '').trim();
   const cuotas = Number.parseInt(String(formData.get('cuotas') ?? '1'), 10);
   const precioCentavos = parsearPesosACentavos(String(formData.get('precio') ?? '0'));
   const anticipoCentavos = parsearPesosACentavos(String(formData.get('anticipo') ?? '0'));
 
-  if (!codigo || precioCentavos <= 0 || Number.isNaN(cuotas) || cuotas < 1) {
+  if (!planId || precioCentavos <= 0 || Number.isNaN(cuotas) || cuotas < 1) {
     return { ok: false, mensaje: 'Completá plan, precio mayor a 0 y cantidad de cuotas.' };
   }
 
   const res = await rpcSimularPlan({
-    p_plan: codigo,
+    p_plan: planId,
     p_precio_centavos: precioCentavos,
     p_cuotas: cuotas,
     p_anticipo: anticipoCentavos,

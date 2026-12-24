@@ -25,6 +25,8 @@ export function MfaForm({
 }: MfaFormProps) {
   const [modoRecuperacion, setModoRecuperacion] = useState(false);
   const [copiado, setCopiado] = useState(false);
+  const [claveCopiada, setClaveCopiada] = useState(false);
+  const [mostrarClaveManual, setMostrarClaveManual] = useState(false);
 
   const [estadoTotp, accionTotp, pendienteTotp] = useActionState(
     verificarTotpAction,
@@ -104,11 +106,16 @@ export function MfaForm({
           <input type="hidden" name="esEnrolamiento" value={esEnrolamiento ? '1' : '0'} />
 
           {esEnrolamiento && qrCode && (
-            <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-center dark:border-neutral-800 dark:bg-neutral-950">
-              <p className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-                Escaneá este código QR con tu aplicación autenticadora (Google Authenticator, Authy,
-                1Password o Microsoft Authenticator).
-              </p>
+            <div className="space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-center dark:border-neutral-800 dark:bg-neutral-950">
+              <div className="space-y-1">
+                <p className="text-xs font-bold text-neutral-900 dark:text-white">
+                  Se configura una sola vez
+                </p>
+                <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                  Abrí tu app autenticadora (no la cámara común del celular) y escaneá este QR.
+                </p>
+              </div>
+
               <div className="mx-auto inline-block rounded-2xl bg-white p-3 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -119,14 +126,70 @@ export function MfaForm({
                   className="h-44 w-44"
                 />
               </div>
+
+              {/* Install links */}
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0 text-[11px]">
+                <span className="inline-flex min-h-[44px] items-center text-neutral-500 dark:text-neutral-400">
+                  ¿No tenés la app?
+                </span>
+                <a
+                  href="https://support.google.com/accounts/answer/1066447?hl=es"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center font-semibold text-neutral-800 underline underline-offset-2 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white"
+                >
+                  Google Authenticator
+                </a>
+                <span aria-hidden="true" className="text-neutral-400">
+                  ·
+                </span>
+                <a
+                  href="https://www.microsoft.com/es-ar/security/mobile-authenticator-app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center font-semibold text-neutral-800 underline underline-offset-2 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white"
+                >
+                  Microsoft Authenticator
+                </a>
+              </div>
+
               {secret && (
-                <div className="text-left">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-                    Clave manual (si no podés escanear)
-                  </p>
-                  <p className="mt-1 break-all rounded-lg bg-white px-3 py-2 font-mono text-xs font-semibold text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
-                    {secret}
-                  </p>
+                <div className="space-y-2 border-t border-neutral-200 pt-2 dark:border-neutral-800">
+                  <button
+                    type="button"
+                    onClick={() => setMostrarClaveManual((v) => !v)}
+                    className="inline-flex items-center text-xs font-semibold text-neutral-700 underline underline-offset-4 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white cursor-pointer"
+                  >
+                    {mostrarClaveManual
+                      ? 'Ocultar clave manual'
+                      : 'Escribir la clave a mano (si el QR no abre)'}
+                  </button>
+
+                  {mostrarClaveManual && (
+                    <div className="space-y-2 rounded-xl border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-900">
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+                        Clave de configuración
+                      </p>
+                      <p className="break-all font-mono text-xs font-bold tracking-wider text-neutral-900 dark:text-neutral-100">
+                        {secret}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(secret);
+                            setClaveCopiada(true);
+                            setTimeout(() => setClaveCopiada(false), 2500);
+                          } catch {
+                            // Ignore clipboard errors on restricted contexts
+                          }
+                        }}
+                        className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-neutral-300 bg-neutral-50 px-3 text-xs font-bold text-neutral-800 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
+                      >
+                        {claveCopiada ? 'Clave copiada' : 'Copiar clave'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -7,6 +7,7 @@ import {
   asignarRolPanelAction,
   crearUsuarioConAccesoAction,
   quitarRolPanelAction,
+  restablecerMfaUsuarioAction,
   setCapacidadRolPanelAction,
 } from './actions';
 
@@ -52,6 +53,7 @@ interface GestionUsuariosClientProps {
   comercios: Array<{ id: string; nombre_fantasia: string }>;
   puedeEditarMatriz: boolean;
   puedeGestionarUsuarios: boolean;
+  esSuperAdmin: boolean;
 }
 
 export function GestionUsuariosClient({
@@ -64,6 +66,7 @@ export function GestionUsuariosClient({
   comercios,
   puedeEditarMatriz,
   puedeGestionarUsuarios,
+  esSuperAdmin,
 }: GestionUsuariosClientProps) {
   const router = useRouter();
   const [tab, setTab] = useState<'asignaciones' | 'nuevo' | 'matriz'>(
@@ -81,6 +84,10 @@ export function GestionUsuariosClient({
   // Assign existing user form state
   const [rolSel, setRolSel] = useState('');
   const [rolCrear, setRolCrear] = useState('secretaria');
+  const [usuarioResetMfa, setUsuarioResetMfa] = useState<{
+    usuarioId: string;
+    nombre: string;
+  } | null>(null);
 
   const mapaCapacidad = new Set(matrizRoles.map((r) => `${r.rol}::${r.capacidad}`));
 
@@ -140,6 +147,18 @@ export function GestionUsuariosClient({
     startTransition(async () => {
       const res = await setCapacidadRolPanelAction(rol, capacidad, !actual);
       setFeedback({ tipo: res.ok ? 'ok' : 'error', texto: res.mensaje });
+      if (res.ok) router.refresh();
+    });
+  }
+
+  function handleConfirmarResetMfa() {
+    if (!usuarioResetMfa) return;
+    setFeedback(null);
+    const targetId = usuarioResetMfa.usuarioId;
+    startTransition(async () => {
+      const res = await restablecerMfaUsuarioAction(targetId);
+      setFeedback({ tipo: res.ok ? 'ok' : 'error', texto: res.mensaje });
+      setUsuarioResetMfa(null);
       if (res.ok) router.refresh();
     });
   }
@@ -339,14 +358,33 @@ export function GestionUsuariosClient({
                       {a.empresaNombre ?? a.comercioNombre ?? 'Mutual (global)'}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        disabled={isPending}
-                        onClick={() => handleQuitarRol(a.id)}
-                        className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800/40 dark:text-red-300"
-                      >
-                        Quitar
-                      </button>
+                      <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                        {esSuperAdmin && (
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            onClick={() =>
+                              setUsuarioResetMfa({
+                                usuarioId: a.usuario_id,
+                                nombre: a.perfil
+                                  ? `${a.perfil.apellido}, ${a.perfil.nombre}`
+                                  : a.usuario_id,
+                              })
+                            }
+                            className="rounded-lg border border-amber-300 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-700/50 dark:text-amber-300 dark:hover:bg-amber-950/30 cursor-pointer"
+                          >
+                            Restablecer segundo factor
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          disabled={isPending}
+                          onClick={() => handleQuitarRol(a.id)}
+                          className="rounded-lg border border-red-200 px-2.5 py-1 text-xs font-bold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-800/40 dark:text-red-300 cursor-pointer"
+                        >
+                          Quitar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -531,6 +569,49 @@ export function GestionUsuariosClient({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {usuarioResetMfa && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-reset-mfa-titulo"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+        >
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl dark:border-white/12 dark:bg-brand-900">
+            <h3
+              id="modal-reset-mfa-titulo"
+              className="text-base font-bold text-neutral-900 dark:text-white"
+            >
+              ¿Restablecer segundo factor?
+            </h3>
+            <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Se eliminarán los dispositivos autenticadores y códigos de recuperación de{' '}
+              <strong className="font-semibold text-neutral-900 dark:text-white">
+                {usuarioResetMfa.nombre}
+              </strong>
+              . Esta acción queda registrada en la auditoría y en su próximo ingreso deberá volver a
+              configurar el segundo factor.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => setUsuarioResetMfa(null)}
+                className="h-10 rounded-xl border border-neutral-300 px-4 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/10 cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleConfirmarResetMfa}
+                className="h-10 rounded-xl bg-amber-600 px-4 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
+              >
+                {isPending ? 'Restableciendo…' : 'Confirmar restablecimiento'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

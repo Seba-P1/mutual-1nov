@@ -8,6 +8,7 @@ import {
   sincronizarRolesAuth,
 } from '@/lib/auth/activacion';
 import { requireCapacidad } from '@/lib/auth/guardas';
+import { esSuperAdminActivo, restablecerMfaDeUsuario } from '@/lib/auth/mfa';
 import { rpcAsignarRol, rpcQuitarRol, rpcSetCapacidadRol } from '@/lib/rpc/seguridad';
 import { rpcAsignarRolEmpresa } from '@/lib/rpc/usuarios';
 import { crearClienteAdmin } from '@/lib/supabase/admin';
@@ -166,4 +167,38 @@ export async function crearUsuarioConAccesoAction(formData: FormData): Promise<{
     mensaje: `Usuario ${nombre} ${apellido} creado con rol "${rol}" y cambio de clave obligatorio.`,
     ...(cuenta.claveTemporal ? { claveTemporal: cuenta.claveTemporal } : {}),
   };
+}
+
+/**
+ * Resets MFA factors and recovery codes for a user. Strictly restricted to `super_admin`.
+ */
+export async function restablecerMfaUsuarioAction(targetUserId: string): Promise<{
+  ok: boolean;
+  mensaje: string;
+}> {
+  const usuario = await requireCapacidad('usuarios.gestionar');
+
+  if (!esSuperAdminActivo(usuario.roles)) {
+    return {
+      ok: false,
+      mensaje: 'Solo un Super Admin puede restablecer el segundo factor.',
+    };
+  }
+
+  const limpio = targetUserId.trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(limpio)) {
+    return { ok: false, mensaje: 'Identificador de usuario inválido.' };
+  }
+
+  const res = await restablecerMfaDeUsuario({
+    targetUserId: limpio,
+    actorId: usuario.id,
+  });
+
+  if (res.ok) {
+    revalidatePath('/panel/usuarios');
+    revalidatePath('/panel/auditoria');
+  }
+
+  return { ok: res.ok, mensaje: res.mensaje };
 }

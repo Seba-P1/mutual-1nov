@@ -111,3 +111,106 @@ export async function consumirCodigoRecuperacionYReiniciarTotp(params: {
 
   return { ok: true, restantes: resultado.hashesRestantes.length };
 }
+
+/**
+ * Pure helper to determine whether the given user has an active `super_admin` role.
+ */
+export function esSuperAdminActivo(
+  roles: ReadonlyArray<{ rol: string; activo: boolean }>,
+): boolean {
+  return roles.some((r) => r.rol === 'super_admin' && r.activo);
+}
+
+/**
+ * Removes all MFA factors and recovery code hashes for a target user via service_role
+ * and records an immutable entry in `public.auditoria`.
+ * Caller MUST verify `super_admin` role before invoking this function.
+ */
+export async function restablecerMfaDeUsuario(params: {
+  targetUserId: string;
+  actorId: string;
+}): Promise<{ ok: boolean; mensaje: string; factoresEliminados?: number }> {
+  const admin = crearClienteAdmin();
+
+  const { data: userData, error: getErr } = await admin.auth.admin.getUserById(params.targetUserId);
+  if (getErr || !userData?.user) {
+    return { ok: false, mensaje: 'No se encontró el usuario en el sistema de autenticación.' };
+  }
+
+  const { data: factorsData, error: listErr } = await admin.auth.admin.mfa.listFactors({
+    userId: params.targetUserId,
+  });
+  if (listErr) {
+    return {
+      ok: false,
+      mensaje: `No se pudieron consultar los factores de doble factor: ${listErr.message}`,
+    };
+  }
+
+  const factores = factorsData?.factors ?? [];
+  const tipos = factores.map((f) => f.factor_type);
+  let eliminados = 0;
+
+  for (const factor of factores) {
+    const { error: delErr } = await admin.auth.admin.mfa.deleteFactor({
+      id: factor.id,
+      userId: params.targetUserId,
+    });
+    if (delErr) {
+      return {
+        ok: false,
+        mensaje: `No se pudo eliminar un factor MFA (${factor.id}): ${delErr.message}`,
+      };
+    }
+    eliminados += 1;
+  }
+
+  const metaActual = (userData.user.app_metadata ?? {}) as Record<string, unknown>;
+  const { error: updErr } = await admin.auth.admin.updateUserById(params.targetUserId, {
+    app_metadata: {
+      ...metaActual,
+      [KEY_RECOVERY_HASHES]: [],
+    },
+  });
+
+  if (updErr) {
+    return {
+      ok: false,
+      mensaje: `Se quitaron los factores, pero no se pudieron limpiar los códigos de recuperación: ${updErr.message}`,
+    };
+  }
+
+  // Record immutable audit event
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { error: auditErr } = await (admin.from('auditoria') as any).insert({
+    actor_id: params.actorId,
+    accion: 'MFA_RESTABLECER',
+    entidad: 'auth.users',
+    entidad_id: params.targetUserId,
+    antes: {
+      factores_eliminados: eliminados,
+      tipos,
+    },
+    despues: {
+      factores_activos: 0,
+      codigos_recuperacion: 0,
+    },
+    origen: 'panel/usuarios',
+  });
+
+  if (auditErr) {
+    return {
+      ok: false,
+      mensaje: `Se restableció el doble factor, pero falló el registro de auditoría: ${auditErr.message}`,
+    };
+  }
+
+  return {
+    ok: true,
+    factoresEliminados: eliminados,
+    mensaje:
+      eliminados > 0
+        ? `Segundo factor restablecido (${eliminados} ${eliminados === 1 ? 'dispositivo eliminado' : 'dispositivos eliminados'}). En su próximo ingreso deberá configurarlo nuevamente.`
+        : 'El usuario no tenía factores activos; se limpiaron los códigos de recuperación.',
+  };
+}

@@ -5,6 +5,7 @@ import { redirect, notFound } from 'next/navigation';
 import type { UsuarioActual, UsuarioRolResuelto, Zona } from '@/types/dominio';
 import type { Database } from '@/types/db.types';
 import {
+  esMfaEmpresaObligatorio,
   requiereMfaPorRoles,
   ROLES_POR_ZONA,
   RUTA_LOGIN,
@@ -120,7 +121,7 @@ export async function requireZona(zona: Zona): Promise<UsuarioActual> {
     redirect(RUTAS_ZONA.publico);
   }
 
-  if (zona === 'panel' || zona === 'empresa') {
+  if (zona === 'panel' || (zona === 'empresa' && esMfaEmpresaObligatorio())) {
     const { aal2 } = await verificarNivelAal2();
     if (!aal2) {
       redirect(RUTA_MFA);
@@ -133,7 +134,8 @@ export async function requireZona(zona: Zona): Promise<UsuarioActual> {
 /**
  * Requires the user to have a specific capability. Returns 404 (not
  * "forbidden") to avoid revealing the existence of protected resources.
- * Staff accounts and company admins must also hold a verified MFA (AAL2) session.
+ * Staff accounts (and company admins only when MFA_EMPRESA_OBLIGATORIO=true)
+ * must also hold a verified MFA (AAL2) session.
  */
 export async function requireCapacidad(capacidad: string): Promise<UsuarioActual> {
   const usuario = await requireUsuario();

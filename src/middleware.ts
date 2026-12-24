@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 import {
+  esMfaEmpresaObligatorio,
+  obtenerHorasSesionPersonal,
   obtenerZonaDefaultPorRoles,
   ROLES_POR_ZONA,
   RUTA_CAMBIAR_CLAVE,
@@ -122,10 +124,10 @@ export async function middleware(request: NextRequest) {
     }
 
     if (zona === 'panel' || zona === 'empresa') {
-      // Task 2.11: Re-authenticate after 8 hours of inactivity
+      // Re-authenticate after configured inactivity window (default 12 hours via SESION_PERSONAL_HORAS)
       const ultimoIngreso = user.last_sign_in_at ? new Date(user.last_sign_in_at).getTime() : 0;
-      const MAX_INACTIVIDAD_PANEL_MS = 8 * 60 * 60 * 1000; // 8 horas
-      if (ultimoIngreso > 0 && Date.now() - ultimoIngreso > MAX_INACTIVIDAD_PANEL_MS) {
+      const maxInactividadMs = obtenerHorasSesionPersonal() * 60 * 60 * 1000;
+      if (ultimoIngreso > 0 && Date.now() - ultimoIngreso > maxInactividadMs) {
         await supabase.auth.signOut();
         const url = request.nextUrl.clone();
         url.pathname = RUTA_LOGIN;
@@ -133,12 +135,15 @@ export async function middleware(request: NextRequest) {
         return redirigirConCsp(url);
       }
 
-      // Mandatory MFA (AAL2) for /panel and /empresa
-      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aalData?.currentLevel !== 'aal2') {
-        const url = request.nextUrl.clone();
-        url.pathname = RUTA_MFA;
-        return redirigirConCsp(url);
+      // Mandatory MFA (AAL2) for /panel (doc 31); optional for /empresa via MFA_EMPRESA_OBLIGATORIO
+      const exigeMfaZona = zona === 'panel' || (zona === 'empresa' && esMfaEmpresaObligatorio());
+      if (exigeMfaZona) {
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData?.currentLevel !== 'aal2') {
+          const url = request.nextUrl.clone();
+          url.pathname = RUTA_MFA;
+          return redirigirConCsp(url);
+        }
       }
     }
   }

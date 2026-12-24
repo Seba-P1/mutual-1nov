@@ -52,12 +52,28 @@ describe('ROLES_POR_ZONA y matriz de capacidades (Etapas 1, 2 y 3)', () => {
     expect(obtenerZonaDefaultPorRoles(['gestor_comercios'])).toBe('/panel');
     expect(obtenerZonaDefaultPorRoles(['super_admin'])).toBe('/panel');
 
+    const prevMfaEmpresa = process.env.MFA_EMPRESA_OBLIGATORIO;
+    delete process.env.MFA_EMPRESA_OBLIGATORIO;
+
     expect(requiereMfaPorRoles(['afiliado'])).toBe(false);
     expect(requiereMfaPorRoles(['vendedor'])).toBe(false);
-    expect(requiereMfaPorRoles(['empresa'])).toBe(true);
+    expect(requiereMfaPorRoles(['admin_comercio'])).toBe(false);
+    expect(requiereMfaPorRoles(['empresa'])).toBe(false);
     expect(requiereMfaPorRoles(['comision'])).toBe(true);
     expect(requiereMfaPorRoles(['gestor_comercios'])).toBe(true);
     expect(requiereMfaPorRoles(['secretaria'])).toBe(true);
+
+    process.env.MFA_EMPRESA_OBLIGATORIO = 'true';
+    expect(requiereMfaPorRoles(['empresa'])).toBe(true);
+    expect(requiereMfaPorRoles(['afiliado'])).toBe(false);
+    expect(requiereMfaPorRoles(['vendedor'])).toBe(false);
+    expect(requiereMfaPorRoles(['admin_comercio'])).toBe(false);
+
+    if (prevMfaEmpresa === undefined) {
+      delete process.env.MFA_EMPRESA_OBLIGATORIO;
+    } else {
+      process.env.MFA_EMPRESA_OBLIGATORIO = prevMfaEmpresa;
+    }
   });
 
   it('verifica la separación de capacidades de Etapa 3 para comision, gestor_comercios, empresa y admin_plataforma', () => {

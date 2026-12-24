@@ -88,12 +88,12 @@ export default async function MfaPage() {
             priority
           />
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-            {esEnrolamiento ? 'Configurar verificación en dos pasos' : 'Verificación en dos pasos'}
+            {esEnrolamiento ? 'Activá tu segundo factor' : 'Verificación en dos pasos'}
           </h1>
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
             {esEnrolamiento
-              ? 'El acceso al panel administrativo requiere autenticación de doble factor (TOTP).'
-              : 'Ingresá el código de 6 dígitos generado por tu aplicación autenticadora.'}
+              ? 'Se configura una sola vez para proteger el panel administrativo.'
+              : 'Escribí el código de 6 dígitos de tu app autenticadora.'}
           </p>
         </div>
 

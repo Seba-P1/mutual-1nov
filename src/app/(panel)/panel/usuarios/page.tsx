@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { requireUsuario, tieneCapacidad } from '@/lib/auth/guardas';
+import { esSuperAdminActivo } from '@/lib/auth/mfa';
 import { crearClienteServidor } from '@/lib/supabase/server';
 
 import {
@@ -21,6 +22,7 @@ export default async function UsuariosPanelPage() {
   const usuario = await requireUsuario();
   const puedeGestionarUsuarios = tieneCapacidad(usuario, 'usuarios.gestionar');
   const puedeEditarMatriz = tieneCapacidad(usuario, 'config.roles.editar');
+  const esSuperAdmin = esSuperAdminActivo(usuario.roles);
 
   if (!puedeGestionarUsuarios && !puedeEditarMatriz) {
     notFound();
@@ -110,6 +112,7 @@ export default async function UsuariosPanelPage() {
         comercios={(comRes.data ?? []) as Array<{ id: string; nombre_fantasia: string }>}
         puedeEditarMatriz={puedeEditarMatriz}
         puedeGestionarUsuarios={puedeGestionarUsuarios}
+        esSuperAdmin={esSuperAdmin}
       />
     </div>
   );

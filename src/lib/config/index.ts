@@ -54,8 +54,25 @@ export function obtenerZonaDefaultPorRoles(roles: readonly string[]): string {
   return RUTA_LOGIN;
 }
 
+/** Whether company portal (/empresa) enforces mandatory MFA. Default: false (optional). */
+export function esMfaEmpresaObligatorio(): boolean {
+  return process.env.MFA_EMPRESA_OBLIGATORIO === 'true';
+}
+
+/** Inactivity timeout (in hours) for staff sessions in /panel and /empresa. Default: 12. */
+export function obtenerHorasSesionPersonal(): number {
+  const raw = Number(process.env.SESION_PERSONAL_HORAS);
+  if (!Number.isFinite(raw) || raw <= 0) {
+    return 12;
+  }
+  return raw;
+}
+
 export function requiereMfaPorRoles(roles: readonly string[]): boolean {
-  return roles.some((r) => ROLES_POR_ZONA.panel.includes(r) || ROLES_POR_ZONA.empresa.includes(r));
+  const exigeEmpresa = esMfaEmpresaObligatorio();
+  return roles.some(
+    (r) => ROLES_POR_ZONA.panel.includes(r) || (exigeEmpresa && ROLES_POR_ZONA.empresa.includes(r)),
+  );
 }
 
 /** Routes that don't require authentication. */

@@ -26,7 +26,7 @@ export function ComercioNav({ usuario }: ComercioNavProps) {
   return (
     <>
       {/* Header Desktop & Tablet */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200/80 bg-white/70 dark:border-white/10 dark:bg-neutral-900/70">
+      <header className="sticky top-0 z-30 border-b border-neutral-200/60 bg-white/65 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/65">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           {/* Logo / Marca */}
           <Link

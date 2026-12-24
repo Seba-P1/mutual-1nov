@@ -37,7 +37,7 @@ export function PublicHeader() {
         Saltar al contenido
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-brand-950">
+      <header className="sticky top-0 z-40 border-b border-neutral-200/60 bg-white/65 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/65">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
           {/* Marca */}
           <Link

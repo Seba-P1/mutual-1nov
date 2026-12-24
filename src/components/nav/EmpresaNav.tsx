@@ -13,7 +13,7 @@ export function EmpresaNav({ usuario }: { usuario: UsuarioActual }) {
   const esInicio = pathname === '/empresa';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white dark:border-white/10 dark:bg-brand-950">
+    <header className="sticky top-0 z-30 border-b border-neutral-200/60 bg-white/65 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/65">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link href="/empresa" className="flex items-center gap-3">

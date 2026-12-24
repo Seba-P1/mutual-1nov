@@ -367,7 +367,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
       {/* CONTENIDO PRINCIPAL + HEADER MOBILE */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Header Superior Mobile */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-4 lg:hidden dark:border-white/10 dark:bg-brand-900">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-200/60 bg-white/65 px-4 backdrop-blur-xl backdrop-saturate-150 lg:hidden dark:border-white/10 dark:bg-brand-900/65">
           <Link href="/panel" className="flex items-center gap-2">
             <Image
               src="/imagenes/logo-mutual.png"

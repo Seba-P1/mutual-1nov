@@ -112,6 +112,28 @@ export async function loginConDni(
     data: { user },
   } = await supabase.auth.getUser();
 
+  const roles = (user?.app_metadata?.roles as string[] | undefined) ?? [];
+  const estadoAcceso = user?.app_metadata?.estado_acceso as string | undefined;
+
+  if (roles.length === 0) {
+    await supabase.auth.signOut();
+    if (estadoAcceso === 'pendiente') {
+      return {
+        error:
+          'Tu solicitud de acceso todavía está pendiente de verificación. Apenas sea aprobada vas a poder ingresar.',
+      };
+    }
+    if (estadoAcceso === 'rechazado') {
+      return {
+        error:
+          'Tu solicitud de acceso fue rechazada. Comunicate con la oficina de la Mutual para regularizarla.',
+      };
+    }
+    return {
+      error: 'Tu cuenta todavía no tiene un rol asignado. Comunicate con la Mutual.',
+    };
+  }
+
   redirect(resolverDestinoPostLogin(user?.app_metadata));
 }
 

@@ -7,6 +7,12 @@ import {
   activarCuentaAfiliado,
   type ResultadoActivacionAcceso,
 } from '@/lib/auth/activacion';
+import {
+  aprobarSolicitudAcceso,
+  obtenerSolicitudAccesoPorId,
+  rechazarSolicitudAcceso,
+  type TipoSolicitudAcceso,
+} from '@/lib/auth/solicitudes-acceso';
 import { requireUsuario, tieneCapacidad } from '@/lib/auth/guardas';
 import {
   aprobarSolicitudAfiliacion,
@@ -140,4 +146,69 @@ export async function activarAccesoComercioAction(params: {
     revalidatePath('/panel/comercios');
   }
   return resultado;
+}
+
+function puedeGestionarTipoAcceso(
+  usuario: Parameters<typeof tieneCapacidad>[0],
+  tipo: TipoSolicitudAcceso,
+): boolean {
+  if (tipo === 'afiliado') {
+    const soloAdminPlat = usuario.roles.every((r) => r.rol === 'admin_plataforma');
+    return !soloAdminPlat && tieneCapacidad(usuario, 'solicitudes.afiliacion.gestionar');
+  }
+  if (tipo === 'comercio_admin' || tipo === 'comercio_vendedor') {
+    return (
+      tieneCapacidad(usuario, 'solicitudes.comercio.gestionar') ||
+      tieneCapacidad(usuario, 'usuarios.gestionar')
+    );
+  }
+  return (
+    tieneCapacidad(usuario, 'usuarios.gestionar') ||
+    tieneCapacidad(usuario, 'config.calendario.editar')
+  );
+}
+
+export async function aprobarSolicitudAccesoAction(
+  solicitudId: string,
+): Promise<{ ok: boolean; mensaje: string }> {
+  const usuario = await requireUsuario();
+  const sol = await obtenerSolicitudAccesoPorId(solicitudId);
+  if (!sol) {
+    return { ok: false, mensaje: 'No se encontró la solicitud de acceso.' };
+  }
+  if (!puedeGestionarTipoAcceso(usuario, sol.tipo)) {
+    return { ok: false, mensaje: 'No tenés permisos para aprobar este tipo de acceso.' };
+  }
+
+  const res = await aprobarSolicitudAcceso({ solicitudId, revisorId: usuario.id });
+  if (res.ok) {
+    revalidatePath('/panel/solicitudes');
+    revalidatePath('/panel/usuarios');
+    revalidatePath('/panel/afiliados');
+    revalidatePath('/panel/comercios');
+    revalidatePath('/panel/empresas');
+    revalidatePath('/comercio/equipo');
+  }
+  return res;
+}
+
+export async function rechazarSolicitudAccesoAction(
+  solicitudId: string,
+  motivo: string,
+): Promise<{ ok: boolean; mensaje: string }> {
+  const usuario = await requireUsuario();
+  const sol = await obtenerSolicitudAccesoPorId(solicitudId);
+  if (!sol) {
+    return { ok: false, mensaje: 'No se encontró la solicitud de acceso.' };
+  }
+  if (!puedeGestionarTipoAcceso(usuario, sol.tipo)) {
+    return { ok: false, mensaje: 'No tenés permisos para rechazar este tipo de acceso.' };
+  }
+
+  const res = await rechazarSolicitudAcceso({ solicitudId, revisorId: usuario.id, motivo });
+  if (res.ok) {
+    revalidatePath('/panel/solicitudes');
+    revalidatePath('/comercio/equipo');
+  }
+  return res;
 }

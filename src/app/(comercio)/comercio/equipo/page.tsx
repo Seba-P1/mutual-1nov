@@ -2,8 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { requireCapacidad } from '@/lib/auth/guardas';
+import { listarSolicitudesAcceso, type SolicitudAccesoRow } from '@/lib/auth/solicitudes-acceso';
 import { crearClienteAdmin } from '@/lib/supabase/admin';
-import { agregarVendedorComercioAction, quitarRolEquipoComercioAction } from './actions';
+import {
+  agregarVendedorComercioAction,
+  aprobarVendedorSolicitudAction,
+  quitarRolEquipoComercioAction,
+  rechazarVendedorSolicitudAction,
+} from './actions';
 
 export const metadata: Metadata = {
   title: 'Equipo y Sucursales — Comercio',
@@ -24,6 +30,7 @@ export default async function ComercioEquipoPage() {
   );
 
   let miembros: MiembroEquipoRow[] = [];
+  let solicitudesPendientes: SolicitudAccesoRow[] = [];
   let sucursales: Array<{
     id: string;
     nombre: string;
@@ -33,7 +40,7 @@ export default async function ComercioEquipoPage() {
 
   if (comercioIds.length > 0) {
     const admin = crearClienteAdmin();
-    const [rolesRes, sucRes] = await Promise.all([
+    const [rolesRes, sucRes, solRes] = await Promise.all([
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (admin.from('usuario_rol') as any)
         .select('id, rol, activo, sucursales(nombre), perfiles(nombre, apellido, dni)')
@@ -46,9 +53,15 @@ export default async function ComercioEquipoPage() {
         .in('comercio_id', comercioIds)
         .eq('activa', true)
         .order('nombre'),
+      listarSolicitudesAcceso({
+        estado: 'pendiente',
+        comercioIds,
+        tipos: ['comercio_vendedor'],
+      }),
     ]);
 
     miembros = (rolesRes.data ?? []) as MiembroEquipoRow[];
+    solicitudesPendientes = solRes;
     sucursales = (sucRes.data ?? []) as Array<{
       id: string;
       nombre: string;
@@ -131,6 +144,73 @@ export default async function ComercioEquipoPage() {
               </button>
             </div>
           </form>
+        )}
+
+        {/* Solicitudes pendientes de vendedores auto-registrados */}
+        {solicitudesPendientes.length > 0 && (
+          <section className="rounded-2xl border border-accent-200/70 bg-white overflow-hidden dark:border-accent-800/40 dark:bg-brand-900">
+            <div className="border-b border-neutral-100 px-5 py-4 dark:border-white/10">
+              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                Solicitudes pendientes de aprobación ({solicitudesPendientes.length})
+              </h2>
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                Vendedores que ya eligieron su contraseña y esperan tu habilitación.
+              </p>
+            </div>
+            <div className="divide-y divide-neutral-100 dark:divide-white/10">
+              {solicitudesPendientes.map((sol) => (
+                <div
+                  key={sol.id}
+                  className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-neutral-900 dark:text-white">
+                      {sol.apellido}, {sol.nombre}{' '}
+                      <span className="font-mono text-xs font-normal text-neutral-500">
+                        DNI {sol.dni}
+                      </span>
+                    </p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      {sol.telefono ? `Tel: ${sol.telefono}` : ''}
+                      {sol.sucursales?.nombre ? ` · ${sol.sucursales.nombre}` : ''}
+                      {sol.direccion_sucursal ? ` · ${sol.direccion_sucursal}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <form
+                      action={async () => {
+                        'use server';
+                        await aprobarVendedorSolicitudAction(sol.id);
+                      }}
+                    >
+                      <button
+                        type="submit"
+                        className="inline-flex h-9 items-center rounded-xl bg-brand-700 px-3.5 text-xs font-bold text-white hover:bg-brand-800 cursor-pointer"
+                      >
+                        Aprobar
+                      </button>
+                    </form>
+                    <form
+                      action={async () => {
+                        'use server';
+                        await rechazarVendedorSolicitudAction(
+                          sol.id,
+                          'Rechazado por el responsable del comercio',
+                        );
+                      }}
+                    >
+                      <button
+                        type="submit"
+                        className="inline-flex h-9 items-center rounded-xl border border-rose-200 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                      >
+                        Rechazar
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Miembros */}

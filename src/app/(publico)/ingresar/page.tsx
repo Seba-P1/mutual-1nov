@@ -88,18 +88,27 @@ export default async function IngresarPage({
           captchaInicialEmail={captchaInicialEmail}
         />
 
-        {/* Member and merchant application links */}
-        <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 text-center text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
-          <p className="font-medium">
+        {/* First-time access & application links */}
+        <div className="rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 text-center text-xs text-neutral-600 space-y-2.5 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400">
+          <p className="font-medium text-neutral-800 dark:text-neutral-200">
+            ¿Es tu primera vez?{' '}
+            <Link
+              href="/activar-acceso"
+              className="font-bold text-brand-700 underline underline-offset-4 hover:text-brand-800 dark:text-accent-400 dark:hover:text-accent-300"
+            >
+              Creá tu acceso con tu DNI
+            </Link>
+          </p>
+          <p>
             ¿Todavía no sos afiliado?{' '}
             <Link
               href="/afiliarse"
-              className="font-bold text-brand-700 underline underline-offset-4 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
+              className="font-semibold text-neutral-700 underline underline-offset-2 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
             >
               Completá tu solicitud acá
             </Link>
           </p>
-          <p className="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
             ¿Tenés un comercio y querés sumarte?{' '}
             <Link
               href="/adherir-comercio"

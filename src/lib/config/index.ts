@@ -62,6 +62,7 @@ export function requiereMfaPorRoles(roles: readonly string[]): boolean {
 export const RUTAS_PUBLICAS = [
   '/',
   '/ingresar',
+  '/activar-acceso',
   '/api/auth/callback',
   '/directorio',
   '/comercio-detalle',

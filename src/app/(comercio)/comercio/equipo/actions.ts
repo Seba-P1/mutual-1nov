@@ -4,6 +4,11 @@ import { revalidatePath } from 'next/cache';
 
 import { requireCapacidad } from '@/lib/auth/guardas';
 import { activarCuentaVendedorComercio } from '@/lib/auth/activacion';
+import {
+  aprobarSolicitudAcceso,
+  obtenerSolicitudAccesoPorId,
+  rechazarSolicitudAcceso,
+} from '@/lib/auth/solicitudes-acceso';
 import { rpcQuitarRol } from '@/lib/rpc/seguridad';
 import { crearClienteAdmin } from '@/lib/supabase/admin';
 
@@ -84,4 +89,59 @@ export async function quitarRolEquipoComercioAction(
 
   revalidatePath('/comercio/equipo');
   return { ok: true, mensaje: 'Acceso revocado correctamente.' };
+}
+
+export async function aprobarVendedorSolicitudAction(
+  solicitudId: string,
+): Promise<{ ok: boolean; mensaje: string }> {
+  const usuario = await requireCapacidad('comercio.gestionar_vendedores');
+  const comercioIds = usuario.roles
+    .map((r) => r.comercio_id)
+    .filter((id): id is string => Boolean(id));
+
+  const sol = await obtenerSolicitudAccesoPorId(solicitudId);
+  if (!sol || sol.tipo !== 'comercio_vendedor' || !sol.comercio_id) {
+    return { ok: false, mensaje: 'Solicitud de vendedor no encontrada.' };
+  }
+  if (
+    !comercioIds.includes(sol.comercio_id) &&
+    !usuario.capacidades.includes('usuarios.gestionar')
+  ) {
+    return { ok: false, mensaje: 'No tenés permiso sobre esa solicitud.' };
+  }
+
+  const res = await aprobarSolicitudAcceso({ solicitudId, revisorId: usuario.id });
+  if (res.ok) {
+    revalidatePath('/comercio/equipo');
+    revalidatePath('/panel/solicitudes');
+  }
+  return res;
+}
+
+export async function rechazarVendedorSolicitudAction(
+  solicitudId: string,
+  motivo: string,
+): Promise<{ ok: boolean; mensaje: string }> {
+  const usuario = await requireCapacidad('comercio.gestionar_vendedores');
+  const comercioIds = usuario.roles
+    .map((r) => r.comercio_id)
+    .filter((id): id is string => Boolean(id));
+
+  const sol = await obtenerSolicitudAccesoPorId(solicitudId);
+  if (!sol || sol.tipo !== 'comercio_vendedor' || !sol.comercio_id) {
+    return { ok: false, mensaje: 'Solicitud de vendedor no encontrada.' };
+  }
+  if (
+    !comercioIds.includes(sol.comercio_id) &&
+    !usuario.capacidades.includes('usuarios.gestionar')
+  ) {
+    return { ok: false, mensaje: 'No tenés permiso sobre esa solicitud.' };
+  }
+
+  const res = await rechazarSolicitudAcceso({ solicitudId, revisorId: usuario.id, motivo });
+  if (res.ok) {
+    revalidatePath('/comercio/equipo');
+    revalidatePath('/panel/solicitudes');
+  }
+  return res;
 }

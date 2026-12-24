@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { requireUsuario, tieneCapacidad } from '@/lib/auth/guardas';
+import { listarSolicitudesAcceso, type TipoSolicitudAcceso } from '@/lib/auth/solicitudes-acceso';
 import {
   consultarSolicitudesAfiliacion,
   consultarSolicitudesComercio,
@@ -11,6 +12,7 @@ import {
 } from '@/lib/queries/panel';
 import { consultarRubros } from '@/lib/queries/directorio';
 import { GestionSolicitudes } from './GestionSolicitudes';
+import { SolicitudesAccesoPanel } from './SolicitudesAccesoPanel';
 
 export const metadata: Metadata = {
   title: 'Gestión de Solicitudes — Panel',
@@ -31,7 +33,18 @@ export default async function SolicitudesPage() {
   const puedeGestionarAfiliaciones = tieneCapAfiliacion && !soloAdminPlataforma;
   const puedeGestionarComercios = tieneCapComercio;
 
-  const [afiliacionesRes, comerciosRes, empresas, rubros] = await Promise.all([
+  const puedeGestionarEmpresas =
+    tieneCapacidad(usuario, 'usuarios.gestionar') ||
+    tieneCapacidad(usuario, 'config.calendario.editar');
+  const tiposAccesoPermitidos: TipoSolicitudAcceso[] = [
+    ...(puedeGestionarAfiliaciones ? (['afiliado'] as const) : []),
+    ...(puedeGestionarComercios || tieneCapacidad(usuario, 'usuarios.gestionar')
+      ? (['comercio_admin', 'comercio_vendedor'] as const)
+      : []),
+    ...(puedeGestionarEmpresas ? (['empresa'] as const) : []),
+  ];
+
+  const [afiliacionesRes, comerciosRes, empresas, rubros, solicitudesAcceso] = await Promise.all([
     puedeGestionarAfiliaciones
       ? consultarSolicitudesAfiliacion({ pagina: 1 })
       : Promise.resolve({ solicitudes: [], total: 0 }),
@@ -40,6 +53,9 @@ export default async function SolicitudesPage() {
       : Promise.resolve({ solicitudes: [], total: 0 }),
     consultarEmpresas(),
     consultarRubros(),
+    tiposAccesoPermitidos.length > 0
+      ? listarSolicitudesAcceso({ estado: 'pendiente', tipos: tiposAccesoPermitidos })
+      : Promise.resolve([]),
   ]);
 
   const dnis = afiliacionesRes.solicitudes.map((s) => s.dni);
@@ -80,6 +96,9 @@ export default async function SolicitudesPage() {
           </div>
         </div>
       </div>
+
+      {/* Solicitudes de primer ingreso (auto-registro con clave propia) */}
+      <SolicitudesAccesoPanel iniciales={solicitudesAcceso} />
 
       {/* Interfaz de gestión */}
       <GestionSolicitudes

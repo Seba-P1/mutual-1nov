@@ -123,11 +123,22 @@ export function ActivarAccesoForm({
 
       {/* Security note */}
       <div className="mb-6 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-xs leading-5 text-neutral-600 dark:border-white/10 dark:bg-neutral-800/60 dark:text-neutral-300">
-        Elegí tu propia contraseña personal. Por seguridad, tu acceso quedará{' '}
-        <strong className="font-semibold text-neutral-900 dark:text-white">
-          pendiente de verificación
-        </strong>{' '}
-        antes de habilitar datos sensibles.
+        {tab === 'empresa' ? (
+          <>
+            Elegí tu contraseña personal. Por seguridad, los accesos de{' '}
+            <strong className="font-semibold text-neutral-900 dark:text-white">empresas</strong> se
+            habilitan tras verificación manual de la Mutual.
+          </>
+        ) : (
+          <>
+            Elegí tu contraseña personal. Si tus datos coinciden con el padrón de la Mutual, tu
+            acceso se{' '}
+            <strong className="font-semibold text-neutral-900 dark:text-white">
+              habilita al instante
+            </strong>
+            .
+          </>
+        )}
       </div>
 
       {estado.error && (

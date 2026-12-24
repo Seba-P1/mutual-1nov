@@ -3,6 +3,11 @@
 import { z } from 'zod';
 
 import { emailSinteticoPorDni, normalizarDni } from '@/lib/auth/identidad';
+import { aprobarSolicitudAcceso } from '@/lib/auth/solicitudes-acceso';
+import {
+  coincideAfiliadoParaAutoAprobacion,
+  coincideComercioAdminParaAutoAprobacion,
+} from '@/lib/auth/verificacion-alta';
 import { obtenerIpCliente } from '@/lib/seguridad/rate-limit';
 import { registrarEventoRateLimitPersistente } from '@/lib/seguridad/rate-limit-persistente';
 import { verificarTurnstile } from '@/lib/seguridad/turnstile';
@@ -209,42 +214,119 @@ export async function crearSolicitudAccesoAction(
 
   // 3. Persist pending request row (rolls back Auth user on failure)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { error: insertErr } = await (admin.from('solicitudes_acceso') as any).insert({
-    usuario_id: userId,
-    tipo: datos.tipo,
-    estado: 'pendiente',
-    dni: datos.dni,
-    nombre: datos.nombre,
-    apellido: datos.apellido,
-    telefono: datos.telefono,
-    email_contacto: datos.emailContacto ?? null,
-    cargo: datos.cargo?.trim() || null,
-    empresa_id: datos.tipo === 'empresa' ? (datos.empresaId ?? null) : null,
-    comercio_id:
-      datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
-        ? (datos.comercioId ?? null)
-        : null,
-    sucursal_id:
-      datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
-        ? (datos.sucursalId ?? null)
-        : null,
-    direccion_sucursal:
-      datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
-        ? datos.direccionSucursal?.trim() || null
-        : null,
-  });
+  const tablaSolicitudes = admin.from('solicitudes_acceso') as any;
+  const { data: solicitudCreada, error: insertErr } = await tablaSolicitudes
+    .insert({
+      usuario_id: userId,
+      tipo: datos.tipo,
+      estado: 'pendiente',
+      dni: datos.dni,
+      nombre: datos.nombre,
+      apellido: datos.apellido,
+      telefono: datos.telefono,
+      email_contacto: datos.emailContacto ?? null,
+      cargo: datos.cargo?.trim() || null,
+      empresa_id: datos.tipo === 'empresa' ? (datos.empresaId ?? null) : null,
+      comercio_id:
+        datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
+          ? (datos.comercioId ?? null)
+          : null,
+      sucursal_id:
+        datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
+          ? (datos.sucursalId ?? null)
+          : null,
+      direccion_sucursal:
+        datos.tipo === 'comercio_admin' || datos.tipo === 'comercio_vendedor'
+          ? datos.direccionSucursal?.trim() || null
+          : null,
+    })
+    .select('id')
+    .single();
 
-  if (insertErr) {
+  if (insertErr || !solicitudCreada?.id) {
     await admin.auth.admin.deleteUser(userId).catch(() => {});
     return {
       error: 'No pudimos guardar tu solicitud. Verificá los datos e intentá nuevamente.',
     };
   }
 
+  // 4. Auto-approve when submitted data matches verified records on file.
+  //    Companies (`empresa`) ALWAYS remain pending for manual Mutual review.
+  let puedeAutoAprobar = false;
+
+  if (datos.tipo === 'afiliado') {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data: afi } = await (admin.from('afiliados') as any)
+      .select('perfil_id, nombre, apellido, telefono_whatsapp, email')
+      .eq('dni', datos.dni)
+      .maybeSingle();
+
+    if (afi) {
+      puedeAutoAprobar = coincideAfiliadoParaAutoAprobacion({
+        input: {
+          nombre: datos.nombre,
+          apellido: datos.apellido,
+          telefono: datos.telefono,
+          emailContacto: datos.emailContacto,
+        },
+        registro: afi,
+      });
+    }
+  } else if (datos.tipo === 'comercio_admin' && datos.comercioId) {
+    const [comRes, sucRes, adminRes] = await Promise.all([
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (admin.from('comercios') as any)
+        .select('telefono, whatsapp, email')
+        .eq('id', datos.comercioId)
+        .maybeSingle(),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (admin.from('sucursales') as any)
+        .select('telefono, whatsapp')
+        .eq('comercio_id', datos.comercioId)
+        .eq('activa', true),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (admin.from('usuario_rol') as any)
+        .select('id')
+        .eq('comercio_id', datos.comercioId)
+        .eq('rol', 'admin_comercio')
+        .eq('activo', true)
+        .limit(1),
+    ]);
+
+    if (comRes.data) {
+      puedeAutoAprobar = coincideComercioAdminParaAutoAprobacion({
+        yaTieneAdminActivo: Array.isArray(adminRes.data) && adminRes.data.length > 0,
+        input: {
+          telefono: datos.telefono,
+          emailContacto: datos.emailContacto,
+        },
+        comercio: comRes.data,
+        sucursales: (sucRes.data ?? []) as Array<{
+          telefono: string | null;
+          whatsapp: string | null;
+        }>,
+      });
+    }
+  }
+
+  if (puedeAutoAprobar) {
+    const autoRes = await aprobarSolicitudAcceso({
+      solicitudId: solicitudCreada.id as string,
+      revisorId: null,
+    });
+    if (autoRes.ok) {
+      return {
+        ok: '¡Datos verificados automáticamente! Tu cuenta ya está activa: ya podés ingresar con tu DNI y la contraseña que elegiste.',
+      };
+    }
+  }
+
   return {
     ok:
       datos.tipo === 'comercio_vendedor'
-        ? '¡Solicitud registrada! Tu cuenta ya quedó creada con tu contraseña y está pendiente de aprobación por el responsable del comercio o la Mutual.'
-        : '¡Solicitud registrada! Tu cuenta ya quedó creada con tu contraseña y está pendiente de verificación por la Mutual. Apenas la aprueben vas a poder ingresar con tu DNI.',
+        ? '¡Solicitud registrada! Tu cuenta ya quedó creada con tu contraseña. Apenas el responsable del comercio te habilite en su equipo vas a poder ingresar con tu DNI.'
+        : datos.tipo === 'empresa'
+          ? '¡Solicitud registrada! Por seguridad, los accesos de empresas se revisan manualmente en la Mutual. Apenas la aprueben vas a poder ingresar con tu DNI.'
+          : '¡Solicitud registrada! Como algún dato no coincidió automáticamente con el padrón, la dejamos en revisión rápida para no bloquear tu alta.',
   };
 }

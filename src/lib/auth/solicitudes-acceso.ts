@@ -102,7 +102,7 @@ async function actualizarEstadoAccesoMetadata(usuarioId: string, estado: 'aproba
  */
 export async function aprobarSolicitudAcceso(params: {
   solicitudId: string;
-  revisorId: string;
+  revisorId: string | null;
 }): Promise<ResultadoOperacionAcceso> {
   const admin = crearClienteAdmin();
   const sol = await obtenerSolicitudAccesoPorId(params.solicitudId);

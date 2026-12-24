@@ -188,6 +188,14 @@ export function LoginForm({
           <p className="text-center text-xs text-neutral-500 dark:text-neutral-400">
             ¿Olvidaste tu clave? Solicitá un blanqueo en la oficina de la Mutual.
           </p>
+          <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-center text-[11px] leading-4 text-neutral-600 dark:border-white/10 dark:bg-neutral-800/50 dark:text-neutral-300">
+            En el celular, podés guardar tu DNI y clave en el gestor de contraseñas para entrar con
+            huella o Face ID.
+          </p>
+          <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-center text-[11px] leading-4 text-neutral-600 dark:border-white/10 dark:bg-neutral-800/50 dark:text-neutral-300">
+            En el celular, podés guardar tu DNI y clave en el gestor de contraseñas para entrar con
+            huella o Face ID.
+          </p>
         </form>
       )}
 

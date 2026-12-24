@@ -27,9 +27,17 @@ export const metadata: Metadata = {
     default: 'Mutual Unidad 1° de Noviembre',
   },
   description: 'Plataforma digital de la Asociación Mutual Unidad 1° de Noviembre.',
+  appleWebApp: {
+    capable: true,
+    title: 'Mutual 1° Nov',
+    statusBarStyle: 'black-translucent',
+  },
   icons: {
-    icon: '/imagenes/logo-mutual.png',
-    apple: '/imagenes/logo-mutual.png',
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   robots: {
     index: false,

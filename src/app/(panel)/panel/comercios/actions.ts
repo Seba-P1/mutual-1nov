@@ -12,8 +12,8 @@ export interface ActionResult {
 }
 
 /**
- * Updates full merchant details and public presentation.
- * Enforces Etapa 1 business rule: financing is disabled (mostrar_financiacion = false).
+ * Updates full merchant details and public presentation, preserving or updating
+ * financing visibility explicitly from the form instead of wiping it silently.
  */
 export async function actualizarPerfilComercioAction(formData: FormData): Promise<ActionResult> {
   const usuario = await requireCapacidad('comercios.editar');
@@ -41,6 +41,10 @@ export async function actualizarPerfilComercioAction(formData: FormData): Promis
   const condiciones_raw = (formData.get('condiciones') as string | null) ?? '';
   const perfil_publico =
     formData.get('perfil_publico') === 'true' || formData.get('perfil_publico') === 'on';
+  const mostrar_financiacion =
+    formData.get('mostrar_financiacion') === 'true' ||
+    formData.get('mostrar_financiacion') === 'on';
+  const financiacion_texto = (formData.get('financiacion_texto') as string | null)?.trim() || null;
   const estado = ((formData.get('estado') as string | null) || 'activo') as EstadoComercio;
 
   if (!id) {
@@ -96,7 +100,8 @@ export async function actualizarPerfilComercioAction(formData: FormData): Promis
     condiciones,
     perfil_publico,
     estado,
-    mostrar_financiacion: false, // Inmutable en Etapa 1
+    mostrar_financiacion,
+    financiacion_texto,
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -122,6 +127,7 @@ export async function actualizarPerfilComercioAction(formData: FormData): Promis
 
   revalidatePath('/panel/comercios');
   revalidatePath('/directorio');
+  revalidatePath(`/directorio/${id}`);
   if (anterior?.slug) {
     revalidatePath(`/directorio/${anterior.slug}`);
   }
@@ -179,6 +185,7 @@ export async function cambiarPublicacionComercioAction(
 
   revalidatePath('/panel/comercios');
   revalidatePath('/directorio');
+  revalidatePath(`/directorio/${comercioId}`);
   if (anterior?.slug) {
     revalidatePath(`/directorio/${anterior.slug}`);
   }
@@ -240,6 +247,7 @@ export async function cambiarEstadoComercioAction(
 
   revalidatePath('/panel/comercios');
   revalidatePath('/directorio');
+  revalidatePath(`/directorio/${comercioId}`);
   if (anterior?.slug) {
     revalidatePath(`/directorio/${anterior.slug}`);
   }

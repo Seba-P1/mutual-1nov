@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition, useId } from 'react';
+import { useEffect, useId, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -50,13 +50,19 @@ export function GestionComercios({
   const searchParams = useSearchParams();
   const formId = useId();
 
-  const [tabActiva, setTabActiva] = useState<'lista' | 'editor'>(
-    comercioSeleccionado ? 'editor' : 'lista',
-  );
-  const [comercioActivo, setComercioActivo] = useState<ComercioDetallePanel | null>(
-    comercioSeleccionado,
-  );
+  const tabActiva: 'lista' | 'editor' = comercioSeleccionado ? 'editor' : 'lista';
+  const [cargandoId, setCargandoId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  // Scroll smoothly to top when opening a merchant editor
+  useEffect(() => {
+    if (comercioSeleccionado?.id) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [comercioSeleccionado?.id]);
+
+  const cargandoActual =
+    cargandoId !== null && cargandoId !== comercioSeleccionado?.id ? cargandoId : null;
   const [mensajeFeedback, setMensajeFeedback] = useState<{
     tipo: 'exito' | 'error';
     texto: string;
@@ -138,6 +144,8 @@ export function GestionComercios({
   }
 
   function abrirEditor(comercioId: string) {
+    setCargandoId(comercioId);
+    setMensajeFeedback(null);
     startTransition(() => {
       const params = new URLSearchParams(searchParams.toString());
       params.set('id', comercioId);
@@ -146,8 +154,7 @@ export function GestionComercios({
   }
 
   function cerrarEditor() {
-    setComercioActivo(null);
-    setTabActiva('lista');
+    setCargandoId(null);
     const params = new URLSearchParams(searchParams.toString());
     params.delete('id');
     startTransition(() => {
@@ -243,8 +250,7 @@ export function GestionComercios({
             <button
               type="button"
               onClick={() => {
-                setTabActiva('lista');
-                if (comercioActivo) cerrarEditor();
+                if (comercioSeleccionado) cerrarEditor();
               }}
               className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
                 tabActiva === 'lista'
@@ -266,7 +272,6 @@ export function GestionComercios({
             {comercioSeleccionado && (
               <button
                 type="button"
-                onClick={() => setTabActiva('editor')}
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
                   tabActiva === 'editor'
                     ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-900 dark:text-white'
@@ -664,7 +669,8 @@ export function GestionComercios({
                               <button
                                 type="button"
                                 onClick={() => abrirEditor(c.id)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+                                disabled={isPending && cargandoActual === c.id}
+                                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 shadow-sm transition-all hover:bg-neutral-50 disabled:opacity-60 dark:border-white/10 dark:bg-brand-800 dark:text-neutral-200 dark:hover:bg-brand-700 cursor-pointer"
                               >
                                 <svg
                                   className="h-3.5 w-3.5"
@@ -679,7 +685,7 @@ export function GestionComercios({
                                     d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
                                   />
                                 </svg>
-                                <span>Editar</span>
+                                <span>{cargandoActual === c.id ? 'Abriendo…' : 'Editar'}</span>
                               </button>
 
                               {c.rubro_slug && (
@@ -748,7 +754,12 @@ export function GestionComercios({
       {/* VISTA 2: EDITOR DE FICHA DE COMERCIO */}
       {tabActiva === 'editor' && comercioSeleccionado && (
         <div className="space-y-6">
-          <form id={formId} onSubmit={handleGuardarComercio} className="space-y-6">
+          <form
+            key={comercioSeleccionado.id}
+            id={formId}
+            onSubmit={handleGuardarComercio}
+            className="space-y-6"
+          >
             <input type="hidden" name="id" value={comercioSeleccionado.id} />
 
             {/* Barra de Acciones del Editor */}
@@ -979,6 +990,39 @@ export function GestionComercios({
                     name="descuento_credencial_detalle"
                     defaultValue={comercioSeleccionado.descuento_credencial_detalle ?? ''}
                     placeholder="ej: 15% pago en efectivo o débito"
+                    className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 border-t border-neutral-200 pt-4 sm:grid-cols-2 dark:border-white/10">
+                <label className="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    name="mostrar_financiacion"
+                    defaultChecked={comercioSeleccionado.mostrar_financiacion}
+                    className="mt-0.5 h-4 w-4 rounded border-neutral-300 text-brand-700"
+                  />
+                  <span>
+                    <span className="block text-xs font-bold text-neutral-800 dark:text-neutral-200">
+                      Mostrar financiación en el directorio público
+                    </span>
+                    <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
+                      Mantiene visible la leyenda de cuotas ofrecidas por la Mutual en la ficha del
+                      comercio.
+                    </span>
+                  </span>
+                </label>
+
+                <div>
+                  <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300 mb-1">
+                    Texto de financiación
+                  </label>
+                  <input
+                    type="text"
+                    name="financiacion_texto"
+                    defaultValue={comercioSeleccionado.financiacion_texto ?? ''}
+                    placeholder="ej: Te financiamos hasta 12 cuotas por medio de La Mutual."
                     className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 focus:border-brand-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
                   />
                 </div>

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireCapacidad } from '@/lib/auth/guardas';
+import { ETIQUETAS_PARAMETROS } from '@/lib/configuracion/etiquetas';
 import { detectarVariablesNoPermitidas } from '@/lib/documentos/plantillas';
 import { parsearPesosACentavos } from '@/lib/formato';
 import {
@@ -48,9 +49,10 @@ export async function proponerParametroAction(formData: FormData): Promise<{
 
   if (!res.ok) return { ok: false, mensaje: res.mensaje };
   revalidatePath('/panel/configuracion');
+  const nombreLegible = ETIQUETAS_PARAMETROS[clave]?.titulo ?? clave;
   return {
     ok: true,
-    mensaje: `Propuesta creada para «${clave}». Queda pendiente de aprobación.`,
+    mensaje: `Propuesta creada para «${nombreLegible}». Queda pendiente de aprobación.`,
   };
 }
 

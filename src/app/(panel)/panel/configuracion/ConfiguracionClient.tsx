@@ -4,6 +4,14 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
+  ETIQUETAS_PLANTILLAS,
+  ETIQUETAS_TABLAS_PENDIENTES,
+  formatearGrupo,
+  formatearOpcion,
+  obtenerEtiquetaParametro,
+  ordenarGrupo,
+} from '@/lib/configuracion/etiquetas';
+import {
   VARIABLES_AUTORIZACION_PERMITIDAS,
   detectarVariablesNoPermitidas,
   renderizarVistaPreviaPlantilla,
@@ -211,101 +219,140 @@ export function ConfiguracionClient({
       )}
 
       {tab === 'parametros' && (
-        <div className="space-y-4">
-          {parametros.map((p) => {
-            const valorActualStr =
-              p.tipo === 'dinero'
-                ? String((Number(p.valor_vigente ?? p.valor_defecto) || 0) / 100)
-                : String(p.valor_vigente ?? p.valor_defecto ?? '');
+        <div className="space-y-8">
+          {Array.from(
+            parametros.reduce((acc, p) => {
+              const lista = acc.get(p.grupo) ?? [];
+              lista.push(p);
+              acc.set(p.grupo, lista);
+              return acc;
+            }, new Map<string, ParametroConfigItem[]>()),
+          )
+            .sort(([a], [b]) => ordenarGrupo(a) - ordenarGrupo(b))
+            .map(([grupo, items]) => (
+              <section key={grupo} className="space-y-3">
+                <h2 className="border-b border-neutral-200 pb-2 text-base font-bold text-neutral-900 dark:border-white/10 dark:text-white">
+                  {formatearGrupo(grupo)}
+                </h2>
 
-            return (
-              <form
-                key={p.clave}
-                action={(fd) => {
-                  if (p.clave === 'modulo.pagos_comercio' && fd.get('valor') === 'true') {
-                    const ok = window.confirm(
-                      'Activar el módulo de pagos exige factura obligatoria por operación entregada. ¿Confirmás proponer el encendido?',
-                    );
-                    if (!ok) return;
-                  }
-                  exec(() => proponerParametroAction(fd));
-                }}
-                className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-white/12 dark:bg-brand-900"
-              >
-                <input type="hidden" name="clave" value={p.clave} />
-                <input type="hidden" name="tipo" value={p.tipo} />
-                <div className="max-w-xl">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-brand-800 dark:text-brand-200">
-                      {p.clave}
-                    </span>
-                    <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
-                      {p.grupo}
-                    </span>
-                    {p.critico && (
-                      <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
-                        Doble control
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300">
-                    {p.descripcion}
-                  </p>
-                </div>
+                <div className="space-y-3">
+                  {items.map((p) => {
+                    const etiqueta = obtenerEtiquetaParametro(p.clave, p.descripcion);
+                    const valorActualStr =
+                      p.tipo === 'dinero'
+                        ? String((Number(p.valor_vigente ?? p.valor_defecto) || 0) / 100)
+                        : String(p.valor_vigente ?? p.valor_defecto ?? '');
+                    const booleanoActivo = Boolean(p.valor_vigente ?? p.valor_defecto);
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {p.tipo === 'booleano' ? (
-                    <select
-                      name="valor"
-                      defaultValue={String(Boolean(p.valor_vigente ?? p.valor_defecto))}
-                      disabled={!puedeEditarParams}
-                      className="h-9 rounded-xl border border-neutral-300 px-3 text-xs dark:border-white/15 dark:bg-brand-950"
-                    >
-                      <option value="true">Activado (true)</option>
-                      <option value="false">Desactivado (false)</option>
-                    </select>
-                  ) : p.opciones && p.opciones.length > 0 ? (
-                    <select
-                      name="valor"
-                      defaultValue={valorActualStr}
-                      disabled={!puedeEditarParams}
-                      className="h-9 rounded-xl border border-neutral-300 px-3 text-xs dark:border-white/15 dark:bg-brand-950"
-                    >
-                      {p.opciones.map((op) => (
-                        <option key={op} value={op}>
-                          {op}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      name="valor"
-                      defaultValue={valorActualStr}
-                      disabled={!puedeEditarParams}
-                      className="h-9 w-36 rounded-xl border border-neutral-300 px-3 text-xs dark:border-white/15 dark:bg-brand-950"
-                    />
-                  )}
-
-                  {puedeEditarParams && (
-                    <>
-                      <input
-                        name="motivo"
-                        placeholder="Motivo del cambio"
-                        className="h-9 w-40 rounded-xl border border-neutral-300 px-2.5 text-xs dark:border-white/15 dark:bg-brand-950"
-                      />
-                      <button
-                        type="submit"
-                        disabled={isPending}
-                        className="h-9 rounded-xl bg-brand-800 px-3 text-xs font-bold text-white hover:bg-brand-900 disabled:opacity-50"
+                    return (
+                      <form
+                        key={p.clave}
+                        action={(fd) => {
+                          if (p.clave === 'modulo.pagos_comercio' && fd.get('valor') === 'true') {
+                            const ok = window.confirm(
+                              'Activar el módulo de pagos exige factura obligatoria por operación entregada. ¿Confirmás proponer el encendido?',
+                            );
+                            if (!ok) return;
+                          }
+                          exec(() => proponerParametroAction(fd));
+                        }}
+                        className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-white/12 dark:bg-brand-900"
                       >
-                        Proponer
-                      </button>
-                    </>
-                  )}
+                        <input type="hidden" name="clave" value={p.clave} />
+                        <input type="hidden" name="tipo" value={p.tipo} />
+                        <div className="max-w-xl space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold text-neutral-900 dark:text-white">
+                              {etiqueta.titulo}
+                            </span>
+                            {p.tipo === 'booleano' && (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  booleanoActivo
+                                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                    : 'bg-neutral-200 text-neutral-700 dark:bg-brand-800 dark:text-neutral-300'
+                                }`}
+                              >
+                                {booleanoActivo ? 'Activado' : 'Desactivado'}
+                              </span>
+                            )}
+                            {p.critico && (
+                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                                Requiere 2ª aprobación
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                            {etiqueta.explicacion || p.descripcion}
+                          </p>
+                          <p className="font-mono text-[10px] text-neutral-400 dark:text-neutral-500">
+                            Código interno: {p.clave}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          {p.tipo === 'booleano' ? (
+                            <select
+                              name="valor"
+                              defaultValue={String(booleanoActivo)}
+                              disabled={!puedeEditarParams}
+                              className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
+                            >
+                              <option value="true">Activado</option>
+                              <option value="false">Desactivado</option>
+                            </select>
+                          ) : p.opciones && p.opciones.length > 0 ? (
+                            <select
+                              name="valor"
+                              defaultValue={valorActualStr}
+                              disabled={!puedeEditarParams}
+                              className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
+                            >
+                              {p.opciones.map((op) => (
+                                <option key={op} value={op}>
+                                  {formatearOpcion(op)}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <div className="flex items-center gap-1.5">
+                              <input
+                                name="valor"
+                                defaultValue={valorActualStr}
+                                disabled={!puedeEditarParams}
+                                className="h-9 w-28 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100 font-tabular"
+                              />
+                              {etiqueta.unidad && (
+                                <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                                  {etiqueta.unidad}
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {puedeEditarParams && (
+                            <>
+                              <input
+                                name="motivo"
+                                placeholder="Motivo del cambio"
+                                className="h-9 w-40 rounded-xl border border-neutral-300 bg-white px-2.5 text-xs text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
+                              />
+                              <button
+                                type="submit"
+                                disabled={isPending}
+                                className="h-9 rounded-xl bg-brand-800 px-3.5 text-xs font-bold text-white transition-colors hover:bg-brand-900 disabled:opacity-50 dark:bg-brand-700 dark:hover:bg-brand-600 cursor-pointer"
+                              >
+                                Proponer
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </form>
+                    );
+                  })}
                 </div>
-              </form>
-            );
-          })}
+              </section>
+            ))}
         </div>
       )}
 
@@ -325,10 +372,13 @@ export function ConfiguracionClient({
                 >
                   <div>
                     <p className="text-sm font-bold text-neutral-900 dark:text-white">
-                      {c.detalle} · v{c.version}
+                      {ETIQUETAS_PLANTILLAS[c.detalle.split(':')[1] ?? ''] ??
+                        obtenerEtiquetaParametro(c.detalle, c.detalle).titulo}{' '}
+                      · v{c.version}
                     </p>
-                    <p className="text-xs text-neutral-500">
-                      Tabla: {c.tabla} · Motivo: {c.motivo || 'Sin especificar'}
+                    <p className="text-xs text-neutral-600 dark:text-neutral-300">
+                      Sección: {ETIQUETAS_TABLAS_PENDIENTES[c.tabla] ?? c.tabla} · Motivo:{' '}
+                      {c.motivo || 'Sin especificar'}
                     </p>
                     {esPropio && c.critico && (
                       <p className="mt-1 text-xs font-semibold text-amber-700">
@@ -391,7 +441,9 @@ export function ConfiguracionClient({
             }}
             className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs space-y-4 dark:border-white/12 dark:bg-brand-900"
           >
-            <h2 className="text-base font-bold">Simulador oficial (`rpc_simular_plan`)</h2>
+            <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+              Simulador de cuotas
+            </h2>
             <div className="grid gap-3 sm:grid-cols-4">
               <select
                 name="plan"
@@ -534,7 +586,9 @@ export function ConfiguracionClient({
           >
             <input type="hidden" name="tipo" value="autorizacion_descuento" />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold">Editor de documentos legales (E3-F)</h2>
+              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                Editor de documentos legales
+              </h2>
               <select
                 name="codigo"
                 value={plantillaSelCodigo}
@@ -543,11 +597,11 @@ export function ConfiguracionClient({
                   setPlantillaSelCodigo(cod);
                   setCuerpoPlantilla(plantillas.find((p) => p.codigo === cod)?.cuerpo ?? '');
                 }}
-                className="h-9 rounded-xl border border-neutral-300 px-3 text-xs font-bold dark:border-white/15 dark:bg-brand-950"
+                className="h-9 rounded-xl border border-neutral-300 bg-white px-3 text-xs font-bold text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
               >
-                <option value="autorizacion_compra">autorizacion_compra</option>
-                <option value="mutuo_asociado">mutuo_asociado</option>
-                <option value="debito_empresa">debito_empresa</option>
+                <option value="autorizacion_compra">Autorización de compra</option>
+                <option value="mutuo_asociado">Mutuo con el asociado</option>
+                <option value="debito_empresa">Planilla de débito de empresa</option>
               </select>
             </div>
 

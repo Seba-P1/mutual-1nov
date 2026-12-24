@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 
 import { cambiarClaveAction, type EstadoCambioClave } from './actions';
 
@@ -8,6 +8,7 @@ const estadoInicial: EstadoCambioClave = {};
 
 export function CambiarClaveForm() {
   const [estado, accion, pendiente] = useActionState(cambiarClaveAction, estadoInicial);
+  const [mostrar, setMostrar] = useState(false);
 
   return (
     <form action={accion} className="space-y-5">
@@ -21,16 +22,25 @@ export function CambiarClaveForm() {
       )}
 
       <div>
-        <label
-          htmlFor="clave-nueva"
-          className="mb-2 block text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300"
-        >
-          Nueva contraseña
-        </label>
+        <div className="mb-2 flex items-center justify-between">
+          <label
+            htmlFor="clave-nueva"
+            className="block text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300"
+          >
+            Nueva contraseña
+          </label>
+          <button
+            type="button"
+            onClick={() => setMostrar((v) => !v)}
+            className="text-xs font-semibold text-neutral-600 underline underline-offset-2 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white cursor-pointer"
+          >
+            {mostrar ? 'Ocultar' : 'Mostrar'}
+          </button>
+        </div>
         <input
           id="clave-nueva"
           name="password"
-          type="password"
+          type={mostrar ? 'text' : 'password'}
           autoComplete="new-password"
           required
           minLength={8}
@@ -49,7 +59,7 @@ export function CambiarClaveForm() {
         <input
           id="clave-confirmar"
           name="confirmarPassword"
-          type="password"
+          type={mostrar ? 'text' : 'password'}
           autoComplete="new-password"
           required
           minLength={8}

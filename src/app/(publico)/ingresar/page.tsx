@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 export default async function IngresarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ motivo?: string }>;
+  searchParams: Promise<{ motivo?: string; error?: string }>;
 }) {
-  const { motivo } = await searchParams;
+  const { motivo, error } = await searchParams;
   const ip = await obtenerIpCliente();
   const [rlDni, rlEmail] = await Promise.all([
     consultarRateLimitPersistente(`login_dni:${ip}`, CONFIG_RATE_LIMIT_LOGIN),
@@ -59,6 +59,16 @@ export default async function IngresarPage({
             Ingresá con tu DNI o email según tu tipo de cuenta.
           </p>
         </div>
+
+        {error === 'auth' && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200"
+          >
+            El enlace venció, ya fue usado o no es válido. Pedí uno nuevo desde «Personal Mutual →
+            ¿Olvidaste tu contraseña?».
+          </div>
+        )}
 
         {motivo === 'mfa_reiniciado' && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">

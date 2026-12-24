@@ -112,7 +112,7 @@ export default async function DetalleComercioPage({ params }: Props) {
           className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/40"
         />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8">
+        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-24 sm:px-6 sm:pb-20 sm:pt-28 lg:px-8">
           {/* Top navigation row */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link

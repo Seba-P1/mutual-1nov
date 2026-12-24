@@ -52,6 +52,9 @@ export function PublicHeader() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuAbierto]);
 
+  const esFullBleed =
+    pathname === '/' || (pathname.startsWith('/directorio/') && pathname !== '/directorio/');
+
   return (
     <>
       <a
@@ -61,7 +64,7 @@ export function PublicHeader() {
         Saltar al contenido
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-neutral-200/60 bg-white/65 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/65">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-neutral-200/60 bg-white/70 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-brand-950/55">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6">
           {/* Marca */}
           <Link
@@ -153,6 +156,7 @@ export function PublicHeader() {
           </div>
         </div>
       </header>
+      {!esFullBleed && <div aria-hidden="true" className="h-16 sm:h-[72px]" />}
 
       {/* Menú lateral tableta y celular (320px sólido, Escape para cerrar) */}
       {menuAbierto && (

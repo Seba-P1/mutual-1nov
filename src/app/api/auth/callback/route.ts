@@ -1,8 +1,10 @@
+import { createServerClient } from '@supabase/ssr';
 import type { EmailOtpType } from '@supabase/supabase-js';
-import { NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 import { RUTA_CAMBIAR_CLAVE } from '@/lib/config';
-import { crearClienteServidor } from '@/lib/supabase/server';
+import { obtenerEntornoPublico } from '@/lib/entorno/publico';
+import type { Database } from '@/types/db.types';
 
 const TIPOS_OTP_VALIDOS = new Set<EmailOtpType>([
   'recovery',
@@ -17,9 +19,9 @@ const TIPOS_OTP_VALIDOS = new Set<EmailOtpType>([
  * Auth callback handler:
  * - Supports `token_hash` + `type` (works across browsers/devices without a PKCE cookie).
  * - Supports `code` (PKCE flow).
- * - Redirects recovery links to `/cambiar-clave` so the user can set a new password immediately.
+ * - Attaches Supabase session cookies directly to the redirect response so Next.js always persists them.
  */
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const tokenHash = searchParams.get('token_hash');
@@ -27,7 +29,26 @@ export async function GET(request: Request) {
   const nextRaw = searchParams.get('next') ?? (typeParam === 'recovery' ? RUTA_CAMBIAR_CLAVE : '/');
   const next = nextRaw.startsWith('/') && !nextRaw.startsWith('//') ? nextRaw : '/';
 
-  const supabase = await crearClienteServidor();
+  const destinoExito = typeParam === 'recovery' ? RUTA_CAMBIAR_CLAVE : next;
+  const redirectOk = NextResponse.redirect(`${origin}${destinoExito}`);
+  const env = obtenerEntornoPublico();
+
+  const supabase = createServerClient<Database>(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          for (const { name, value, options } of cookiesToSet) {
+            redirectOk.cookies.set(name, value, options);
+          }
+        },
+      },
+    },
+  );
 
   if (tokenHash && typeParam && TIPOS_OTP_VALIDOS.has(typeParam)) {
     const { error } = await supabase.auth.verifyOtp({
@@ -36,17 +57,18 @@ export async function GET(request: Request) {
     });
 
     if (!error) {
-      const destino = typeParam === 'recovery' ? RUTA_CAMBIAR_CLAVE : next;
-      return NextResponse.redirect(`${origin}${destino}`);
+      return redirectOk;
     }
+    console.error('[auth/callback] verifyOtp error:', error.message);
   }
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      return redirectOk;
     }
+    console.error('[auth/callback] exchangeCodeForSession error:', error.message);
   }
 
   // Invalid or expired auth link — redirect to login with clear error flag

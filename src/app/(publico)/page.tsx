@@ -50,7 +50,7 @@ export default async function LandingHomePage() {
   return (
     <div>
       {/* 1. PORTADA / HERO */}
-      <section className="relative overflow-hidden border-b border-neutral-300 bg-brand-950 pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-36 dark:border-b-0">
+      <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden border-b border-neutral-300 bg-brand-950 pb-16 pt-24 sm:pb-20 sm:pt-28 dark:border-b-0">
         {/* Imagen de fondo del frente de la Mutual con blur sutil */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <Image
@@ -62,12 +62,12 @@ export default async function LandingHomePage() {
             className="scale-105 object-cover object-center blur-[3px] saturate-[0.85]"
           />
           {/* Overlay oscuro para contraste de textos */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/62 to-black/72" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black/75" />
           {/* Fundido inferior únicamente en modo oscuro; en claro corta en seco con línea */}
-          <div className="hidden dark:block absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-brand-950 via-brand-950/40 to-transparent" />
+          <div className="hidden dark:block absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-950 via-brand-950/50 to-transparent" />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
               <Image

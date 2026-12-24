@@ -50,10 +50,26 @@ export default async function LandingHomePage() {
   return (
     <div>
       {/* 1. PORTADA / HERO */}
-      <section className="border-b border-neutral-200 bg-white py-12 lg:py-20 dark:border-white/10 dark:bg-brand-950">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <section className="relative overflow-hidden bg-brand-950 pb-20 pt-14 lg:pb-28 lg:pt-24">
+        {/* Imagen de fondo del frente de la Mutual con blur sutil */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <Image
+            src="/imagenes/frente-mutual.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="scale-105 object-cover object-center blur-[3px] saturate-[0.85]"
+          />
+          {/* Overlay oscuro para contraste de textos */}
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/65 to-black/55" />
+          {/* Fundido suave en la parte inferior con el fondo real de la página */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-neutral-50 via-neutral-50/55 to-transparent sm:h-40 dark:from-brand-950 dark:via-brand-950/65 dark:to-transparent" />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
           <div className="mx-auto max-w-3xl text-center space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-xs font-semibold text-brand-800 dark:border-brand-700 dark:bg-brand-900 dark:text-brand-200">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
               <Image
                 src="/imagenes/logo-mutual.png"
                 alt="Logo Mutual 1° de Noviembre"
@@ -64,11 +80,11 @@ export default async function LandingHomePage() {
               <span>Bahía Blanca · Red de Beneficios</span>
             </div>
 
-            <h1 className="text-[32px] font-bold tracking-tight text-neutral-900 sm:text-4xl lg:text-[52px] leading-[1.1] dark:text-white">
+            <h1 className="text-[32px] font-bold tracking-tight text-white sm:text-4xl lg:text-[52px] leading-[1.1] drop-shadow-sm">
               Descuentos y beneficios en los comercios de Bahía Blanca
             </h1>
 
-            <p className="mx-auto max-w-2xl text-base leading-6 text-neutral-600 sm:text-[18px] sm:leading-[28px] dark:text-neutral-300">
+            <p className="mx-auto max-w-2xl text-base leading-6 text-neutral-200 sm:text-[18px] sm:leading-[28px]">
               Mostrá tu credencial digital y pagá con descuento en los comercios adheridos.
               {resumen.totalComercios > 0
                 ? ` Hoy contás con ${resumen.totalComercios} locales activos en ${resumen.totalRubros} rubros.`
@@ -89,11 +105,11 @@ export default async function LandingHomePage() {
                 type="search"
                 name="busqueda"
                 placeholder="Buscar comercio, óptica, indumentaria, hogar…"
-                className="h-12 flex-1 rounded-xl border border-neutral-300 bg-white px-4 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none dark:border-white/15 dark:bg-brand-900 dark:text-white dark:placeholder:text-neutral-400"
+                className="h-12 flex-1 rounded-xl border border-white/25 bg-white/95 px-4 text-base text-neutral-900 placeholder:text-neutral-500 shadow-md backdrop-blur-md focus:border-accent-400 focus:ring-2 focus:ring-accent-400/30 focus:outline-none dark:border-white/20 dark:bg-brand-900/90 dark:text-white dark:placeholder:text-neutral-400"
               />
               <button
                 type="submit"
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-brand-700 px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 cursor-pointer"
+                className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-accent-500 px-6 text-base font-bold text-brand-950 shadow-md transition-colors duration-150 hover:bg-accent-400 cursor-pointer"
               >
                 Buscar
               </button>
@@ -103,13 +119,13 @@ export default async function LandingHomePage() {
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link
                 href="/directorio"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-brand-700 px-6 text-base font-semibold text-white transition-colors duration-150 hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-brand-800 px-6 text-base font-semibold text-white shadow-md transition-colors duration-150 hover:bg-brand-900 dark:bg-white dark:text-brand-950 dark:hover:bg-neutral-200"
               >
                 Ver comercios
               </Link>
               <Link
                 href="/afiliarse"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-neutral-300 bg-white px-6 text-base font-semibold text-neutral-800 transition-colors duration-150 hover:border-brand-500 dark:border-white/20 dark:bg-brand-900 dark:text-white"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/30 bg-black/45 px-6 text-base font-semibold text-white backdrop-blur-md transition-colors duration-150 hover:bg-black/65"
               >
                 Quiero afiliarme
               </Link>

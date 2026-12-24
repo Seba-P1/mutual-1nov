@@ -82,6 +82,7 @@ export const RUTAS_PUBLICAS = [
   '/activar-acceso',
   '/api/auth/callback',
   '/api/pwa-version',
+  '/api/sesion-publica',
   '/directorio',
   '/comercio-detalle',
   '/institucional',

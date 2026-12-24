@@ -15,9 +15,33 @@ const ENLACES = [
   { href: '/contacto', label: 'Contacto' },
 ];
 
+interface SesionHeader {
+  autenticado: boolean;
+  nombre?: string;
+  inicial?: string;
+  destino?: string;
+}
+
 export function PublicHeader() {
   const pathname = usePathname();
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [sesion, setSesion] = useState<SesionHeader | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/sesion-publica', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: SesionHeader | null) => {
+        if (!cancelled && data?.autenticado) setSesion(data);
+        else if (!cancelled) setSesion({ autenticado: false });
+      })
+      .catch(() => {
+        if (!cancelled) setSesion({ autenticado: false });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuAbierto) return;
@@ -85,12 +109,24 @@ export function PublicHeader() {
           {/* Acciones derecha desktop */}
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <SelectorTema />
-            <Link
-              href="/ingresar"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700"
-            >
-              Ingresar
-            </Link>
+            {sesion?.autenticado ? (
+              <Link
+                href={sesion.destino ?? '/panel'}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-800 px-4 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-brand-900 dark:bg-brand-700 dark:hover:bg-brand-600 whitespace-nowrap"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                  {sesion.inicial ?? 'M'}
+                </span>
+                <span>{sesion.nombre}</span>
+              </Link>
+            ) : (
+              <Link
+                href="/ingresar"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-brand-700 px-5 text-[16px] font-semibold text-white transition-colors duration-150 hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700"
+              >
+                Ingresar
+              </Link>
+            )}
           </div>
 
           {/* Controles móvil / tableta (< 1024px) */}
@@ -178,13 +214,26 @@ export function PublicHeader() {
               </div>
             </div>
 
-            <Link
-              href="/ingresar"
-              onClick={() => setMenuAbierto(false)}
-              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-700 text-[16px] font-semibold text-white hover:bg-brand-800 dark:bg-brand-600"
-            >
-              Ingresar
-            </Link>
+            {sesion?.autenticado ? (
+              <Link
+                href={sesion.destino ?? '/panel'}
+                onClick={() => setMenuAbierto(false)}
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-800 text-[16px] font-semibold text-white hover:bg-brand-900 dark:bg-brand-700"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 text-xs font-bold">
+                  {sesion.inicial ?? 'M'}
+                </span>
+                <span>{sesion.nombre}</span>
+              </Link>
+            ) : (
+              <Link
+                href="/ingresar"
+                onClick={() => setMenuAbierto(false)}
+                className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand-700 text-[16px] font-semibold text-white hover:bg-brand-800 dark:bg-brand-600"
+              >
+                Ingresar
+              </Link>
+            )}
           </div>
         </div>
       )}

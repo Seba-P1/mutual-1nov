@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { UsuarioActual } from '@/types/dominio';
+import { SelectorTema } from '@/components/ui/SelectorTema';
 import { BotonCerrarSesion } from './BotonCerrarSesion';
 import { SelectorZona } from './SelectorZona';
 
@@ -43,6 +44,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
   const puedeVerReportes = tieneCapacidad(usuario, 'reportes.ver');
   const puedeVerActividad = tieneCapacidad(usuario, 'actividad.ver');
   const puedeVerAuditoria = tieneCapacidad(usuario, 'auditoria.ver');
+  const esSuperAdmin = usuario.roles.some((r) => r.rol === 'super_admin' && r.activo);
 
   const iconoLista = (
     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -216,14 +218,21 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
           icono: iconoLista,
           mostrar: puedeVerAuditoria,
         },
+        {
+          nombre: 'Etapas Proyecto',
+          href: '/panel/etapas-proyecto',
+          exact: false,
+          icono: iconoLista,
+          mostrar: esSuperAdmin,
+        },
       ],
     },
   ];
 
   return (
-    <div className="flex min-h-screen bg-neutral-50/50 dark:bg-neutral-950">
+    <div className="flex min-h-screen bg-neutral-50 text-neutral-900 dark:bg-brand-950 dark:text-neutral-100">
       {/* SIDEBAR DESKTOP */}
-      <aside className="hidden lg:flex w-64 flex-col justify-between border-r border-neutral-200/80 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70 p-5">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col justify-between border-r border-neutral-200 bg-white dark:border-white/10 dark:bg-brand-900 p-5">
         <div className="space-y-6">
           {/* Logo y Encabezado de la Mutual */}
           <Link
@@ -269,13 +278,15 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
                         href={item.href}
                         className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold transition-all ${
                           activo
-                            ? 'bg-brand-50 text-brand-700 shadow-sm dark:bg-brand-950/40 dark:text-brand-300'
-                            : 'text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800/60 dark:hover:text-white'
+                            ? 'border border-neutral-200 bg-neutral-100 text-neutral-900 shadow-xs dark:border-white/10 dark:bg-brand-800 dark:text-white'
+                            : 'border border-transparent text-neutral-600 hover:bg-neutral-100/70 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-brand-800/60 dark:hover:text-white'
                         }`}
                       >
                         <span
                           className={
-                            activo ? 'text-brand-600 dark:text-brand-400' : 'text-neutral-400'
+                            activo
+                              ? 'text-neutral-900 dark:text-accent-400'
+                              : 'text-neutral-400'
                           }
                         >
                           {item.icono}
@@ -338,8 +349,9 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
             </div>
           </div>
 
-          <div className="px-1">
+          <div className="px-1 flex items-center justify-between gap-2">
             <SelectorZona usuario={usuario} zonaActual="panel" />
+            <SelectorTema compacto />
           </div>
 
           <div className="px-1">
@@ -351,7 +363,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
       {/* CONTENIDO PRINCIPAL + HEADER MOBILE */}
       <div className="flex flex-1 flex-col min-w-0">
         {/* Header Superior Mobile */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-200/80 bg-white/70 px-4 backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-neutral-900/70">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-4 lg:hidden dark:border-white/10 dark:bg-brand-900">
           <Link href="/panel" className="flex items-center gap-2">
             <Image
               src="/imagenes/logo-mutual.png"
@@ -366,6 +378,7 @@ export function PanelNav({ usuario, children }: PanelNavProps) {
           </Link>
 
           <div className="flex items-center gap-2">
+            <SelectorTema compacto />
             <SelectorZona usuario={usuario} zonaActual="panel" />
 
             <button

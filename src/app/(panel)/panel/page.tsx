@@ -217,44 +217,46 @@ export default async function PanelPage() {
         </div>
       )}
 
-      {/* Estado del Motor Modular (Etapa 1 vs Etapa 2) */}
-      <div className="mt-8 rounded-2xl border border-neutral-200/80 bg-neutral-50/60 p-6 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/40">
+      {/* Estado general de servicios activos */}
+      <div className="mt-8 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs dark:border-white/10 dark:bg-brand-900">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-              Despliegue Funcional · Etapa 1
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              Servicios de la Plataforma
             </span>
             <h2 className="text-base font-bold text-neutral-900 dark:text-white">
-              Credencial Digital y Descuentos en Mostrador
+              Estado operativo de los módulos principales
             </h2>
           </div>
           <Link
             href="/panel/modulos"
-            className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-400"
+            className="text-xs font-semibold text-neutral-800 underline underline-offset-4 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white"
           >
-            Ver catálogo completo de módulos →
+            Ver módulos →
           </Link>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-950/30 dark:text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               Credencial QR: <strong>{modulos?.['credencial_qr'] ? 'Activa' : 'Apagada'}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-xs text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-950/20 dark:text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-500/20 dark:bg-emerald-950/30 dark:text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>
               Control y Escaneo:{' '}
               <strong>{modulos?.['registro_uso_credencial'] ? 'Activo' : 'Apagado'}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-neutral-100/70 p-3 text-xs text-neutral-600 dark:border-white/5 dark:bg-neutral-800/50 dark:text-neutral-400">
-            <span className="h-2 w-2 rounded-full bg-neutral-400" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-neutral-100 p-3 text-xs text-neutral-700 dark:border-white/10 dark:bg-brand-800 dark:text-neutral-300">
+            <span
+              className={`h-2 w-2 rounded-full ${modulos?.['financiacion'] ? 'bg-emerald-500' : 'bg-neutral-400'}`}
+            />
             <span>
               Financiación en Cuotas:{' '}
-              <strong>{modulos?.['financiacion'] ? 'Activa' : 'Apagada (Etapa 2)'}</strong>
+              <strong>{modulos?.['financiacion'] ? 'Activa' : 'Desactivada'}</strong>
             </span>
           </div>
         </div>
@@ -288,7 +290,7 @@ export default async function PanelPage() {
         {tieneCapacidad(usuario, 'config.ver') && (
           <DashboardCard
             titulo="Módulos del Sistema"
-            descripcion="Consulta de estado de servicios activos y módulos preparados para la Etapa 2."
+            descripcion="Consulta del estado operativo de los servicios y módulos configurables."
             href="/panel/modulos"
           />
         )}

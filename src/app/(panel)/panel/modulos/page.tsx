@@ -11,7 +11,6 @@ export const metadata: Metadata = {
 interface ModuloInfo {
   clave: string;
   nombre: string;
-  etapa: 'Etapa 1' | 'Etapa 2';
   descripcion: string;
   activo: boolean;
   detalles: string;
@@ -26,7 +25,6 @@ export default async function ModulosPage() {
     {
       clave: 'credencial_qr',
       nombre: 'Credencial Digital con QR Dinámico',
-      etapa: 'Etapa 1',
       descripcion:
         'Generación de token firmado HMAC-SHA256 con rotación cada 2 minutos para acreditación de identidad.',
       activo: modulos ? Boolean(modulos['credencial_qr']) : true,
@@ -36,7 +34,6 @@ export default async function ModulosPage() {
     {
       clave: 'registro_uso_credencial',
       nombre: 'Escaneo y Verificación en Comercios',
-      etapa: 'Etapa 1',
       descripcion:
         'Lector de QR y consulta por DNI desde la cámara del comercio, con registro auditable inmutable.',
       activo: modulos ? Boolean(modulos['registro_uso_credencial']) : true,
@@ -46,7 +43,6 @@ export default async function ModulosPage() {
     {
       clave: 'solicitudes',
       nombre: 'Solicitudes Públicas y Aprobación',
-      etapa: 'Etapa 1',
       descripcion:
         'Formularios web de afiliación y adhesión comercial con anti-enumeración y cola de aprobación.',
       activo: true,
@@ -56,7 +52,6 @@ export default async function ModulosPage() {
     {
       clave: 'compras_contado',
       nombre: 'Compras de Contado Registradas',
-      etapa: 'Etapa 2',
       descripcion:
         'Registro optativo de ticket de compra en mostrador para acumulación de puntos o reintegros.',
       activo: modulos ? Boolean(modulos['compras_contado']) : false,
@@ -66,17 +61,14 @@ export default async function ModulosPage() {
     {
       clave: 'financiacion',
       nombre: 'Financiación en Cuotas por la Mutual',
-      etapa: 'Etapa 2',
       descripcion:
         'Sistema de cálculo de cuotas fijas, órdenes de compra por monto y descuento por recibo de sueldo.',
       activo: modulos ? Boolean(modulos['financiacion']) : false,
-      detalles:
-        'Desactivado por resolución de la mutual hasta acordar fórmula de interés, acuerdos empresa y firma digital.',
+      detalles: 'Desactivado hasta acordar fórmula de interés, acuerdos empresa y firma digital.',
     },
     {
       clave: 'ordenes_consumo',
       nombre: 'Órdenes de Consumo y Autorizaciones',
-      etapa: 'Etapa 2',
       descripcion:
         'Emisión de autorizaciones de descuento firmadas con validez temporal para retiro en comercio.',
       activo: modulos ? Boolean(modulos['ordenes_consumo']) : false,
@@ -86,27 +78,23 @@ export default async function ModulosPage() {
     {
       clave: 'liquidaciones',
       nombre: 'Liquidaciones Mensuales a Empresas',
-      etapa: 'Etapa 2',
       descripcion:
         'Generación automática de planillas de descuento para empleadores y conciliación de depósitos.',
       activo: modulos ? Boolean(modulos['liquidaciones']) : false,
-      detalles:
-        'Estructura lista en la base de datos para procesamiento contable en la segunda fase.',
+      detalles: 'Estructura lista en la base de datos para procesamiento contable configurable.',
     },
     {
       clave: 'pagos_comercio',
       nombre: 'Liquidación y Pago a Comercios',
-      etapa: 'Etapa 2',
       descripcion:
         'Conciliación de facturas comerciales, retención de diferencias y órdenes de transferencia bancaria.',
       activo: modulos ? Boolean(modulos['pagos_comercio']) : false,
       detalles:
-        'Construido y probado; queda apagado durante la etapa de descuentos directos en mostrador.',
+        'Disponible y apagado por defecto hasta habilitar el circuito de órdenes de compra.',
     },
     {
       clave: 'promociones',
       nombre: 'Promociones Especiales y Convenios Cupo',
-      etapa: 'Etapa 2',
       descripcion:
         'Campañas temporales con tasa subsidiada o financiación compartida entre mutual y comercio.',
       activo: modulos ? Boolean(modulos['promociones']) : false,
@@ -143,8 +131,7 @@ export default async function ModulosPage() {
               Estado de Módulos (Solo Lectura)
             </h1>
             <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-              Visualizá qué módulos funcionales se encuentran encendidos en la Etapa 1 y qué
-              servicios se activarán en la Etapa 2.
+              Visualizá qué módulos funcionales se encuentran habilitados en la plataforma.
             </p>
           </div>
         </div>
@@ -155,10 +142,10 @@ export default async function ModulosPage() {
         {catalogoModulos.map((mod) => (
           <div
             key={mod.clave}
-            className={`flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-xl transition-all ${
+            className={`flex flex-col justify-between rounded-2xl border p-5 shadow-xs transition-all ${
               mod.activo
-                ? 'border-emerald-200/90 bg-emerald-50/40 shadow-sm dark:border-emerald-500/20 dark:bg-emerald-950/20'
-                : 'border-neutral-200/80 bg-white/70 shadow-sm dark:border-white/10 dark:bg-neutral-900/70'
+                ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800/50 dark:bg-emerald-950/30'
+                : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-brand-900'
             }`}
           >
             <div>
@@ -178,7 +165,9 @@ export default async function ModulosPage() {
                   {mod.activo ? 'Activo' : 'Apagado'}
                 </span>
 
-                <span className="text-[11px] font-medium text-neutral-400">{mod.etapa}</span>
+                <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                  {mod.activo ? 'Habilitado' : 'Configurable'}
+                </span>
               </div>
 
               <h2 className="mt-3 text-base font-bold text-neutral-900 dark:text-white">

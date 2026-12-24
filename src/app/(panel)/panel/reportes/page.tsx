@@ -97,13 +97,13 @@ export default async function ReportesPanelPage({
         <div className="flex gap-2">
           <a
             href={`/api/export/reportes?formato=xlsx&desde=${desde}&hasta=${hasta}`}
-            className="rounded-xl bg-brand-800 px-4 py-2 text-xs font-bold text-white hover:bg-brand-900"
+            className="inline-flex items-center rounded-xl bg-brand-800 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-brand-900 dark:bg-brand-700 dark:hover:bg-brand-600"
           >
             Exportar Excel (.xlsx) ↓
           </a>
           <a
             href={`/api/export/reportes?formato=csv&desde=${desde}&hasta=${hasta}`}
-            className="rounded-xl border border-neutral-300 px-4 py-2 text-xs font-bold"
+            className="inline-flex items-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-neutral-800 transition-colors hover:bg-neutral-100 dark:border-white/15 dark:bg-brand-900 dark:text-neutral-200 dark:hover:bg-brand-800"
           >
             Exportar CSV ↓
           </a>
@@ -115,26 +115,30 @@ export default async function ReportesPanelPage({
         className="flex flex-wrap items-end gap-3 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-white/12 dark:bg-brand-900"
       >
         <div>
-          <label className="block text-xs font-bold">Desde</label>
+          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+            Desde
+          </label>
           <input
             type="date"
             name="desde"
             defaultValue={desde}
-            className="mt-1 h-10 rounded-xl border border-neutral-300 px-3 text-sm dark:border-white/15 dark:bg-brand-950"
+            className="mt-1 h-10 rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
           />
         </div>
         <div>
-          <label className="block text-xs font-bold">Hasta</label>
+          <label className="block text-xs font-bold text-neutral-700 dark:text-neutral-300">
+            Hasta
+          </label>
           <input
             type="date"
             name="hasta"
             defaultValue={hasta}
-            className="mt-1 h-10 rounded-xl border border-neutral-300 px-3 text-sm dark:border-white/15 dark:bg-brand-950"
+            className="mt-1 h-10 rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-900 dark:border-white/15 dark:bg-brand-950 dark:text-neutral-100"
           />
         </div>
         <button
           type="submit"
-          className="h-10 rounded-xl bg-brand-800 px-5 text-xs font-bold text-white"
+          className="h-10 rounded-xl bg-brand-800 px-5 text-xs font-bold text-white transition-colors hover:bg-brand-900 dark:bg-brand-700 dark:hover:bg-brand-600"
         >
           Actualizar período
         </button>
@@ -142,22 +146,42 @@ export default async function ReportesPanelPage({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/12 dark:bg-brand-900">
-          <span className="text-xs text-neutral-500">Operaciones en período</span>
-          <p className="mt-1 text-2xl font-extrabold">{ops.length}</p>
-          <p className="mt-1 text-xs text-neutral-500">{entregasCount} entregadas/cerradas</p>
+          <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            Operaciones en período
+          </span>
+          <p className="mt-1 text-2xl font-extrabold text-neutral-900 dark:text-white">
+            {ops.length}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            {entregasCount} entregadas/cerradas
+          </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/12 dark:bg-brand-900">
-          <span className="text-xs text-neutral-500">Volumen financiado</span>
-          <p className="mt-1 text-2xl font-extrabold">{pesos(totalFinanciado)}</p>
+          <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            Volumen financiado
+          </span>
+          <p className="mt-1 text-2xl font-extrabold text-neutral-900 dark:text-white">
+            {pesos(totalFinanciado)}
+          </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/12 dark:bg-brand-900">
-          <span className="text-xs text-neutral-500">Tiempo medio aprobación</span>
-          <p className="mt-1 text-2xl font-extrabold">{promedioHoras} h</p>
+          <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            Tiempo medio aprobación
+          </span>
+          <p className="mt-1 text-2xl font-extrabold text-neutral-900 dark:text-white">
+            {promedioHoras} h
+          </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-white/12 dark:bg-brand-900">
-          <span className="text-xs text-neutral-500">Liquidaciones período</span>
-          <p className="mt-1 text-lg font-extrabold">{pesos(totalDepositadoLiq)}</p>
-          <p className="mt-1 text-xs text-neutral-500">de {pesos(totalEsperadoLiq)} esperados</p>
+          <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            Liquidaciones período
+          </span>
+          <p className="mt-1 text-lg font-extrabold text-neutral-900 dark:text-white">
+            {pesos(totalDepositadoLiq)}
+          </p>
+          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            de {pesos(totalEsperadoLiq)} esperados
+          </p>
         </div>
       </div>
 

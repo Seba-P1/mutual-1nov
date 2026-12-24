@@ -630,8 +630,8 @@ export function GestionAfiliados({
               <p className="mt-1 text-xs text-neutral-500">
                 Procesamiento en servidor para Excel (.xlsx) y CSV. Detecta DNI, Fecha de Alta
                 (DD/MM/AAAA o AAAA-MM-DD), Apellido y Nombre, Empresa, Teléfono, Email, Legajo y
-                Estado (activo, suspendido o baja). Columnas de Etapa 3 (CUIL/CUIT, domicilio) se
-                informan como ignoradas por ahora.
+                Estado (activo, suspendido o baja). Columnas adicionales (CUIL/CUIT, domicilio) se
+                informan como omitidas por ahora.
               </p>
             </div>
 

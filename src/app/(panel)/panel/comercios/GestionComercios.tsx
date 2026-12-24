@@ -373,10 +373,11 @@ export function GestionComercios({
 
             <div className="rounded-2xl border border-amber-500/20 bg-amber-50/50 p-4 shadow-sm backdrop-blur-xl dark:border-amber-400/10 dark:bg-amber-950/20">
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-                Regla Etapa 1: Sin Financiación
+                Financiación Controlada
               </span>
               <p className="mt-2 text-xs text-amber-900/80 dark:text-amber-200/80">
-                Solo precio venta contado. Las cuotas y órdenes de compra se mantienen apagadas.
+                Las altas nuevas publican solo descuento al contado. La financiación se gestiona por
+                configuración del sistema.
               </p>
             </div>
           </div>
@@ -915,7 +916,7 @@ export function GestionComercios({
                 </span>
               </div>
 
-              {/* Aviso Mandatorio Fijo Etapa 1 */}
+              {/* Aviso de política de publicación */}
               <div className="rounded-xl border border-amber-500/30 bg-amber-50/60 p-4 text-xs text-amber-900 dark:border-amber-500/20 dark:bg-amber-950/30 dark:text-amber-200">
                 <div className="flex items-start gap-2.5">
                   <svg
@@ -932,14 +933,14 @@ export function GestionComercios({
                     />
                   </svg>
                   <div>
-                    <strong className="font-extrabold">Aviso obligatorio de publicación:</strong>
+                    <strong className="font-extrabold">Política de publicación:</strong>
                     <p className="mt-1 font-semibold">
-                      «Solo productos a precio de venta general. Sin cuotas ni financiación».
+                      «Las altas y ediciones desde este formulario solo actualizan el descuento al
+                      contado».
                     </p>
                     <p className="mt-0.5 text-[11px] opacity-80">
-                      En la Etapa 1, la mutual solo publica descuentos en efectivo o débito
-                      mostrando la credencial digital. Las compras financiadas por orden de compra
-                      están apagadas por sistema.
+                      La habilitación de financiación en cuotas y órdenes de compra se administra
+                      centralmente desde la configuración del sistema.
                     </p>
                   </div>
                 </div>

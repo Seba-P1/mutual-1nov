@@ -51,12 +51,18 @@ export default async function DetalleComercioPage({ params }: Props) {
     notFound();
   }
 
-  const heroSrc = normalizarRutaImagenComercio(
-    comercio.imagen_principal_path ?? comercio.imagenes[0]?.path ?? null,
-  );
-  const logoSrc = normalizarRutaImagenComercio(
-    comercio.logo_path ?? comercio.imagen_principal_path,
-  );
+  const logoNorm = normalizarRutaImagenComercio(comercio.logo_path);
+  const principalNorm = normalizarRutaImagenComercio(comercio.imagen_principal_path);
+  const primeraGaleria = normalizarRutaImagenComercio(comercio.imagenes[0]?.path ?? null);
+
+  // Only use a full-bleed Hero background when it is NOT identical to the logo thumbnail
+  const heroSrc =
+    principalNorm && principalNorm !== logoNorm
+      ? principalNorm
+      : primeraGaleria && primeraGaleria !== logoNorm
+        ? primeraGaleria
+        : null;
+  const logoSrc = logoNorm ?? principalNorm;
   const whatsappLimpio = (comercio.whatsapp ?? '').replace(/\D/g, '');
   const ciudadPrincipal = comercio.sucursales[0]?.ciudad ?? 'Bahía Blanca';
   const tieneFinanciacion = Boolean(comercio.financiacion_texto);
@@ -145,12 +151,12 @@ export default async function DetalleComercioPage({ params }: Props) {
 
           {/* Identity row */}
           <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white p-1.5 shadow-lg sm:h-20 sm:w-20">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-white p-1.5 shadow-lg sm:h-20 sm:w-20">
               <ImagenComercio
                 src={logoSrc}
                 nombre={comercio.nombre_fantasia}
                 priority
-                className="h-full w-full object-contain"
+                className="object-contain p-1"
               />
             </div>
 

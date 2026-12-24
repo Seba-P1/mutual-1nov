@@ -10,19 +10,26 @@ const TITULOS_DOC: Record<string, string> = {
   debito_empresa: 'AUTORIZACION DE DEBITO A LA EMPRESA EMPLEADORA',
 };
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   await requireCapacidad('operaciones.ver_todas');
   const { id } = await params;
+  const { searchParams } = new URL(request.url);
+  const docFiltro = searchParams.get('doc')?.trim() || null;
   const supabase = await crearClienteServidor();
+
+  let docsQuery = supabase
+    .from('operacion_documentos')
+    .select('codigo, contenido')
+    .eq('operacion_id', id)
+    .eq('estado', 'generado');
+
+  if (docFiltro) {
+    docsQuery = docsQuery.eq('codigo', docFiltro);
+  }
 
   const [opRes, docsRes] = await Promise.all([
     supabase.from('operaciones').select('numero').eq('id', id).maybeSingle(),
-    supabase
-      .from('operacion_documentos')
-      .select('codigo, contenido')
-      .eq('operacion_id', id)
-      .eq('estado', 'generado')
-      .order('codigo'),
+    docsQuery.order('codigo'),
   ]);
 
   const docs = (docsRes.data ?? []) as Array<{ codigo: string; contenido: string }>;
@@ -84,10 +91,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   const bytes = await pdf.save();
+  const sufijo = docFiltro ? `-${docFiltro}` : '';
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="documentos-op-${numeroOp}.pdf"`,
+      'Content-Disposition': `attachment; filename="op-${numeroOp}${sufijo}.pdf"`,
     },
   });
 }

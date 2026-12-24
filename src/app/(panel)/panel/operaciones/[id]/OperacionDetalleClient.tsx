@@ -334,17 +334,41 @@ export function OperacionDetalleClient({
 
         {documentos.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-3">
-            {documentos.map((d) => (
-              <details
-                key={d.id}
-                className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs dark:border-white/10 dark:bg-brand-950"
-              >
-                <summary className="cursor-pointer font-bold">{d.codigo}</summary>
-                <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed">
-                  {d.contenido}
-                </pre>
-              </details>
-            ))}
+            {documentos.map((d) => {
+              const titulo =
+                d.codigo === 'autorizacion_compra'
+                  ? 'Autorización de compra'
+                  : d.codigo === 'mutuo_asociado'
+                    ? 'Mutuo con el asociado'
+                    : d.codigo === 'debito_empresa'
+                      ? 'Débito a la empresa'
+                      : d.codigo;
+
+              return (
+                <div
+                  key={d.id}
+                  className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs dark:border-white/10 dark:bg-brand-950"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-neutral-900 dark:text-white">{titulo}</span>
+                    <a
+                      href={`/api/operaciones/${operacion.id}/documentos-pdf?doc=${encodeURIComponent(d.codigo)}`}
+                      className="shrink-0 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-bold text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:bg-brand-900 dark:text-neutral-200 dark:hover:bg-brand-800"
+                    >
+                      PDF ↓
+                    </a>
+                  </div>
+                  <details>
+                    <summary className="cursor-pointer text-[11px] font-medium text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200">
+                      Ver texto completo
+                    </summary>
+                    <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+                      {d.contenido}
+                    </pre>
+                  </details>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
